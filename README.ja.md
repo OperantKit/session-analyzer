@@ -123,7 +123,7 @@ render_single_case_plot(case, "case1.png")
 
 ## 公表値との照合
 
-analytics の 48 本のうち、公表値と一致 7 本、独立な参照実装と一致 5 本、原典の式と一致 1 本、公表値はあるが本文を取れていない 7 本、公表値の無い 28 本です。後ろの 35 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。
+analytics の 49 本のうち、公表値と一致 7 本、独立な参照実装と一致 5 本、原典の式と一致 2 本、公表値はあるが本文を取れていない 7 本、公表値の無い 28 本です。後ろの 35 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。
 
 | module | 判定 | 出典 | 参照実装 | テストが確かめること |
 |---|---|---|---|---|
@@ -139,6 +139,7 @@ analytics の 48 本のうち、公表値と一致 7 本、独立な参照実装
 | `hmm_segment` | `reference-implementation` | Rabiner (1989) | hmmlearn `GaussianHMM` | 推定値・対数尤度・Viterbi 経路が hmmlearn と一致 |
 | `psychometric` | `reference-implementation` | Wichmann & Hill (2001) | statsmodels binomial GLM | μ・σ・対数尤度が statsmodels と一致 (γ = 0・lapse = 0) |
 | `survival` | `reference-implementation` | Kaplan & Meier (1958) | lifelines `KaplanMeierFitter` | Freireich の 6-MP 群で S(t)・中央値 23 が lifelines と一致 |
+| `clock_drift` | `definition` | Riley (2008) | — | 傾きと切片が 5.18 節の最小二乗の直線と一致、既知の 100 ppm のずれを回復 |
 | `tracking` | `definition` | Meyer et al. (2012) | — | Table 1 の式と ±0.5 のしきい値 (数値例なし) |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | 有料で未取得。独立なプロファイル最小二乗と一致 |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | 当てはめ値の表は有料で未取得。β・γ の識別性 |

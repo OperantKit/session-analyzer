@@ -33,6 +33,7 @@ from .choice import (
     compute_choice_allocation,
     detect_exclusive_choice,
 )
+from .clock_drift import ClockDriftResult, analyze_clock_drift, clock_drift_from_okl
 from .concurrent_chains import (
     ConcurrentChainsPrediction,
     predict_concurrent_chains_choice,
@@ -221,6 +222,7 @@ __all__ = [
     "CODComplianceResult",
     "ChoiceAllocation",
     "ChoiceMode",
+    "ClockDriftResult",
     "ConcurrentChainsPrediction",
     "ConditionalEntropy",
     "ConditionedReinforcementStrength",
@@ -305,6 +307,7 @@ __all__ = [
     "WithinSessionDynamics",
     "analyze_avoidance",
     "analyze_bouts",
+    "analyze_clock_drift",
     "analyze_fr_runs",
     "analyze_lag_variability",
     "analyze_latencies",
@@ -328,6 +331,7 @@ __all__ = [
     "classify_choice_mode",
     "classify_pr_schedule",
     "classify_renewal_design",
+    "clock_drift_from_okl",
     "compute_choice_allocation",
     "compute_conditioned_reinforcement_strength",
     "compute_cross_price_elasticity",
