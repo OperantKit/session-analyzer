@@ -167,6 +167,24 @@ def test_unknown_subcommand_rejected() -> None:
         main(["bogus"])
 
 
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "argv",
+    [["plot"], ["diff-plot", "--irt-threshold", "5"], ["latency"], ["breakpoint"]],
+    ids=lambda argv: argv[0],
+)
+def test_missing_log_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    log = tmp_path / "absent.okl"
+    with pytest.raises(SystemExit) as exc_info:
+        main([*argv, str(log)])
+    assert exc_info.value.code == 2
+    captured = capsys.readouterr()
+    assert captured.err == f"error: {log}: no such file\n"
+    assert captured.out == ""
+
+
 def _write_single_case_csv(path: Path, rows: list[tuple[str, str, float]]) -> None:
     lines = ["case,phase,value"] + [f"{c},{p},{v}" for c, p, v in rows]
     path.write_text("\n".join(lines) + "\n")
