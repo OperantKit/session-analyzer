@@ -2,7 +2,7 @@
 
 [日本語版](../ja/modules.md)
 
-Every module in `session_analyzer.analytics` (48 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
+Every module in `session_analyzer.analytics` (49 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
 
 ## Plots (`session_analyzer.visualizer`)
 
@@ -62,6 +62,7 @@ Every module in `session_analyzer.analytics` (48 modules), plus the two cumulati
 | `hmm_segment` | Gaussian hidden Markov model segmentation | Rabiner (1989) |
 | `single_case` | Non-overlap effect sizes for single-case designs: NAP, PND, Tau, Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | Visual-analysis aids for single-case designs: level, trend, variability, immediacy, overlap | Kratochwill et al. (2010) |
+| `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm) | Riley (2008) |
 
 The table gives the main published model behind each analysis. Each module's docstring has its full reference list, including works not listed here (for example in `irt_spectrum`, `choice`, and the cumulative-record plots).
 
@@ -108,6 +109,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Rachlin, H. (2006). Notes on discounting. *Journal of the Experimental Analysis of Behavior*, 85(3), 425-435. https://doi.org/10.1901/jeab.2006.85-05
 - Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64-99). Appleton-Century-Crofts.
 - Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: a method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods*, 66(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
+- Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.1065
 - Roberts, S. (1981). Isolation of an internal clock. *Journal of Experimental Psychology: Animal Behavior Processes*, 7(3), 242-268. https://doi.org/10.1037/0097-7403.7.3.242
 - Schlinger, H. D., Derenne, A., & Baron, A. (2008). What 50 years of research tell us about pausing under ratio schedules of reinforcement. *The Behavior Analyst*, 31(1), 39-60. https://doi.org/10.1007/BF03392160
 - Schneider, B. A. (1969). A two-state analysis of fixed-interval responding in the pigeon. *Journal of the Experimental Analysis of Behavior*, 12(5), 677-687. https://doi.org/10.1901/jeab.1969.12-677

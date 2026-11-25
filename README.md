@@ -123,7 +123,7 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 
 ## Checked against published values
 
-48 analytics modules: 7 match published values, 5 match an independent reference implementation, 1 matches the source's formulas, 7 have published values whose text was not retrieved and 28 have no published values; those 35 are checked by closed forms, recovery of known parameters and hand computation. [How each module is checked](docs/en/reference-values.md); `tests/test_reference_value_coverage.py` fails when a module has no test pinned to its source.
+49 analytics modules: 7 match published values, 5 match an independent reference implementation, 2 match the source's formulas, 7 have published values whose text was not retrieved and 28 have no published values; those 35 are checked by closed forms, recovery of known parameters and hand computation. [How each module is checked](docs/en/reference-values.md); `tests/test_reference_value_coverage.py` fails when a module has no test pinned to its source.
 
 | Module | Verdict | Source | Reference implementation | What the test checks |
 |---|---|---|---|---|
@@ -139,6 +139,7 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 | `hmm_segment` | `reference-implementation` | Rabiner (1989) | hmmlearn `GaussianHMM` | estimates, log-likelihood and Viterbi path equal hmmlearn |
 | `psychometric` | `reference-implementation` | Wichmann & Hill (2001) | statsmodels binomial GLM | μ, σ and log-likelihood equal statsmodels (γ = 0, lapse = 0) |
 | `survival` | `reference-implementation` | Kaplan & Meier (1958) | lifelines `KaplanMeierFitter` | Freireich 6-MP arm: S(t) and median 23 equal lifelines |
+| `clock_drift` | `definition` | Riley (2008) | — | slope and intercept equal the least squares line of section 5.18; recovers a known 100 ppm drift |
 | `tracking` | `definition` | Meyer et al. (2012) | — | formulas and ±0.5 cut-offs of Table 1 (no numeric example) |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | paywalled; equals an independent profiled least-squares fit |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | fitted-parameter table paywalled; β and γ identifiable |
