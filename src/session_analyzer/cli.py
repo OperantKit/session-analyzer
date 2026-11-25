@@ -23,6 +23,7 @@ import argparse
 import csv
 import json
 import math
+import sys
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
@@ -43,6 +44,13 @@ def _to_dict(record: ParsedRecord) -> dict[str, Any]:
     return {"type": record.type, "timestamp": record.timestamp, **record.args}
 
 
+def _require_log(log_path: Path) -> None:
+    """Exit with status 2 and one line on stderr when ``log_path`` does not exist."""
+    if not log_path.exists():
+        print(f"error: {log_path}: no such file", file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _read_log(log_path: Path) -> list[dict[str, Any]]:
     """Read every body record as a flat dict.
 
@@ -52,6 +60,7 @@ def _read_log(log_path: Path) -> list[dict[str, Any]]:
     types defined by the experiment, not the core event union) keep
     working unchanged because flat dicts are returned.
     """
+    _require_log(log_path)
     return [_to_dict(r) for r in iter_records(log_path)]
 
 
@@ -240,6 +249,7 @@ def _build_parser() -> argparse.ArgumentParser:
 def _cmd_plot(args: argparse.Namespace) -> int:
     from session_analyzer.visualizer.cumulative_record import plot_cumulative_record
 
+    _require_log(args.log_path)
     plot_cumulative_record(args.log_path, args.output)
     return 0
 
@@ -249,6 +259,7 @@ def _cmd_diff_plot(args: argparse.Namespace) -> int:
         plot_irt_coded_cumulative_record,
     )
 
+    _require_log(args.log_path)
     plot_irt_coded_cumulative_record(
         args.log_path,
         args.output,
