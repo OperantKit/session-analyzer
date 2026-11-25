@@ -293,3 +293,158 @@ def test_single_case_subcommand_reads_utf8_bom_and_strips_spaces(
     assert rc == 0
     (case,) = json.loads(capsys.readouterr().out)["cases"]
     assert [p["label"] for p in case["visual_analysis"]["phases"]] == ["A", "B"]
+
+
+def _write_drifting_log(path: Path, ppm: float, *, missing: int = 0) -> None:
+    """200 responses, 3 s apart, whose apparatus clock runs ``ppm`` fast."""
+    events: list[dict[str, object]] = [
+        {
+            "type": "response",
+            "timestamp": 3.0 * i,
+            "id": i,
+            "device_time": 0.25 + 3.0 * i * (1.0 + ppm * 1e-6),
+        }
+        for i in range(200)
+    ]
+    events += [
+        {"type": "response", "timestamp": 600.0 + i, "id": 200 + i, "device_time": None}
+        for i in range(missing)
+    ]
+    _write_log(path, events)
+
+
+def _clock_drift_rows(out: str) -> dict[str, str]:
+    """The table part of the output: label -> value."""
+    lines = [line for line in out.splitlines() if not line.startswith("WARNING")]
+    return dict(line.rsplit(maxsplit=1) for line in lines)
+
+
+@pytest.mark.integration
+def test_clock_drift_subcommand_prints_a_table(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log = tmp_path / "s.okl"
+    _write_drifting_log(log, 100.0, missing=3)
+
+    assert main(["clock-drift", str(log)]) == 0
+
+    out = capsys.readouterr().out
+    rows = _clock_drift_rows(out)
+    assert list(rows) == [
+        "responses with device_time",
+        "responses without device_time",
+        "min difference (s)",
+        "max difference (s)",
+        "median difference (s)",
+        "drift (ppm)",
+        "intercept (s)",
+    ]
+    assert rows["responses with device_time"] == "200"
+    assert rows["responses without device_time"] == "3"
+    assert float(rows["min difference (s)"]) == pytest.approx(0.25, abs=1e-6)
+    # 597 s of a clock that runs 100 ppm fast.
+    assert float(rows["max difference (s)"]) == pytest.approx(0.25 + 0.0597, abs=1e-6)
+    assert float(rows["drift (ppm)"]) == pytest.approx(100.0, abs=0.01)
+    assert float(rows["intercept (s)"]) == pytest.approx(0.25, abs=1e-6)
+    assert "WARNING" not in out
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("ppm", [200.0, -200.0])
+def test_clock_drift_subcommand_warns_beyond_the_default_threshold(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], ppm: float
+) -> None:
+    log = tmp_path / "s.okl"
+    _write_drifting_log(log, ppm)
+
+    assert main(["clock-drift", str(log)]) == 0
+
+    (warning,) = [
+        line for line in capsys.readouterr().out.splitlines() if line.startswith("WARNING")
+    ]
+    assert f"{ppm:.2f} ppm" in warning
+    assert "150 ppm" in warning
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("ppm", "threshold", "warns"),
+    [(100.0, "50", True), (200.0, "250", False), (-100.0, "50", True)],
+)
+def test_clock_drift_threshold_can_be_set(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    ppm: float,
+    threshold: str,
+    warns: bool,
+) -> None:
+    log = tmp_path / "s.okl"
+    _write_drifting_log(log, ppm)
+
+    assert main(["clock-drift", str(log), "--threshold-ppm", threshold]) == 0
+
+    out = capsys.readouterr().out
+    assert ("WARNING" in out) is warns
+    assert (f"{threshold} ppm" in out) is warns
+
+
+@pytest.mark.integration
+def test_clock_drift_at_the_threshold_does_not_warn(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log = tmp_path / "s.okl"
+    # A drift of exactly 0 ppm is not beyond a threshold of 0.
+    _write_log(
+        log,
+        [
+            {"type": "response", "timestamp": float(i), "id": i, "device_time": float(i)}
+            for i in range(5)
+        ],
+    )
+
+    assert main(["clock-drift", str(log), "--threshold-ppm", "0"]) == 0
+    assert "WARNING" not in capsys.readouterr().out
+
+
+@pytest.mark.integration
+def test_clock_drift_subcommand_without_device_time(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log = tmp_path / "s.okl"
+    _write_log(log, [{"type": "response", "timestamp": float(i), "id": i} for i in range(5)])
+
+    assert main(["clock-drift", str(log)]) == 0
+
+    out = capsys.readouterr().out
+    rows = _clock_drift_rows(out)
+    assert rows["responses with device_time"] == "0"
+    assert rows["responses without device_time"] == "5"
+    assert rows["drift (ppm)"] == "-"
+    assert "WARNING" not in out
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("value", ["nan", "inf", "-1", "fast"])
+def test_clock_drift_rejects_an_unusable_threshold(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str
+) -> None:
+    log = tmp_path / "s.okl"
+    _write_drifting_log(log, 100.0)
+    with pytest.raises(SystemExit) as exc_info:
+        main(["clock-drift", str(log), f"--threshold-ppm={value}"])
+    assert exc_info.value.code == 2
+    assert "--threshold-ppm" in capsys.readouterr().err
+
+
+@pytest.mark.unit
+def test_clock_drift_names_a_missing_log(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match=r"absent\.okl"):
+        main(["clock-drift", str(tmp_path / "absent.okl")])
+
+
+@pytest.mark.unit
+def test_clock_drift_names_a_file_that_is_not_an_okl_log(tmp_path: Path) -> None:
+    other = tmp_path / "notes.txt"
+    other.write_text("not a log\n")
+    with pytest.raises(SystemExit, match=r"notes\.txt: .*OKL v1"):
+        main(["clock-drift", str(other)])

@@ -8,6 +8,8 @@ Subcommands:
 - ``breakpoint``  — PR breakpoint detection from an OKL v1 log
 - ``discounting`` — fit Mazur/Rachlin discounting from a CSV
 - ``demand``      — fit exponential demand curve from a CSV
+- ``clock-drift`` — apparatus clock against session time, as a table, with a
+  warning when the drift is beyond a threshold
 - ``single-case`` — visual-analysis aids, non-overlap indices and the graph
   of a single-case design from a CSV of (case, phase, value)
 
@@ -26,6 +28,13 @@ from pathlib import Path
 from typing import Any
 
 from session_recorder import ParsedRecord, iter_records
+
+# Default of ``clock-drift --threshold-ppm``. The value is the one at which
+# ibllib (International Brain Laboratory) logs a warning, for the drift between
+# a Bpod and an FPGA (``BPOD_FPGA_DRIFT_THRESHOLD_PPM`` in
+# ``ibllib/io/extractors/ephys_fpga.py``). It was not derived for an apparatus
+# clock against a host clock.
+_DEFAULT_DRIFT_THRESHOLD_PPM = 150.0
 
 
 def _to_dict(record: ParsedRecord) -> dict[str, Any]:
@@ -68,6 +77,16 @@ def _emit_json(obj: Any) -> str:
     if is_dataclass(obj):
         return json.dumps(asdict(obj), indent=2, default=str)
     return json.dumps(obj, indent=2, default=str)
+
+
+def _threshold_ppm(raw: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not (math.isfinite(value) and value >= 0.0):
+        raise argparse.ArgumentTypeError(f"{raw!r} is not a finite number of at least 0")
+    return value
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -165,6 +184,23 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         default=None,
         help="Fix the k span parameter; omit to estimate jointly.",
+    )
+
+    cd_p = subparsers.add_parser(
+        "clock-drift",
+        help="Tabulate the apparatus clock against session time from a session log.",
+        description="Summarize device_time - timestamp over the responses of an OKL v1 "
+        "log and fit its linear drift. The difference contains every delay between the "
+        "apparatus and the host, so in a short session the drift can be beyond the "
+        "threshold without the clocks being so far apart.",
+    )
+    cd_p.add_argument("log_path", type=Path)
+    cd_p.add_argument(
+        "--threshold-ppm",
+        type=_threshold_ppm,
+        default=_DEFAULT_DRIFT_THRESHOLD_PPM,
+        help="Warn when the drift, fast or slow, is beyond this many parts per million "
+        "(default 150: the ibllib warning threshold between a Bpod and an FPGA).",
     )
 
     sc_p = subparsers.add_parser(
@@ -300,6 +336,40 @@ def _cmd_demand(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_clock_drift(args: argparse.Namespace) -> int:
+    from session_analyzer.analytics.clock_drift import clock_drift_from_okl
+
+    try:
+        result = clock_drift_from_okl(args.log_path)
+    except FileNotFoundError:
+        raise SystemExit(f"{args.log_path}: no such log") from None
+    except ValueError as exc:
+        raise SystemExit(f"{args.log_path}: {exc}") from None
+
+    def cell(value: float | None, spec: str) -> str:
+        return "-" if value is None else format(value, spec)
+
+    rows = [
+        ("responses with device_time", str(result.n)),
+        ("responses without device_time", str(result.n_missing)),
+        ("min difference (s)", cell(result.min_difference, ".6f")),
+        ("max difference (s)", cell(result.max_difference, ".6f")),
+        ("median difference (s)", cell(result.median_difference, ".6f")),
+        ("drift (ppm)", cell(result.drift_ppm, ".2f")),
+        ("intercept (s)", cell(result.intercept, ".6f")),
+    ]
+    label_width = max(len(label) for label, _ in rows)
+    value_width = max(len(value) for _, value in rows)
+    for label, value in rows:
+        print(f"{label:<{label_width}}  {value:>{value_width}}")
+    if result.drift_ppm is not None and abs(result.drift_ppm) > args.threshold_ppm:
+        print(
+            f"WARNING: drift {result.drift_ppm:.2f} ppm is beyond the threshold of "
+            f"{args.threshold_ppm:g} ppm"
+        )
+    return 0
+
+
 def _read_single_case_csv(csv_path: Path, improvement: str) -> list[Any]:
     from session_analyzer.analytics.single_case import SingleCaseSeries
 
@@ -395,6 +465,7 @@ _DISPATCH = {
     "breakpoint": _cmd_breakpoint,
     "discounting": _cmd_discounting,
     "demand": _cmd_demand,
+    "clock-drift": _cmd_clock_drift,
     "single-case": _cmd_single_case,
 }
 
