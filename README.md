@@ -90,9 +90,10 @@ session-analyzer breakpoint session.txt --pause-threshold 300
 session-analyzer discounting delays_values.csv --amount 100 --model hyperbolic
 session-analyzer demand prices_consumption.csv --k 3.0
 session-analyzer single-case cases.csv --plot cases.png
+session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
-The analysis subcommands print JSON. CSV inputs need the columns `delay,value` (`discounting`), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options.
+The analysis subcommands print JSON, except `clock-drift`, which prints a table and a warning when the drift is beyond `--threshold-ppm`. CSV inputs need the columns `delay,value` (`discounting`), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options.
 
 ### Single-case designs
 
