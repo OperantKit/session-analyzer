@@ -135,3 +135,49 @@ other possible assignments. Do not report it as a p value (Bulté & Onghena,
 With `phase_randomization_test`, you can wait for a stable baseline and still randomize: decide in advance to
 draw the start from the sessions that follow stability, and pass those
 sessions as `start_points` (Heyvaert & Onghena, 2014).
+
+#### How often data without an effect look like an effect
+
+Simulated AB data with no intervention effect: 25 sessions, at least 3 per
+phase (20 possible starts, sessions 4 to 23), 4,000 series per row. The noise is
+a stationary first-order autoregressive process with variance 1, and the trend
+is given in standard deviations per session, toward improvement. The cells are
+the proportion of series whose `reference_proportion` is .05 or less.
+
+| Autocorrelation | Trend | Start drawn at random | Fixed at session 4 | Fixed at session 13 | Fixed at session 23 |
+|---|---|---|---|---|---|
+| 0 | 0 | .046 | .161 | .022 | .163 |
+| 0 | 0.1 | .046 | .166 | .023 | .163 |
+| 0.3 | 0 | .053 | .170 | .028 | .167 |
+| 0.3 | 0.1 | .049 | .174 | .026 | .174 |
+| 0.6 | 0 | .047 | .169 | .024 | .173 |
+| 0.6 | 0.1 | .051 | .178 | .028 | .186 |
+| 0.9 | 0 | .051 | .204 | .026 | .195 |
+| 0.9 | 0.1 | .056 | .196 | .028 | .204 |
+
+- **Start drawn at random** — the rate agrees with .05 within the error of the simulation (three standard errors are .010). Without ties, exactly one of the 20 starts has the largest statistic, whatever the series, so a random draw picks it with probability 1/20. This is the false-alarm rate only. It does not say how often a real effect is found.
+- **Start fixed** — the same calculation gives about .16 to .20 when the start is at either end of the range and .02 to .03 in the middle. The proportion is not a p value in either case, and the error can go in both directions.
+- **Number of assignments** — with `N` assignments and no ties, the rate for a random start is `floor(.05 × N) / N`. It is 5% here because `N` is 20. With 21 it is 4.8%, and below 20 it is 0.
+
+The same series give these effect sizes: the median, with the 5th and 95th
+percentiles in parentheses. `tau_u` uses its default `method`. No cut-off for a
+"large" value is applied, because this package cites none.
+
+| Autocorrelation | Trend | `nap`, random start | `nap`, start at session 13 | `tau_u`, random start | `tau_u`, start at session 13 |
+|---|---|---|---|---|---|
+| 0 | 0 | 0.50 (0.27, 0.74) | 0.50 (0.31, 0.69) | 0.00 (−0.53, 0.54) | 0.00 (−0.41, 0.42) |
+| 0 | 0.1 | 0.80 (0.62, 0.94) | 0.80 (0.65, 0.93) | 0.43 (−0.59, 0.83) | 0.50 (0.17, 0.81) |
+| 0.3 | 0 | 0.50 (0.22, 0.79) | 0.50 (0.26, 0.76) | 0.00 (−0.68, 0.67) | 0.00 (−0.54, 0.54) |
+| 0.3 | 0.1 | 0.81 (0.56, 0.97) | 0.81 (0.60, 0.96) | 0.43 (−0.67, 0.89) | 0.50 (0.06, 0.86) |
+| 0.6 | 0 | 0.50 (0.13, 0.87) | 0.51 (0.15, 0.84) | 0.00 (−0.84, 0.83) | 0.00 (−0.72, 0.68) |
+| 0.6 | 0.1 | 0.83 (0.51, 0.99) | 0.83 (0.53, 0.98) | 0.44 (−0.74, 0.96) | 0.53 (−0.06, 0.94) |
+| 0.9 | 0 | 0.50 (0.03, 0.97) | 0.51 (0.04, 0.97) | 0.00 (−1.00, 1.00) | 0.03 (−0.90, 0.91) |
+| 0.9 | 0.1 | 0.90 (0.37, 1.00) | 0.92 (0.40, 1.00) | 0.50 (−1.01, 1.00) | 0.62 (−0.29, 1.00) |
+
+Without an effect or a trend, `nap` is centered on 0.5 and `tau_u` on 0, and
+both spread out as the autocorrelation grows. With a trend, `nap` is centered on
+0.80 to 0.92 although the intervention did nothing. `tau_u` subtracts the
+baseline trend, but its median stays at 0.43 to 0.62.
+
+`tests/test_randomization_test_error_rates.py` generates the data and checks both
+tables.
