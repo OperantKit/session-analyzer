@@ -15,18 +15,11 @@ AI コーディングエージェント向けの案内は [AGENTS.md](AGENTS.md)
 ## インストール
 
 
-Python 3.11 以上が必要です。session-analyzer はまだ PyPI に登録されていません。session-analyzer と、それが必要とする OperantKit のパッケージを一緒に GitHub から入れます。使う 3 つの外部ライブラリ (NumPy・SciPy・Matplotlib) は PyPI から入ります。
+Python 3.11 以上が必要です。PyPI から入れます。配布名は `operantkit-session-analyzer`、import 名は `session_analyzer` です。ログを読む session-recorder と、使う 3 つの外部ライブラリ (NumPy・SciPy・Matplotlib) も一緒に入ります。
 
 ```bash
-# PyPI に公開されるまでは、OperantKit の依存と一緒に GitHub から入れる。
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/session-analyzer
+pip install operantkit-session-analyzer
 ```
-
-依存は pip が解決するので、`pip check` は何も報告しません。
 
 ## 例
 
@@ -188,8 +181,6 @@ analytics の 49 本のうち、公表値と一致 7 本、独立な参照実装
 
 ```bash
 python -m venv .venv
-# PyPI に公開されるまでは、OperantKit の依存を先に GitHub から入れる。
-.venv/bin/python -m pip install git+https://github.com/OperantKit/session-recorder
 .venv/bin/python -m pip install -e ".[dev]"
 .venv/bin/pytest
 ```

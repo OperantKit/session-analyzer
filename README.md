@@ -15,18 +15,11 @@ Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
 ## Installation
 
 
-Python 3.11 or newer. session-analyzer is not on PyPI yet. Install it from GitHub together with the OperantKit packages it needs; the three third-party libraries it uses (NumPy, SciPy, Matplotlib) come from PyPI:
+Python 3.11 or newer. Install from PyPI. The distribution is named `operantkit-session-analyzer`; the import name is `session_analyzer`. session-recorder, which reads the logs, and the three third-party libraries it uses (NumPy, SciPy, Matplotlib) are installed with it:
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/session-analyzer
+pip install operantkit-session-analyzer
 ```
-
-pip resolves the dependencies between them, and `pip check` reports nothing.
 
 ## Example
 
@@ -188,8 +181,6 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 
 ```bash
 python -m venv .venv
-# Until the PyPI release, install the OperantKit dependencies from GitHub first.
-.venv/bin/python -m pip install git+https://github.com/OperantKit/session-recorder
 .venv/bin/python -m pip install -e ".[dev]"
 .venv/bin/pytest
 ```

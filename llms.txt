@@ -7,12 +7,7 @@ session-analyzer is part of OperantKit, a set of Python/Rust packages for design
 ## Install
 
 ```bash
-# Until the PyPI release, install from GitHub together with its OperantKit dependencies.
-pip install git+https://github.com/OperantKit/contingency-dsl-py \
-            git+https://github.com/OperantKit/contingency-py \
-            git+https://github.com/OperantKit/experiment-core \
-            git+https://github.com/OperantKit/session-recorder \
-            git+https://github.com/OperantKit/session-analyzer
+pip install operantkit-session-analyzer
 ```
 
 ## Minimal example
