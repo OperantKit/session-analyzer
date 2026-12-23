@@ -2,7 +2,7 @@
 
 [日本語版](../ja/modules.md)
 
-Every module in `session_analyzer.analytics` (52 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
+Every module in `session_analyzer.analytics` (53 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
 
 ## Plots (`session_analyzer.visualizer`)
 
@@ -63,6 +63,7 @@ Every module in `session_analyzer.analytics` (52 modules), plus the two cumulati
 | `ngram_entropy` | N-gram block / conditional entropy and Markov-order estimation | Towse & Neil (1998) |
 | `hmm_segment` | Gaussian hidden Markov model segmentation | Rabiner (1989) |
 | `discontinuous_recording` | Partial-interval, whole-interval and momentary time-sampling records of a stream of behavior, with their error against the continuous record | Wirth, Slaven, & Taylor (2014); Brereton, Tuke, & Fernandez (2022) |
+| `interobserver_agreement` | Agreement between two observers: total count, exact count per interval, interval-by-interval, occurrence, nonoccurrence, kappa | Hartmann (1977); Reed & Azulay (2011); Hawkins & Dotson (1973); Cohen (1960) |
 | `single_case` | Non-overlap effect sizes for single-case designs: NAP, PND, Tau, Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | Visual-analysis aids for single-case designs: level, trend, variability, immediacy, overlap | Kratochwill et al. (2010) |
 | `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm) | Riley (2008) |
@@ -78,6 +79,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *Journal of Experimental Psychology: Animal Behavior Processes*, 20(2), 135-155. https://doi.org/10.1037/0097-7403.20.2.135
+- Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37-46.
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969
 - Epstein, R. (1985). Extinction-induced resurgence: Preliminary investigations and possible applications. *The Psychological Record*, 35(2), 143-153. https://doi.org/10.1007/BF03394918
 - Felton, M., & Lyon, D. O. (1966). The post-reinforcement pause. *Journal of the Experimental Analysis of Behavior*, 9(2), 131-134. https://doi.org/10.1901/jeab.1966.9-131
@@ -89,7 +91,9 @@ The table gives the main published model behind each analysis. Each module's doc
 - Guttman, N., & Kalish, H. I. (1956). Discriminability and stimulus generalization. *Journal of Experimental Psychology*, 51(1), 79-88. https://doi.org/10.1037/h0046219
 - Hanson, H. M. (1959). Effects of discrimination training on stimulus generalization. *Journal of Experimental Psychology*, 58(5), 321-334. https://doi.org/10.1037/h0042606
 - Harper, D. N., & White, K. G. (1997). Retroactive interference and rate of forgetting in delayed matching-to-sample performance. *Animal Learning & Behavior*, 25(2), 158-164. https://doi.org/10.3758/BF03199053
+- Hartmann, D. P. (1977). Considerations in the choice of interobserver reliability estimates. *Journal of Applied Behavior Analysis*, 10(1), 103-116. https://doi.org/10.1901/jaba.1977.10-103
 - Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated values of d'. *Behavior Research Methods, Instruments, & Computers*, 27(1), 46-51. https://doi.org/10.3758/BF03203619
+- Hawkins, R. P., & Dotson, V. A. (1973). *Reliability scores that delude: An Alice in Wonderland trip through the misleading characteristics of inter-observer agreement scores in interval recording* (ERIC ED094277). https://files.eric.ed.gov/fulltext/ED094277.pdf
 - Herrnstein, R. J. (1970). On the law of effect. *Journal of the Experimental Analysis of Behavior*, 13(2), 243-266. https://doi.org/10.1901/jeab.1970.13-243
 - Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of reinforcement. *Journal of the Experimental Analysis of Behavior*, 1(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
 - Hodos, W. (1961). Progressive ratio as a measure of reward strength. *Science*, 134(3483), 943-944. https://doi.org/10.1126/science.134.3483.943
@@ -114,6 +118,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Podlesnik, C. A., & Baum, W. M. (2024). Understanding resurgence and other emergent activity with the laws of allocation, induction, and covariance. *Journal of the Experimental Analysis of Behavior*, 122(3), 375-391. https://doi.org/10.1002/jeab.4212
 - Rabiner, L. R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. *Proceedings of the IEEE*, 77(2), 257-286. https://doi.org/10.1109/5.18626
 - Rachlin, H. (2006). Notes on discounting. *Journal of the Experimental Analysis of Behavior*, 85(3), 425-435. https://doi.org/10.1901/jeab.2006.85-05
+- Reed, D. D., & Azulay, R. L. (2011). A Microsoft Excel 2010 based tool for calculating interobserver agreement. *Behavior Analysis in Practice*, 4(2), 45-52. https://doi.org/10.1007/BF03391783
 - Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64-99). Appleton-Century-Crofts.
 - Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: a method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods*, 66(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
 - Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.1065

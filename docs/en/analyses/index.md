@@ -46,7 +46,8 @@ experiment.
    observing response, conditioned-reinforcement strength.
 8. [Variability](variability.md) — U-value, Lag-N variability.
 9. [Measurement](measurement.md) — partial-interval, whole-interval and
-   momentary time-sampling records and their error.
+   momentary time-sampling records and their error; interobserver
+   agreement.
 
 ---
 

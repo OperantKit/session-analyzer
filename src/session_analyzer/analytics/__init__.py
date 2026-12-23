@@ -108,6 +108,14 @@ from .generalization import (
     fit_gaussian_gradient,
 )
 from .indifference import IndifferencePoint, estimate_indifference_point
+from .interobserver_agreement import (
+    cohens_kappa,
+    exact_count_agreement,
+    interval_agreement,
+    nonoccurrence_agreement,
+    occurrence_agreement,
+    total_count_agreement,
+)
 from .lag_variability import (
     LagVariabilityMetrics,
     analyze_lag_variability,
@@ -363,6 +371,7 @@ __all__ = [
     "classify_pr_schedule",
     "classify_renewal_design",
     "clock_drift_from_okl",
+    "cohens_kappa",
     "compute_choice_allocation",
     "compute_conditioned_reinforcement_strength",
     "compute_cross_price_elasticity",
@@ -389,6 +398,7 @@ __all__ = [
     "estimate_resistance_to_change",
     "estimate_single_observation_gml",
     "estimate_time_matching_parameters",
+    "exact_count_agreement",
     "extract_step_ratios",
     "fit_bilinear_log_survivor",
     "fit_ez_diffusion",
@@ -408,7 +418,10 @@ __all__ = [
     "fit_single_alternative_matching",
     "fit_unit_price_elasticity",
     "indifference_k",
+    "interval_agreement",
     "kaplan_meier",
+    "nonoccurrence_agreement",
+    "occurrence_agreement",
     "predict_concurrent_chains_choice",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",
@@ -417,4 +430,5 @@ __all__ = [
     "score_monetary_choice",
     "simulate_rescorla_wagner",
     "simulate_td_zero",
+    "total_count_agreement",
 ]
