@@ -175,7 +175,12 @@ from .pr_schedule import (
     extract_step_ratios,
 )
 from .prp import PRPMetrics, analyze_prps, compute_prps, compute_quarter_life
-from .randomization_test import RandomizationTest, phase_randomization_test
+from .randomization_test import (
+    RandomizationTest,
+    alternating_randomization_test,
+    multiple_baseline_randomization_test,
+    phase_randomization_test,
+)
 from .renewal import (
     PhaseSummary,
     RenewalMetrics,
@@ -424,6 +429,8 @@ __all__ = [
     "kaplan_meier",
     "nonoccurrence_agreement",
     "occurrence_agreement",
+    "alternating_randomization_test",
+    "multiple_baseline_randomization_test",
     "phase_randomization_test",
     "predict_concurrent_chains_choice",
     "predict_log_ratio_with_induction",

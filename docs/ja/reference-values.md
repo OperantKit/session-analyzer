@@ -22,7 +22,7 @@
 | `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: 5 秒と 50 秒のインターバルでの one-zero 記録の平均誤差 (6 欄) と一致 |
 | `interobserver_agreement` | `published` | Reed & Azulay (2011); Hartmann (1977) | — | Reed & Azulay の計算例: 総数 100%・正確な数 66.7%・インターバルごと 71.4%・生起 50%・非生起 60%。Hartmann の表 2・3: 5 つの表の一致率・生起の一致・κ と、1 つの表の非生起の一致 |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | 比率列の 1〜20 段が原著に印刷された列と一致 |
-| `randomization_test` | `published` | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) | — | AB: 21 通り・4.07・p = 1/21、ABAB: 165 通りで p = .0242、455 通りで p = .01318681。作り物のデータで、分数で数えた結果と一致 |
+| `randomization_test` | `published` | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019); Yamada (1999) | — | AB: 21 通り・4.07・p = 1/21、ABAB: 165 通りで p = .0242、455 通りで p = .01318681。交替: 84 通りで p = .04761905、924 通りで p = 5/924。多層ベースライン: 15,000・24・28,561 通りと 11.02。公表の p とは照合できていない (1 つは標本の値、2 つは載っているデータから出てこない)。作り物のデータで、分数で数えた結果と一致 |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | 図 1: d′ 2.00・c −0.50・ln β −1.00・A′ .89・B″ −0.55 |
 | `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42・PND 5/7・Tau 35/42・Tau-U 31/42。Tau-U の件数は Parker, Vannest, Davis & Sauber (2011) の表 1 と一致。傾向を含む行の tau-b は SciPy と一致 |
 | `hierarchical_gml` | `reference-implementation` | Gelman & Hill (2007) | statsmodels `MixedLM` | 推定値・対数尤度・固定効果の標準誤差が statsmodels (最尤法) と一致 |

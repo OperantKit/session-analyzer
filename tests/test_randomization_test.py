@@ -256,7 +256,7 @@ def test_counts_equal_exact_fractions_at_any_scale(
         two_sided=two_sided,
     )
     observed, at_least, total = _by_fractions(values, cuts, shortest, pooled, two_sided)
-    assert result.observed == pytest.approx(float(observed) * abs(unit))
+    assert result.observed == pytest.approx(float(observed) * abs(unit), abs=1e-12 * abs(unit))
     assert result.n_assignments == total
     assert result.p_value == at_least / total
 

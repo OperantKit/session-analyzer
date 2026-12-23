@@ -113,7 +113,7 @@ Phases are contiguous runs, so a reversal labelled `A, A, B, B, A, A, B, B` give
 
 ![Multiple-baseline graph with phase-change lines, level (dotted) and trend (dashed) lines](docs/assets/figures/single_case.png)
 
-When the sessions at which the condition changed were drawn at random, `phase_randomization_test` gives the p value of a randomization test for AB, ABA and ABAB designs. If they were not, pass `randomized=False`: it then returns a descriptive proportion and no p value ([details](docs/en/analyses/single-case.md)).
+When the sessions at which the condition changed were drawn at random, `phase_randomization_test` gives the p value of a randomization test for AB, ABA and ABAB designs. `alternating_randomization_test` and `multiple_baseline_randomization_test` do the same for a randomly drawn sequence of conditions and for randomly drawn start points of several series. If nothing was drawn at random, pass `randomized=False`: it then returns a descriptive proportion and no p value ([details](docs/en/analyses/single-case.md)).
 
 These are aids to visual inspection; deciding whether an effect was demonstrated is left to the analyst.
 
@@ -129,7 +129,7 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 | `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: mean errors of one-zero sampling at 5-s and 50-s intervals (6 cells) |
 | `interobserver_agreement` | `published` | Reed & Azulay (2011); Hartmann (1977) | — | Reed & Azulay's examples: total count 100%, exact count 66.7%, interval 71.4%, occurrence 50%, nonoccurrence 60%; Hartmann's Tables 2 and 3: percentage and occurrence agreement and κ of 5 tables, nonoccurrence agreement of 1 |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | ratio series steps 1-20 equal the printed series |
-| `randomization_test` | `published` | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) | — | AB: 21 assignments, 4.07, p = 1/21; ABAB: 165 and p = .0242, 455 and p = .01318681; counts equal exact fractions on made-up data |
+| `randomization_test` | `published` | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019); Yamada (1999) | — | AB: 21 assignments, 4.07, p = 1/21; ABAB: 165 and p = .0242, 455 and p = .01318681; alternating: 84 and p = .04761905, 924 and p = 5/924; multiple baseline: 15,000, 24 and 28,561 assignments and 11.02, but no printed p value (one is sampled, two do not follow from the printed data); counts equal exact fractions on made-up data |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | Figure 1: d′ 2.00, c −0.50, ln β −1.00, A′ .89, B″ −0.55 |
 | `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42, PND 5/7, Tau 35/42, Tau-U 31/42; Tau-U counts of Parker, Vannest, Davis & Sauber (2011) Table 1; tau-b of the trend rows equals SciPy |
 | `hierarchical_gml` | `reference-implementation` | Gelman & Hill (2007) | statsmodels `MixedLM` | estimates, log-likelihood and fixed-effect SEs equal statsmodels (ML) |

@@ -38,8 +38,8 @@
 8. [変動性](variability.md) — U-value、Lag-N variability。
 9. [測定](measurement.md) — 部分インターバル記録・全インターバル記録・
    瞬間タイムサンプリングとその誤差、観察者間一致。
-10. [単一事例デザイン](single-case.md) — AB・ABA・ABAB デザインの
-    無作為化検定。
+10. [単一事例デザイン](single-case.md) — AB・ABA・ABAB デザイン、
+    交替デザイン、多層ベースラインデザインの無作為化検定。
 
 ---
 

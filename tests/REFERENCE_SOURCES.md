@@ -18,6 +18,8 @@ The license is the one the program declares; "version" is the one that produced 
 | statsmodels | 0.15.0 | BSD-3-Clause | https://pypi.org/project/statsmodels/ |
 | hmmlearn | 0.3.3 | BSD | https://pypi.org/project/hmmlearn/ |
 | lifelines | 0.30.3 | MIT | https://pypi.org/project/lifelines/ |
+| SCRT | 1.3.1 | GPL (>= 2) | https://cran.r-project.org/package=SCRT |
+| scan::rand_test | 0.68.1 (function body run outside the package) | GPL (>= 3) | https://cran.r-project.org/package=scan |
 
 ## Values
 
@@ -45,6 +47,13 @@ The license is the one the program declares; "version" is the one that produced 
 | `test_randomization_test.py::test_ab_equals_the_michiels_onghena_example` | Michiels & Onghena (2019) | — | data, results | p. 2460 (text) | — |
 | `test_randomization_test.py::test_abab_equals_the_bulte_onghena_example` | Bulté & Onghena (2008), data of Onghena (1992) | — | data, results | pp. 474-475 (data in Table 1, p. 475) | — |
 | `test_randomization_test.py::test_abab_equals_the_heyvaert_onghena_example` | Heyvaert & Onghena (2014), data of Lorimer et al. (2002) | — | data, results | text of the authors' version, which has no journal page numbers | — |
+| `test_randomization_test_alternating.py::test_restricted_equals_the_heyvaert_onghena_example`, `test_randomization_test_alternating.py::test_number_of_sequences_of_three_and_three_sessions` | Heyvaert & Onghena (2014), data of Van Laarhoven et al. (2010) | — | data, results | text of the authors' version, which has no journal page numbers | — |
+| `test_randomization_test_alternating.py::test_complete_equals_the_edgington_example` | Yamada (1999), data of Edgington (1967) | — | data, results | p. 47 | the text gives a mean difference of 3.5; the printed values give 3.667, and the test does not use it |
+| `test_randomization_test_alternating.py::test_blocks_equal_the_scrt_output` | data: Yamada (1999), from Edgington (1967) | SCRT | data, results | data: p. 47; result: none | — |
+| `test_randomization_test_multiple_baseline.py::test_koehler_levin_size_equals_the_bulte_onghena_example` | Bulté & Onghena (2009), data of Ziegler (1994) | — | data, results | pp. 481-482 (data in Table 1, start points in Table 2) | the printed p, .006, comes from 1,000 random assignments; the test checks that it agrees with the exhaustive 69/15,000 within sampling error |
+| `test_randomization_test_multiple_baseline.py::test_sizes_and_statistic_equal_the_yamada_example` | Yamada (1999), data of Wampold & Worsham (1986) | — | data, results | pp. 52-53 | the printed p values, 5/24 and 630/28,561, do not follow from the printed data, which give 1/24 and 6/28,561; the original article was not at hand |
+| `test_randomization_test_multiple_baseline.py::test_p_values_equal_the_output_of_scrt_and_scan` | data: Yamada (1999), from Wampold & Worsham (1986) | SCRT | data, results | data: pp. 52-53; results: none | see the row above |
+| `test_randomization_test_multiple_baseline.py::test_p_values_equal_the_output_of_scrt_and_scan` | data: Yamada (1999), from Wampold & Worsham (1986) | scan::rand_test | data, results | data: pp. 52-53; result (6/28,561): none | see the row above |
 | `test_signal_detection.py::test_matches_stanislaw_todorov_1999_figure_1` | Stanislaw & Todorov (1999) | — | results | Figure 1, not checked | — |
 | `test_single_case.py::test_nap_parker_vannest_davis_2011`, `test_single_case.py::test_pnd_parker_vannest_davis_2011`, `test_single_case.py::test_tau_parker_vannest_davis_2011`, `test_single_case.py::test_tau_u_default_parker_vannest_davis_2011` | Parker, Vannest & Davis (2011) | SingleCaseES | data, results | results: pp. 8 and 10-12 of the online-first version; data: drawn in Figure 1, listed as numbers by the program and by Pustejovsky (2016) | — |
 | `test_single_case.py::test_nap_parker_vannest_2009_example` | Parker & Vannest (2009) | — | data, results | pp. 360-361 (text) | — |
@@ -58,6 +67,7 @@ The license is the one the program declares; "version" is the one that produced 
 - Azrin, N. H. (1960). Effects of punishment intensity during variable-interval reinforcement. *Journal of the Experimental Analysis of Behavior, 3*(2), 123-142. https://doi.org/10.1901/jeab.1960.3-123
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports, 12*(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods, 40*(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
+- Bulté, I., & Onghena, P. (2009). Randomization tests for multiple-baseline designs: An extension of the SCRT-R package. *Behavior Research Methods, 41*(2), 477-485. https://doi.org/10.3758/BRM.41.2.477
 - Gehan, E. A. (1965). A generalized Wilcoxon test for comparing arbitrarily singly-censored samples. *Biometrika, 52*(1/2), 203-224. https://doi.org/10.1093/biomet/52.1-2.203
 - Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst, 39*(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Hartmann, D. P. (1977). Considerations in the choice of interobserver reliability estimates. *Journal of Applied Behavior Analysis, 10*(1), 103-116. https://doi.org/10.1901/jaba.1977.10-103
@@ -74,3 +84,4 @@ The license is the one the program declares; "version" is the one that produced 
 - Stanislaw, H., & Todorov, N. (1999). Calculation of signal detection theory measures. *Behavior Research Methods, Instruments, & Computers, 31*(1), 137-149. https://doi.org/10.3758/BF03207704
 - Wagenmakers, E.-J., van der Maas, H. L. J., & Grasman, R. P. P. P. (2007). An EZ-diffusion model for response time and accuracy. *Psychonomic Bulletin & Review, 14*(1), 3-22. https://doi.org/10.3758/BF03194023
 - White, K. G. (1985). Characteristics of forgetting functions in delayed matching to sample. *Journal of the Experimental Analysis of Behavior, 44*(1), 15-34. https://doi.org/10.1901/jeab.1985.44-15
+- Yamada, T. (1999). Introduction of randomization tests as methods for analyzing single-case data. *Japanese Journal of Behavior Analysis, 13*(1), 44-58. https://doi.org/10.24456/jjba.13.1_44 (in Japanese)

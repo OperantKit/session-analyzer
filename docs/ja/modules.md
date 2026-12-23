@@ -66,7 +66,7 @@
 | `interobserver_agreement` | 2 人の観察者の一致：総数、インターバルごとの正確な数、インターバルごと、生起、非生起、κ | Hartmann (1977); Reed & Azulay (2011); Hawkins & Dotson (1973); Cohen (1960) |
 | `single_case` | 単一事例デザインの非重複の効果量：NAP、PND、Tau、Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | 単一事例デザインの視覚的分析の補助：水準・傾向・変動・即時性・重なり | Kratochwill et al. (2010) |
-| `randomization_test` | フェイズの切り替えを無作為に選んだ AB・ABA・ABAB デザインの無作為化検定 | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
+| `randomization_test` | 割り当てを無作為に選んだ AB・ABA・ABAB デザイン、交替デザイン、多層ベースラインデザインの無作為化検定 | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
 | `clock_drift` | OKL v1 の反応の装置時刻とセッション時刻の差と、その直線のずれの率 (ppm) | Riley (2008) |
 
 この表には、各分析のもとになった主な公刊モデルを挙げています。各モジュールの docstring には、ここに挙げていない文献も含む完全な文献リストがあります (たとえば `irt_spectrum`、`choice`、累積記録の図)。
@@ -80,6 +80,7 @@
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods*, 40(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
+- Bulté, I., & Onghena, P. (2009). Randomization tests for multiple-baseline designs: An extension of the SCRT-R package. *Behavior Research Methods*, 41(2), 477-485. https://doi.org/10.3758/BRM.41.2.477
 - Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *Journal of Experimental Psychology: Animal Behavior Processes*, 20(2), 135-155. https://doi.org/10.1037/0097-7403.20.2.135
 - Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37-46.
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969

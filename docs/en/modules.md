@@ -66,7 +66,7 @@ Every module in `session_analyzer.analytics` (54 modules), plus the two cumulati
 | `interobserver_agreement` | Agreement between two observers: total count, exact count per interval, interval-by-interval, occurrence, nonoccurrence, kappa | Hartmann (1977); Reed & Azulay (2011); Hawkins & Dotson (1973); Cohen (1960) |
 | `single_case` | Non-overlap effect sizes for single-case designs: NAP, PND, Tau, Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | Visual-analysis aids for single-case designs: level, trend, variability, immediacy, overlap | Kratochwill et al. (2010) |
-| `randomization_test` | Randomization test for AB, ABA and ABAB designs with randomly drawn phase changes | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
+| `randomization_test` | Randomization tests for AB, ABA, ABAB, alternating and multiple-baseline designs whose assignment was drawn at random | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
 | `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm) | Riley (2008) |
 
 The table gives the main published model behind each analysis. Each module's docstring has its full reference list, including works not listed here (for example in `irt_spectrum`, `choice`, and the cumulative-record plots).
@@ -80,6 +80,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods*, 40(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
+- Bulté, I., & Onghena, P. (2009). Randomization tests for multiple-baseline designs: An extension of the SCRT-R package. *Behavior Research Methods*, 41(2), 477-485. https://doi.org/10.3758/BRM.41.2.477
 - Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *Journal of Experimental Psychology: Animal Behavior Processes*, 20(2), 135-155. https://doi.org/10.1037/0097-7403.20.2.135
 - Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37-46.
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969

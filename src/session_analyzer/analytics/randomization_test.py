@@ -1,7 +1,13 @@
-"""Randomization test for single-case phase designs (AB, ABA, ABAB, ...).
+"""Randomization tests for single-case designs.
 
-In a randomized phase design the sessions at which the condition changes are
-drawn at random from a set of admissible assignments. The test keeps the
+``phase_randomization_test``
+    The sessions at which the condition changes were drawn (AB, ABA, ABAB, ...).
+``alternating_randomization_test``
+    The condition of each session was drawn.
+``multiple_baseline_randomization_test``
+    The start of B in each series, the order of the series, or both were drawn.
+
+The assignment is drawn from a set of admissible ones. The test keeps the
 observed values in their order, computes the test statistic for every
 admissible assignment, and reports the proportion of assignments whose
 statistic is at least as large as the observed one (Bulté & Onghena, 2008;
@@ -11,16 +17,19 @@ Heyvaert & Onghena, 2014; Michiels & Onghena, 2019)::
 
 The observed assignment is one of them, so ``p`` is never 0.
 
-The p value rests on the random draw and on nothing else. When the change was
-not drawn at random (for example, the intervention began once the baseline
+The p value rests on the random draw and on nothing else. When the assignment
+was not drawn at random (for example, the intervention began once the baseline
 looked stable), the same proportion has no probabilistic basis and can only be
 read as a description of where the observed change stands among the other
 assignments (Bulté & Onghena, 2009). This module cannot see from the data
 whether a draw took place, so ``randomized`` is a required argument, and
 ``p_value`` is ``None`` when it is ``False``.
 
-Assignments
------------
+The set must be the one that the assignment was drawn from, so it has no
+default.
+
+Phase designs
+-------------
 ``min_phase_length=n``
     All ways to place the ``p - 1`` changes among ``N`` sessions so that each
     of the ``p`` phases has at least ``n`` sessions. There are
@@ -33,10 +42,8 @@ Assignments
     decided in advance and the start was then drawn at random from the
     remaining sessions (Heyvaert & Onghena, 2014).
 
-The set must be the one that the start was drawn from, so it has no default.
+The statistic is one of:
 
-Statistic
----------
 ``"phase_means"`` (default)
     Mean of the B phase means minus mean of the A phase means. The statistic
     of the articles for ABAB, the difference between the *sums* of the phase
@@ -46,6 +53,43 @@ Statistic
     ``"phase_means"`` for AB. In longer designs it weights phases by their
     length and can give another p value.
 
+Alternating designs
+-------------------
+The numbers of A and B sessions are those observed (Heyvaert & Onghena, 2014).
+
+``"complete"``
+    Every order of the ``N_A`` A and ``N_B`` B sessions:
+    ``C(N_A + N_B, N_A)`` sequences.
+``"blocks"``
+    Sessions 1-2, 3-4, ... are pairs with one session of each condition, and
+    the order within each pair was drawn: ``2 ** (N / 2)`` sequences.
+``"restricted"``
+    The orders of ``"complete"`` with at most ``max_consecutive`` sessions of
+    the same condition in a row.
+
+The statistic is the mean of all B sessions minus the mean of all A sessions.
+
+Multiple-baseline designs
+-------------------------
+Each of ``m`` series is an AB design (Bulté & Onghena, 2009, who describe the
+procedures of the authors that name the schemes).
+
+``"wampold_worsham"``
+    The start points are fixed, one for each place in the staggered design,
+    and the series were assigned to them at random: ``m!`` assignments.
+``"marascuilo_busk"``
+    The start of each series was drawn from its own list, independently of
+    the others: the product of the lengths of the lists.
+``"koehler_levin"``
+    Both: a start was drawn from the list of each place, and the series were
+    assigned to the places at random: ``m!`` times that product. If lists
+    share a session, an assignment that can be drawn in several ways counts
+    that many times, as in the example of Bulté and Onghena (2009).
+
+The statistic is the mean over the series of (mean of B - mean of A).
+
+All designs
+-----------
 With ``improvement="decrease"`` the sign is reversed, so a positive statistic
 is always an improvement. ``two_sided=True`` uses the absolute value.
 
@@ -84,23 +128,36 @@ https://doi.org/10.3390/healthcare7040143
 from __future__ import annotations
 
 import math
-import operator
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from itertools import combinations, groupby
 from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
 
+from ._randomization_sets import (
+    _as_int,
+    _Blocks,
+    _Complete,
+    _MinLength,
+    _Restricted,
+    _Scheme,
+    _StartPoints,
+    _Tiers,
+)
 from .single_case import SingleCaseSeries, _resolve_labels
 
 PhaseStatistic = Literal["phase_means", "pooled_means"]
+AlternatingScheme = Literal["complete", "blocks", "restricted"]
+MultipleBaselineScheme = Literal["wampold_worsham", "marascuilo_busk", "koehler_levin"]
 
 _STATISTICS: tuple[str, ...] = ("phase_means", "pooled_means")
+_ALTERNATING: tuple[str, ...] = ("complete", "blocks", "restricted")
+_MULTIPLE_BASELINE: tuple[str, ...] = ("wampold_worsham", "marascuilo_busk", "koehler_levin")
 
 _Ints = npt.NDArray[np.int64]
 _Floats = npt.NDArray[np.float64]
+_Bools = npt.NDArray[np.bool_]
 
 
 @dataclass(frozen=True)
@@ -130,9 +187,10 @@ class RandomizationTest:
         Seed of the sample; ``None`` when ``exhaustive``.
     scheme : str
         How the set of assignments was defined: ``"min_phase_length"`` or
-        ``"start_points"``.
+        ``"start_points"`` for phase designs, otherwise the ``scheme`` given.
     statistic : str
-        ``"phase_means"`` or ``"pooled_means"``.
+        ``"phase_means"``, ``"pooled_means"`` or, for multiple baselines,
+        ``"mean_of_series_differences"``.
     two_sided : bool
         Whether changes in both directions count.
     randomized : bool
@@ -205,136 +263,193 @@ def phase_randomization_test(
         ``min_phase_length``, or B did not begin at one of ``start_points``),
         if the set is not given exactly once, or if an argument is not valid.
     """
-    if not isinstance(randomized, (bool, np.bool_)):
-        raise ValueError(f"randomized must be True or False, got {randomized!r}")
-    if not isinstance(two_sided, (bool, np.bool_)):
-        raise ValueError(f"two_sided must be True or False, got {two_sided!r}")
+    options = _Options.checked(randomized, two_sided, max_exhaustive, n_samples, seed)
     if statistic not in _STATISTICS:
         raise ValueError(f"statistic must be one of {_STATISTICS!r}, got {statistic!r}")
     if (min_phase_length is None) == (start_points is None):
         raise ValueError("give exactly one of min_phase_length or start_points")
-    max_exhaustive = _as_int(max_exhaustive, "max_exhaustive", 1)
-    n_samples = _as_int(n_samples, "n_samples", 2)
-    seed = _as_int(seed, "seed", 0)
-
     changes = _observed_changes(series, a, b)
     n = len(series.values)
-    scheme: _MinLength | _StartPoints
+    scheme: _Scheme
     if start_points is not None:
         scheme = _StartPoints.checked(start_points, changes, n)
     else:
         scheme = _MinLength.checked(min_phase_length, changes, n)
-
-    exhaustive = scheme.size <= max_exhaustive
-    if exhaustive:
-        reference = scheme.all()
-    else:
-        drawn = scheme.draw(n_samples - 1, np.random.default_rng(seed))
-        reference = np.vstack([np.array([changes], dtype=np.int64), drawn])
-
-    observed, proportion = _compare(series, changes, reference, statistic, bool(two_sided))
-    return RandomizationTest(
-        observed=observed,
-        reference_proportion=proportion,
-        p_value=proportion if randomized else None,
-        n_assignments=scheme.size,
-        n_evaluated=len(reference),
-        exhaustive=exhaustive,
-        seed=None if exhaustive else seed,
-        scheme=scheme.name,
-        statistic=statistic,
-        two_sided=bool(two_sided),
-        randomized=bool(randomized),
+    distances, scale = _distances(series)
+    return _evaluate(
+        scheme,
+        np.array(changes, dtype=np.int64),
+        lambda rows: _phase_statistics(distances, rows, statistic),
+        scale,
+        statistic,
+        options,
     )
 
 
-# --------------------------------------------------------------------------
-# Sets of assignments. An assignment is the tuple of the 0-based indices at
-# which a new phase begins; a set is an array with one assignment per row.
-# --------------------------------------------------------------------------
+def alternating_randomization_test(
+    series: SingleCaseSeries,
+    *,
+    randomized: bool,
+    scheme: AlternatingScheme,
+    a: str | Sequence[str],
+    b: str | Sequence[str],
+    max_consecutive: int | None = None,
+    two_sided: bool = False,
+    max_exhaustive: int = 50_000,
+    n_samples: int = 10_000,
+    seed: int = 0,
+) -> RandomizationTest:
+    """Randomization test of a design whose condition was drawn for each session.
 
+    Parameters
+    ----------
+    series : SingleCaseSeries
+        One case. ``phases`` holds the condition of each session, and
+        ``improvement`` sets the direction of the one-sided test.
+    randomized : bool
+        True only if the sequence of conditions was drawn at random from the
+        set given by ``scheme``. With False no p value is returned, only
+        ``reference_proportion``.
+    scheme : ``"complete"``, ``"blocks"`` or ``"restricted"``
+        The set the sequence was drawn from (see the module docstring).
+    a, b
+        Labels of the two conditions. They have no default: which condition
+        comes first is a result of the draw, so it cannot tell which is A.
+    max_consecutive : int, optional
+        Largest number of sessions in a row under the same condition; needed
+        for ``"restricted"`` and not accepted otherwise.
+    two_sided, max_exhaustive, n_samples, seed
+        See the module docstring.
 
-@dataclass(frozen=True)
-class _MinLength:
-    """Every phase has at least ``shortest`` sessions.
-
-    The assignments correspond one to one to the ways of choosing
-    ``n_changes`` out of ``slots`` positions: taking ``shortest - 1`` sessions
-    out of every phase leaves phases of at least one session.
+    Raises
+    ------
+    ValueError
+        If the observed sequence is not in the set, or if an argument is not
+        valid.
     """
+    if scheme not in _ALTERNATING:
+        raise ValueError(f"scheme must be one of {_ALTERNATING!r}, got {scheme!r}")
+    if (max_consecutive is None) == (scheme == "restricted"):
+        raise ValueError('max_consecutive is needed for scheme="restricted" and only there')
+    if a is None or b is None:
+        raise ValueError("a and b must name the labels of the two conditions")
+    options = _Options.checked(randomized, two_sided, max_exhaustive, n_samples, seed)
+    is_b = _is_b(series, a, b)
+    sequences: _Scheme
+    if scheme == "complete":
+        sequences = _Complete(tuple(is_b.tolist()))
+    elif scheme == "blocks":
+        sequences = _Blocks.checked(is_b)
+    else:
+        sequences = _Restricted.checked(max_consecutive, is_b)
+    distances, scale = _distances(series)
+    n_b = int(is_b.sum())
+    n_a = len(is_b) - n_b
 
-    n_changes: int
-    shortest: int
-    slots: int
-    name: str = "min_phase_length"
+    def difference(rows: _Bools) -> _Floats:
+        result: _Floats = rows @ distances / n_b - ~rows @ distances / n_a
+        return result
 
-    @classmethod
-    def checked(cls, min_phase_length: Any, changes: tuple[int, ...], n: int) -> _MinLength:
-        shortest = _as_int(min_phase_length, "min_phase_length", 1)
-        lengths = [j - i for i, j in zip((0, *changes), (*changes, n), strict=True)]
-        if min(lengths) < shortest:
-            raise ValueError(
-                f"the observed phases have {lengths} sessions; one is shorter than "
-                f"min_phase_length={shortest}, so the design was not drawn from this set"
-            )
-        phases = len(lengths)
-        return cls(len(changes), shortest, n - phases * shortest + phases - 1)
+    return _evaluate(sequences, is_b, difference, scale, "pooled_means", options)
 
-    @property
-    def size(self) -> int:
-        return math.comb(self.slots, self.n_changes)
 
-    def _changes(self, chosen: _Ints) -> _Ints:
-        order = np.arange(self.n_changes, dtype=np.int64)
-        return chosen - order + (order + 1) * self.shortest
+def multiple_baseline_randomization_test(
+    series: Sequence[SingleCaseSeries],
+    *,
+    randomized: bool,
+    scheme: MultipleBaselineScheme,
+    start_points: Sequence[Sequence[int]] | None = None,
+    a: str | Sequence[str] | None = None,
+    b: str | Sequence[str] | None = None,
+    two_sided: bool = False,
+    max_exhaustive: int = 50_000,
+    n_samples: int = 10_000,
+    seed: int = 0,
+) -> RandomizationTest:
+    """Randomization test of a multiple-baseline design.
 
-    def all(self) -> _Ints:
-        chosen = np.array(list(combinations(range(self.slots), self.n_changes)), dtype=np.int64)
-        return self._changes(chosen)
+    Parameters
+    ----------
+    series : sequence of SingleCaseSeries
+        Two or more AB series (participants, behaviors or settings). Each is
+        read in the direction of its own ``improvement``.
+    randomized : bool
+        True only if the assignment was drawn at random as ``scheme`` says.
+        With False no p value is returned, only ``reference_proportion``.
+    scheme : ``"wampold_worsham"``, ``"marascuilo_busk"`` or ``"koehler_levin"``
+        What was drawn (see the module docstring). The first and the last
+        move a start point from one series to another, so all series need the
+        same number of sessions.
+    start_points
+        For each series, in the same order, the sessions at which B could have
+        begun, counted from 1. With ``"koehler_levin"`` this is the list of
+        the place that the series was assigned to. Not accepted for
+        ``"wampold_worsham"``, whose start points are the observed ones.
+    a, b
+        Labels of the two conditions, the same for every series. If omitted,
+        they are read from the first series as in
+        :func:`phase_randomization_test`.
+    two_sided, max_exhaustive, n_samples, seed
+        See the module docstring. ``two_sided`` takes the absolute value of
+        the mean over the series, not of each series, so changes in opposite
+        directions cancel. (The statistic ``|A-B|`` of SCRT averages the
+        absolute values and can differ.)
 
-    def draw(self, k: int, rng: np.random.Generator) -> _Ints:
-        chosen = np.array(
-            [rng.choice(self.slots, self.n_changes, replace=False) for _ in range(k)],
-            dtype=np.int64,
+    Raises
+    ------
+    ValueError
+        If a start is not in the list of its series, if a series is not an AB
+        design, or if an argument is not valid.
+    """
+    if scheme not in _MULTIPLE_BASELINE:
+        raise ValueError(f"scheme must be one of {_MULTIPLE_BASELINE!r}, got {scheme!r}")
+    if (start_points is None) != (scheme == "wampold_worsham"):
+        raise ValueError(
+            'start_points is needed for "marascuilo_busk" and "koehler_levin", and is not '
+            'accepted for "wampold_worsham"'
         )
-        return self._changes(np.sort(chosen, axis=1))
+    options = _Options.checked(randomized, two_sided, max_exhaustive, n_samples, seed)
+    cases = tuple(series) if isinstance(series, Iterable) else ()
+    if not cases or not all(isinstance(case, SingleCaseSeries) for case in cases):
+        raise ValueError("series must be a list of SingleCaseSeries")
+    if len(cases) < 2:
+        raise ValueError("a multiple-baseline design needs at least two series")
+    a_labels, b_labels = _resolve_labels(cases[0], a, b)
+    changes = [_observed_changes(case, a_labels, b_labels) for case in cases]
+    tiers = _Tiers.checked(scheme, start_points, changes, [len(c.values) for c in cases])
+
+    scaled = [_distances(case) for case in cases]
+    # Difference of each series for every start point, looked up by row.
+    tables = [_differences_by_start(distances) for distances, _ in scaled]
+
+    def mean_difference(rows: _Ints) -> _Floats:
+        columns = [table[rows[:, k]] for k, table in enumerate(tables)]
+        result: _Floats = np.mean(columns, axis=0)
+        return result
+
+    # The sum over the series adds one rounding error for each of them.
+    scale = sum(size + len(cases) * float(np.abs(d).max()) for d, size in scaled) / len(cases)
+    observed = np.array([at for (at,) in changes], dtype=np.int64)
+    return _evaluate(tiers, observed, mean_difference, scale, "mean_of_series_differences", options)
 
 
-@dataclass(frozen=True)
-class _StartPoints:
-    """B begins at one of the listed sessions."""
-
-    starts: tuple[int, ...]
-    name: str = "start_points"
-
-    @classmethod
-    def checked(
-        cls, start_points: Sequence[int], changes: tuple[int, ...], n: int
-    ) -> _StartPoints:
-        if len(changes) != 1:
-            raise ValueError(
-                f"start_points needs a design with two phases (AB), got {len(changes) + 1} phases"
-            )
-        if not isinstance(start_points, Iterable):
-            raise ValueError(f"start_points must be a list of sessions, got {start_points!r}")
-        points = tuple(_as_int(s, "start_points", 2) for s in start_points)
-        if not points or len(set(points)) != len(points) or max(points) > n:
-            raise ValueError(f"start_points must be distinct sessions from 2 to {n}")
-        if changes[0] + 1 not in points:
-            raise ValueError(
-                f"B began at session {changes[0] + 1}, which is not one of start_points"
-            )
-        return cls(tuple(s - 1 for s in points))
-
-    @property
-    def size(self) -> int:
-        return len(self.starts)
-
-    def all(self) -> _Ints:
-        return np.array(self.starts, dtype=np.int64)[:, None]
-
-    def draw(self, k: int, rng: np.random.Generator) -> _Ints:
-        return rng.choice(np.array(self.starts, dtype=np.int64), size=k)[:, None]
+def _is_b(
+    series: SingleCaseSeries,
+    a: str | Sequence[str] | None,
+    b: str | Sequence[str] | None,
+) -> _Bools:
+    """Whether each session is under B; every session must be under A or B."""
+    a_labels, b_labels = _resolve_labels(series, a, b)
+    others = sorted(set(series.phases) - set(a_labels) - set(b_labels))
+    if others:
+        raise ValueError(
+            f"phases {others!r} are in neither a={a_labels!r} nor b={b_labels!r}; "
+            "name the labels of both conditions"
+        )
+    is_b = np.array([label in b_labels for label in series.phases], dtype=np.bool_)
+    if is_b.all() or not is_b.any():
+        raise ValueError("the series needs sessions under both conditions")
+    return is_b
 
 
 def _observed_changes(
@@ -343,23 +458,10 @@ def _observed_changes(
     b: str | Sequence[str] | None,
 ) -> tuple[int, ...]:
     """0-based indices at which the condition changes; checks that A comes first."""
-    a_labels, b_labels = _resolve_labels(series, a, b)
-    others = sorted(set(series.phases) - set(a_labels) - set(b_labels))
-    if others:
-        raise ValueError(
-            f"phases {others!r} are in neither a={a_labels!r} nor b={b_labels!r}; "
-            "name the labels of both conditions"
-        )
-    runs = [
-        (condition, len(list(group)))
-        for condition, group in groupby(label in b_labels for label in series.phases)
-    ]
-    if len(runs) < 2:
-        raise ValueError("the series needs sessions under both conditions")
-    if runs[0][0]:
+    is_b = _is_b(series, a, b)
+    if is_b[0]:
         raise ValueError("the first phase must be a phase of condition a")
-    ends = np.cumsum([length for _, length in runs])
-    return tuple(int(e) for e in ends[:-1])
+    return tuple(int(i) + 1 for i in np.flatnonzero(is_b[1:] != is_b[:-1]))
 
 
 # --------------------------------------------------------------------------
@@ -367,42 +469,103 @@ def _observed_changes(
 # --------------------------------------------------------------------------
 
 
-def _compare(
-    series: SingleCaseSeries,
-    changes: tuple[int, ...],
-    reference: _Ints,
+@dataclass(frozen=True)
+class _Options:
+    """Arguments that every test takes."""
+
+    randomized: bool
+    two_sided: bool
+    max_exhaustive: int
+    n_samples: int
+    seed: int
+
+    @classmethod
+    def checked(
+        cls, randomized: Any, two_sided: Any, max_exhaustive: Any, n_samples: Any, seed: Any
+    ) -> _Options:
+        for name, value in (("randomized", randomized), ("two_sided", two_sided)):
+            if not isinstance(value, (bool, np.bool_)):
+                raise ValueError(f"{name} must be True or False, got {value!r}")
+        return cls(
+            bool(randomized),
+            bool(two_sided),
+            _as_int(max_exhaustive, "max_exhaustive", 1),
+            _as_int(n_samples, "n_samples", 2),
+            _as_int(seed, "seed", 0),
+        )
+
+
+def _evaluate(
+    scheme: _Scheme,
+    assignment: npt.NDArray[Any],
+    statistics: Callable[[npt.NDArray[Any]], _Floats],
+    scale: float,
     statistic: str,
-    two_sided: bool,
-) -> tuple[float, float]:
-    """(observed statistic, proportion of ``reference`` that is at least as large).
+    options: _Options,
+) -> RandomizationTest:
+    """Compare the observed assignment with all, or a sample, of ``scheme``.
 
     Statistics that are equal in exact arithmetic can differ in the last
     digits, so values within the rounding error of the observed one count as
-    ties. That error comes from storing the values and from the running sum
-    of ``n`` distances, each at most ``n`` times the largest one. Distances
-    from the first value are averaged instead of the values: the statistic is
-    the same, and a large common level costs no precision.
+    ties. ``scale`` bounds that error in units of the machine epsilon.
+    """
+    exhaustive = scheme.size <= options.max_exhaustive
+    if exhaustive:
+        reference = scheme.all()
+    else:
+        drawn = scheme.draw(options.n_samples - 1, np.random.default_rng(options.seed))
+        reference = np.vstack([assignment[None, :], drawn])
+    with np.errstate(over="ignore", invalid="ignore"):
+        observed = statistics(assignment[None, :])
+        others = statistics(reference)
+    if not (math.isfinite(scale) and np.isfinite(observed).all() and np.isfinite(others).all()):
+        raise ValueError("values are too large to average")
+    tolerance = 4 * float(np.finfo(np.float64).eps) * scale
+    if options.two_sided:
+        observed, others = np.abs(observed), np.abs(others)
+    count = int(np.count_nonzero(others >= observed[0] - tolerance))
+    proportion = count / len(reference)
+    return RandomizationTest(
+        observed=float(observed[0]),
+        reference_proportion=proportion,
+        p_value=proportion if options.randomized else None,
+        n_assignments=scheme.size,
+        n_evaluated=len(reference),
+        exhaustive=exhaustive,
+        seed=None if exhaustive else options.seed,
+        scheme=scheme.name,
+        statistic=statistic,
+        two_sided=options.two_sided,
+        randomized=options.randomized,
+    )
+
+
+def _distances(series: SingleCaseSeries) -> tuple[_Floats, float]:
+    """Distances from the first value (positive = improvement), and their error.
+
+    Distances are averaged instead of the values: the statistic is the same,
+    and a large common level costs no precision. The error comes from storing
+    the values and from the sum of ``n`` distances, each partial sum being at
+    most ``n`` times the largest distance.
     """
     with np.errstate(over="ignore", invalid="ignore"):
         values = np.array(series.values, dtype=np.float64)
         distances = values - values[0]
         if series.improvement == "decrease":
             distances = -distances
-        row = np.array([changes], dtype=np.int64)
-        observed = _statistics(distances, row, statistic)
-        others = _statistics(distances, reference, statistic)
-    n = len(values)
-    largest = float(np.abs(values).max()) + n * n * float(np.abs(distances).max())
-    if not (math.isfinite(largest) and np.isfinite(observed).all() and np.isfinite(others).all()):
-        raise ValueError("values are too large to average")
-    tolerance = 4 * float(np.finfo(np.float64).eps) * largest
-    if two_sided:
-        observed, others = np.abs(observed), np.abs(others)
-    count = int(np.count_nonzero(others >= observed[0] - tolerance))
-    return float(observed[0]), count / len(reference)
+        n = len(values)
+        scale = float(np.abs(values).max()) + n * n * float(np.abs(distances).max())
+    return distances, scale
 
 
-def _statistics(values: _Floats, changes: _Ints, statistic: str) -> _Floats:
+def _differences_by_start(distances: _Floats) -> _Floats:
+    """B minus A of an AB series for each 0-based start of B; 0 is not a start."""
+    starts = np.arange(1, len(distances), dtype=np.int64)[:, None]
+    with np.errstate(over="ignore", invalid="ignore"):
+        return np.concatenate([[np.nan], _phase_statistics(distances, starts, "phase_means")])
+
+
+def _phase_statistics(values: _Floats, changes: _Ints, statistic: str) -> _Floats:
     """B minus A for each row of ``changes``."""
     rows = len(changes)
     first = np.zeros((rows, 1), dtype=np.int64)
@@ -420,13 +583,3 @@ def _statistics(values: _Floats, changes: _Ints, statistic: str) -> _Floats:
         b_mean = means[:, 1::2].mean(axis=1)
     result: _Floats = b_mean - a_mean
     return result
-
-
-def _as_int(value: Any, name: str, smallest: int) -> int:
-    try:
-        number = operator.index(value)
-    except TypeError:
-        number = None
-    if number is None or isinstance(value, (bool, np.bool_)) or number < smallest:
-        raise ValueError(f"{name} must be an integer of at least {smallest}, got {value!r}")
-    return number

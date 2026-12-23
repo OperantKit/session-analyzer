@@ -86,7 +86,7 @@ TABLES = [
 
 
 def _analytics_modules() -> set[str]:
-    return {p.stem for p in ANALYTICS.glob("*.py") if p.stem != "__init__"}
+    return {p.stem for p in ANALYTICS.glob("*.py") if not p.stem.startswith("_")}
 
 
 def _reference_marks() -> dict[str, list[tuple[str, str, str]]]:

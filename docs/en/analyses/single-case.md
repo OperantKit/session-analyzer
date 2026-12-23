@@ -46,17 +46,92 @@ print(round(result.observed, 2), result.n_assignments, round(result.p_value, 4))
   - Michiels, B., & Onghena, P. (2019). Randomized single-case AB phase designs: Prospects and pitfalls. *Behavior Research Methods*, 51(6), 2454-2476. <https://doi.org/10.3758/s13428-018-1084-x>
   - Tanious, R., & Onghena, P. (2019). Randomized single-case experimental designs in healthcare research: What, why, and how? *Healthcare*, 7(4), 143. <https://doi.org/10.3390/healthcare7040143>
 
-#### Data whose start was not randomized
+### Randomization test for alternating designs — `RandomizationTest`
 
-The p value has a meaning only when the sessions at which the condition
-changed were actually drawn at random from the set you pass. If the
-intervention began because the baseline looked stable, or on a date fixed for
+- **Theme** — In an alternating (alternation) design the condition of each session is drawn at random. `alternating_randomization_test` keeps the values in their order and computes the statistic for every sequence of conditions that could have been drawn.
+- **Set of sequences** — `scheme` names it; there is no default. The numbers of A and B sessions are those observed.
+
+| `scheme` | Set | Size | 3 A and 3 B |
+|---|---|---|---|
+| `"complete"` | every order of the sessions | `C(N_A + N_B, N_A)` | 20 |
+| `"blocks"` | sessions 1-2, 3-4, ... are pairs with one session of each condition; the order within a pair is drawn | `2^(N / 2)` | 8 |
+| `"restricted"` | the orders of `"complete"` with at most `max_consecutive` sessions of one condition in a row | counted by the function | 14 for `max_consecutive=2` |
+
+- **Statistic** — Mean of all B sessions minus mean of all A sessions, with the sign and `two_sided` as above.
+- **Labels** — `a` and `b` are required. Which condition comes first is a result of the draw, so the first session cannot tell which one is A.
+- **Example** — made-up data:
+
+```python
+from session_analyzer.analytics import SingleCaseSeries, alternating_randomization_test
+
+case = SingleCaseSeries(
+    values=(4, 7, 8, 5, 3, 8, 9, 6, 7, 5),
+    phases=("A", "B", "B", "A", "A", "B", "B", "A", "B", "A"),
+)
+result = alternating_randomization_test(
+    case, randomized=True, scheme="restricted", max_consecutive=2, a="A", b="B"
+)
+print(round(result.observed, 2), result.n_assignments, round(result.p_value, 4))
+# 3.2 84 0.0119
+```
+
+- **Output** — `RandomizationTest(observed=3.2, reference_proportion=0.0119, p_value=0.0119, n_assignments=84, n_evaluated=84, exhaustive=True, seed=None, scheme='restricted', statistic='pooled_means', two_sided=False, randomized=True)`
+- **References**
+  - Heyvaert, M., & Onghena, P. (2014). Randomization tests for single-case experiments: State of the art, state of the science, and state of the application. *Journal of Contextual Behavioral Science*, 3(1), 51-64. <https://doi.org/10.1016/j.jcbs.2013.10.002>
+
+### Randomization test for multiple-baseline designs — `RandomizationTest`
+
+- **Theme** — Several AB series (participants, behaviors or settings) receive the intervention at staggered sessions. `multiple_baseline_randomization_test` compares the observed start points with all the others that could have been drawn.
+- **Set of assignments** — `scheme` says what was drawn; there is no default. `m` is the number of series, and `k_1, ..., k_m` are the lengths of the lists in `start_points`.
+
+| `scheme` | Drawn | `start_points` | Size |
+|---|---|---|---|
+| `"wampold_worsham"` | which series gets which of the fixed start points | not accepted | `m!` |
+| `"marascuilo_busk"` | the start of each series, independently, from its own list | one list per series | `k_1 × ... × k_m` |
+| `"koehler_levin"` | a start from the list of each place, and which series gets which place | the list of the place each series was assigned to | `m! × k_1 × ... × k_m` |
+
+- **Statistic** — Mean over the series of (mean of B − mean of A), each in the direction of its own `improvement`. `two_sided=True` takes the absolute value of that mean, so changes in opposite directions cancel (the statistic `|A-B|` of SCRT averages the absolute values instead).
+- **Equal lengths** — `"wampold_worsham"` and `"koehler_levin"` move a start point from one series to another, so all series need the same number of sessions.
+- **Lists that share a session** — With `"koehler_levin"`, an assignment that can be drawn in several ways counts that many times, as in the example of Bulté and Onghena (2009). Use lists without a common session if the starts must be staggered.
+- **Example** — made-up data, three participants:
+
+```python
+from session_analyzer.analytics import SingleCaseSeries, multiple_baseline_randomization_test
+
+data = {
+    5: (2, 3, 2, 3, 6, 7, 6, 8, 7, 8, 7, 8),
+    7: (3, 2, 3, 3, 2, 3, 7, 6, 8, 7, 8, 8),
+    9: (1, 2, 2, 1, 2, 3, 2, 2, 5, 6, 7, 6),
+}
+cases = [
+    SingleCaseSeries(values, ("A",) * (start - 1) + ("B",) * (len(values) - start + 1))
+    for start, values in data.items()
+]
+result = multiple_baseline_randomization_test(
+    cases, randomized=True, scheme="koehler_levin", start_points=((4, 5), (6, 7), (8, 9))
+)
+print(round(result.observed, 2), result.n_assignments, round(result.p_value, 4))
+# 4.47 48 0.0208
+```
+
+- **Output** — `RandomizationTest(observed=4.47, reference_proportion=0.0208, p_value=0.0208, n_assignments=48, n_evaluated=48, exhaustive=True, seed=None, scheme='koehler_levin', statistic='mean_of_series_differences', two_sided=False, randomized=True)`
+- **Checked against** — The number of assignments and the statistic equal printed examples. No printed p value could be reproduced exactly: the one of Bulté and Onghena (2009) comes from 1,000 random assignments, and those of Yamada (1999) do not follow from the data printed there. The p values equal those of the R programs SCRT and scan for the same data.
+- **References**
+  - Bulté, I., & Onghena, P. (2009). Randomization tests for multiple-baseline designs: An extension of the SCRT-R package. *Behavior Research Methods*, 41(2), 477-485. <https://doi.org/10.3758/BRM.41.2.477>
+  - Yamada, T. (1999). Introduction of randomization tests as methods for analyzing single-case data. *Japanese Journal of Behavior Analysis*, 13(1), 44-58. <https://doi.org/10.24456/jjba.13.1_44> (in Japanese)
+
+### Data that were not randomized
+
+The p value has a meaning only when the assignment (the sessions at which the
+condition changed, the sequence of conditions, or the start points) was
+actually drawn at random from the set you pass. If the intervention began
+because the baseline looked stable, or on a date fixed for
 other reasons, pass `randomized=False`. Then `p_value` is `None`, and
 `reference_proportion` describes where the observed change stands among the
-other possible start points. Do not report it as a p value (Bulté & Onghena,
-2009). The function cannot tell from the data whether a draw took place, so
+other possible assignments. Do not report it as a p value (Bulté & Onghena,
+2009). The functions cannot tell from the data whether a draw took place, so
 `randomized` has no default.
 
-You can wait for a stable baseline and still randomize: decide in advance to
+With `phase_randomization_test`, you can wait for a stable baseline and still randomize: decide in advance to
 draw the start from the sessions that follow stability, and pass those
 sessions as `start_points` (Heyvaert & Onghena, 2014).

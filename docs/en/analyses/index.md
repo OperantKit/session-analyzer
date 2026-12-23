@@ -48,8 +48,8 @@ experiment.
 9. [Measurement](measurement.md) — partial-interval, whole-interval and
    momentary time-sampling records and their error; interobserver
    agreement.
-10. [Single-case designs](single-case.md) — randomization test for AB,
-    ABA and ABAB designs.
+10. [Single-case designs](single-case.md) — randomization tests for AB,
+    ABA, ABAB, alternating and multiple-baseline designs.
 
 ---
 
