@@ -2,7 +2,7 @@
 
 [日本語版](../ja/modules.md)
 
-Every module in `session_analyzer.analytics` (53 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
+Every module in `session_analyzer.analytics` (54 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
 
 ## Plots (`session_analyzer.visualizer`)
 
@@ -66,6 +66,7 @@ Every module in `session_analyzer.analytics` (53 modules), plus the two cumulati
 | `interobserver_agreement` | Agreement between two observers: total count, exact count per interval, interval-by-interval, occurrence, nonoccurrence, kappa | Hartmann (1977); Reed & Azulay (2011); Hawkins & Dotson (1973); Cohen (1960) |
 | `single_case` | Non-overlap effect sizes for single-case designs: NAP, PND, Tau, Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | Visual-analysis aids for single-case designs: level, trend, variability, immediacy, overlap | Kratochwill et al. (2010) |
+| `randomization_test` | Randomization test for AB, ABA and ABAB designs with randomly drawn phase changes | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
 | `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm) | Riley (2008) |
 
 The table gives the main published model behind each analysis. Each module's docstring has its full reference list, including works not listed here (for example in `irt_spectrum`, `choice`, and the cumulative-record plots).
@@ -78,6 +79,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Baum, W. M., & Rachlin, H. C. (1969). Choice as time allocation. *Journal of the Experimental Analysis of Behavior*, 12(6), 861-874. https://doi.org/10.1901/jeab.1969.12-861
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
+- Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods*, 40(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
 - Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *Journal of Experimental Psychology: Animal Behavior Processes*, 20(2), 135-155. https://doi.org/10.1037/0097-7403.20.2.135
 - Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37-46.
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969
@@ -96,6 +98,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Hawkins, R. P., & Dotson, V. A. (1973). *Reliability scores that delude: An Alice in Wonderland trip through the misleading characteristics of inter-observer agreement scores in interval recording* (ERIC ED094277). https://files.eric.ed.gov/fulltext/ED094277.pdf
 - Herrnstein, R. J. (1970). On the law of effect. *Journal of the Experimental Analysis of Behavior*, 13(2), 243-266. https://doi.org/10.1901/jeab.1970.13-243
 - Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of reinforcement. *Journal of the Experimental Analysis of Behavior*, 1(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
+- Heyvaert, M., & Onghena, P. (2014). Randomization tests for single-case experiments: State of the art, state of the science, and state of the application. *Journal of Contextual Behavioral Science*, 3(1), 51-64. https://doi.org/10.1016/j.jcbs.2013.10.002
 - Hodos, W. (1961). Progressive ratio as a measure of reward strength. *Science*, 134(3483), 943-944. https://doi.org/10.1126/science.134.3483.943
 - Hursh, S. R. (1980). Economic concepts for the analysis of behavior. *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238. https://doi.org/10.1901/jeab.1980.34-219
 - Hursh, S. R., & Roma, P. G. (2013). Behavioral economics and empirical public policy. *Journal of the Experimental Analysis of Behavior*, 99(1), 98-124. https://doi.org/10.1002/jeab.7
@@ -110,6 +113,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Mazur, J. E. (2001). Hyperbolic value addition and general models of animal choice. *Psychological Review*, 108(1), 96-112. https://doi.org/10.1037/0033-295X.108.1.96
 - McSweeney, F. K., Roll, J. M., & Cannon, C. B. (1994). The generality of within-session patterns of responding. *Animal Learning & Behavior*, 22(3), 252-266. https://doi.org/10.3758/BF03209833
 - Meyer, P. J., Lovic, V., Saunders, B. T., Yager, L. M., Flagel, S. B., Morrow, J. D., & Robinson, T. E. (2012). Quantifying individual variation in the propensity to attribute incentive salience to reward cues. *PLoS ONE*, 7(6), e38987. https://doi.org/10.1371/journal.pone.0038987
+- Michiels, B., & Onghena, P. (2019). Randomized single-case AB phase designs: Prospects and pitfalls. *Behavior Research Methods*, 51(6), 2454-2476. https://doi.org/10.3758/s13428-018-1084-x
 - Neuringer, A. (2002). Operant variability: Evidence, functions, and theory. *Psychonomic Bulletin & Review*, 9(4), 672-705. https://doi.org/10.3758/BF03196324
 - Nevin, J. A. (1992). An integrative model for the study of behavioral momentum. *Journal of the Experimental Analysis of Behavior*, 57(3), 301-316. https://doi.org/10.1901/jeab.1992.57-301
 - Page, S., & Neuringer, A. (1985). Variability is an operant. *Journal of Experimental Psychology: Animal Behavior Processes*, 11(3), 429-452. https://doi.org/10.1037/0097-7403.11.3.429

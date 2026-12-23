@@ -42,6 +42,9 @@ The license is the one the program declares; "version" is the one that produced 
 | `test_peak.py::test_rate_function_gives_the_peak_rate_of_the_roberts_1981_example` | Roberts (1981) | — | data, results | p. 244 (peak time 19.5 s, two bins and the peak rate; the other bins are made up) | — |
 | `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_first_10_steps`, `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_steps_11_to_20`, `test_pr_schedule.py::test_classify_full_richardson_roberts_series_extrapolates_step_21` | Richardson & Roberts (1996) | — | results | p. 4 (series and formula) | — |
 | `test_psychometric.py::test_matches_statsmodels_binomial_glm` | output for made-up data | statsmodels | results | none | — |
+| `test_randomization_test.py::test_ab_equals_the_michiels_onghena_example` | Michiels & Onghena (2019) | — | data, results | p. 2460 (text) | — |
+| `test_randomization_test.py::test_abab_equals_the_bulte_onghena_example` | Bulté & Onghena (2008), data of Onghena (1992) | — | data, results | pp. 474-475 (data in Table 1, p. 475) | — |
+| `test_randomization_test.py::test_abab_equals_the_heyvaert_onghena_example` | Heyvaert & Onghena (2014), data of Lorimer et al. (2002) | — | data, results | text of the authors' version, which has no journal page numbers | — |
 | `test_signal_detection.py::test_matches_stanislaw_todorov_1999_figure_1` | Stanislaw & Todorov (1999) | — | results | Figure 1, not checked | — |
 | `test_single_case.py::test_nap_parker_vannest_davis_2011`, `test_single_case.py::test_pnd_parker_vannest_davis_2011`, `test_single_case.py::test_tau_parker_vannest_davis_2011`, `test_single_case.py::test_tau_u_default_parker_vannest_davis_2011` | Parker, Vannest & Davis (2011) | SingleCaseES | data, results | results: pp. 8 and 10-12 of the online-first version; data: drawn in Figure 1, listed as numbers by the program and by Pustejovsky (2016) | — |
 | `test_single_case.py::test_nap_parker_vannest_2009_example` | Parker & Vannest (2009) | — | data, results | pp. 360-361 (text) | — |
@@ -54,9 +57,12 @@ The license is the one the program declares; "version" is the one that produced 
 
 - Azrin, N. H. (1960). Effects of punishment intensity during variable-interval reinforcement. *Journal of the Experimental Analysis of Behavior, 3*(2), 123-142. https://doi.org/10.1901/jeab.1960.3-123
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports, 12*(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
+- Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods, 40*(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
 - Gehan, E. A. (1965). A generalized Wilcoxon test for comparing arbitrarily singly-censored samples. *Biometrika, 52*(1/2), 203-224. https://doi.org/10.1093/biomet/52.1-2.203
 - Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst, 39*(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Hartmann, D. P. (1977). Considerations in the choice of interobserver reliability estimates. *Journal of Applied Behavior Analysis, 10*(1), 103-116. https://doi.org/10.1901/jaba.1977.10-103
+- Heyvaert, M., & Onghena, P. (2014). Randomization tests for single-case experiments: State of the art, state of the science, and state of the application. *Journal of Contextual Behavioral Science, 3*(1), 51-64. https://doi.org/10.1016/j.jcbs.2013.10.002
+- Michiels, B., & Onghena, P. (2019). Randomized single-case AB phase designs: Prospects and pitfalls. *Behavior Research Methods, 51*(6), 2454-2476. https://doi.org/10.3758/s13428-018-1084-x
 - Parker, R. I., & Vannest, K. J. (2009). An improved effect size for single-case research: Nonoverlap of all pairs. *Behavior Therapy, 40*(4), 357-367. https://doi.org/10.1016/j.beth.2008.10.006
 - Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in single-case research: A review of nine nonoverlap techniques. *Behavior Modification, 35*(4), 303-322. https://doi.org/10.1177/0145445511399147
 - Parker, R. I., Vannest, K. J., Davis, J. L., & Sauber, S. B. (2011). Combining nonoverlap and trend for single-case research: Tau-U. *Behavior Therapy, 42*(2), 284-299. https://doi.org/10.1016/j.beth.2010.08.006

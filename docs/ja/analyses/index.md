@@ -4,7 +4,7 @@
 各項目は **テーマ**(何を測っているか)、必要に応じて **式**、
 パッケージが返すのと全く同じ形の **出力例**、そして **正典引用** から成る。
 
-分析は 9 つのカテゴリファイルに分割されている。各ファイル内で参照する
+分析は 10 のカテゴリファイルに分割されている。各ファイル内で参照する
 `suggester.name` 列は [`session_analyzer.suggester`](../../../src/session_analyzer/suggester.py)
 が返し、`operantkit-frontend` が消費する安定識別子。
 
@@ -38,6 +38,8 @@
 8. [変動性](variability.md) — U-value、Lag-N variability。
 9. [測定](measurement.md) — 部分インターバル記録・全インターバル記録・
    瞬間タイムサンプリングとその誤差、観察者間一致。
+10. [単一事例デザイン](single-case.md) — AB・ABA・ABAB デザインの
+    無作為化検定。
 
 ---
 

@@ -175,6 +175,7 @@ from .pr_schedule import (
     extract_step_ratios,
 )
 from .prp import PRPMetrics, analyze_prps, compute_prps, compute_quarter_life
+from .randomization_test import RandomizationTest, phase_randomization_test
 from .renewal import (
     PhaseSummary,
     RenewalMetrics,
@@ -298,6 +299,7 @@ __all__ = [
     "PsychometricFit",
     "PunishmentMetrics",
     "ROCCurve",
+    "RandomizationTest",
     "RenewalMetrics",
     "CompoundRescorlaWagner",
     "CompoundTrace",
@@ -422,6 +424,7 @@ __all__ = [
     "kaplan_meier",
     "nonoccurrence_agreement",
     "occurrence_agreement",
+    "phase_randomization_test",
     "predict_concurrent_chains_choice",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",

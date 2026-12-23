@@ -5,7 +5,7 @@ A one-stop reference for every analysis implemented in
 measures), the **equation** where relevant, an **example output** shaped
 exactly as the package returns it, and the **canonical reference**.
 
-Analyses are split across nine category files. The `suggester.name`
+Analyses are split across ten category files. The `suggester.name`
 column referenced inside each file is the stable identifier returned
 by [`session_analyzer.suggester`](../../../src/session_analyzer/suggester.py)
 and consumed by `operantkit-frontend`.
@@ -48,6 +48,8 @@ experiment.
 9. [Measurement](measurement.md) — partial-interval, whole-interval and
    momentary time-sampling records and their error; interobserver
    agreement.
+10. [Single-case designs](single-case.md) — randomization test for AB,
+    ABA and ABAB designs.
 
 ---
 

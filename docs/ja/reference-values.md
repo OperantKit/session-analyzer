@@ -2,7 +2,7 @@
 
 [English](../en/reference-values.md)
 
-`session_analyzer.analytics` の各分析を、出典とどう照合しているかの一覧です。analytics の 53 本のうち、公表値と一致 8 本、独立な参照実装と一致 4 本、原典の式と一致 4 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。
+`session_analyzer.analytics` の各分析を、出典とどう照合しているかの一覧です。analytics の 54 本のうち、公表値と一致 9 本、独立な参照実装と一致 4 本、原典の式と一致 4 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。
 
 各行は `@pytest.mark.reference(module=..., verdict=..., source=...)` を付けたテストです。`tests/test_reference_value_coverage.py` は、印の付いたテストを持たない analytics の module があるとき、`properties`・`not-retrieved` の module が理由付きの許可リストに無いとき、この表が印と食い違うときに失敗します。
 
@@ -22,6 +22,7 @@
 | `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: 5 秒と 50 秒のインターバルでの one-zero 記録の平均誤差 (6 欄) と一致 |
 | `interobserver_agreement` | `published` | Reed & Azulay (2011); Hartmann (1977) | — | Reed & Azulay の計算例: 総数 100%・正確な数 66.7%・インターバルごと 71.4%・生起 50%・非生起 60%。Hartmann の表 2・3: 5 つの表の一致率・生起の一致・κ と、1 つの表の非生起の一致 |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | 比率列の 1〜20 段が原著に印刷された列と一致 |
+| `randomization_test` | `published` | Bulté & Onghena (2008); Heyvaert & Onghena (2014); Michiels & Onghena (2019) | — | AB: 21 通り・4.07・p = 1/21、ABAB: 165 通りで p = .0242、455 通りで p = .01318681。作り物のデータで、分数で数えた結果と一致 |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | 図 1: d′ 2.00・c −0.50・ln β −1.00・A′ .89・B″ −0.55 |
 | `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42・PND 5/7・Tau 35/42・Tau-U 31/42。Tau-U の件数は Parker, Vannest, Davis & Sauber (2011) の表 1 と一致。傾向を含む行の tau-b は SciPy と一致 |
 | `hierarchical_gml` | `reference-implementation` | Gelman & Hill (2007) | statsmodels `MixedLM` | 推定値・対数尤度・固定効果の標準誤差が statsmodels (最尤法) と一致 |
