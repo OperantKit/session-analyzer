@@ -1,18 +1,17 @@
 """Tests for single-case design non-overlap effect sizes (NAP / PND / Tau / Tau-U).
 
-Expected values are published reference outputs (none was derived from
-this implementation), except the property tests in the "Improvement
-direction", "Series input" and "Validation" sections, whose small inputs
-are checked by hand. Sources:
+Expected values are printed in the articles below or counted by hand; none
+was derived from this implementation.
 
-- SingleCaseES 0.7.4 reference pages (``NAP``, ``PND``, ``Tau``, ``Tau_U``)
-  on the Parker, Vannest & Davis (2011) Figure 1 data and the Parker &
-  Vannest (2009) NAP example.
-- Parker, Vannest, Davis & Sauber (2011), Table 1 (counts and Tau values
-  for A = 2,3,5,3 / B = 4,5,5,7,6).
-- scan-Book chapter 9 (``tau_u()`` / ``overlap()`` / ``nap()`` / ``pnd()``
-  outputs for ``Parker2011`` and ``exampleAB``).
-- Pustejovsky (2016), "What is Tau-U?" (original vs revised denominator).
+- Parker, Vannest & Davis (2011): the nine indices worked on one data set.
+- Parker & Vannest (2009): the worked NAP example.
+- Parker, Vannest, Davis & Sauber (2011), Table 1: counts and Tau values
+  for A = 2,3,5,3 / B = 4,5,5,7,6.
+- Pustejovsky (2016), "What is Tau-U?": original vs revised denominator.
+
+The tau-b rows are checked on a small made-up series with ties, counted by
+hand and compared with ``scipy.stats.kendalltau``. Every external source is
+listed in ``tests/REFERENCE_SOURCES.md``.
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from scipy.stats import kendalltau
 
 from session_analyzer.analytics.single_case import (
     NonOverlapResult,
@@ -34,22 +34,22 @@ from session_analyzer.analytics.single_case import (
     tau_u_table,
 )
 
-# Parker, Vannest & Davis (2011) Figure 1 / scan ``Parker2011b``.
+# Parker, Vannest & Davis (2011), the points of Figure 1. The article draws the
+# series without listing it; SingleCaseES and Pustejovsky (2016) list the values.
 P2011B_A = (20, 20, 26, 25, 22, 23)
 P2011B_B = (28, 25, 24, 27, 30, 30, 29)
-# Parker & Vannest (2009) NAP example.
+# Parker & Vannest (2009), p. 360: the values are listed in the text.
 PV2009_A = (4, 3, 4, 3, 4, 7, 5, 2, 3, 2)
 PV2009_B = (5, 9, 7, 9, 7, 5, 9, 11, 11, 10, 9)
-# Parker et al. (2011) Figure 2 / Table 1 / scan ``Parker2011``.
+# Parker, Vannest, Davis & Sauber (2011), p. 286.
 P2011_A = (2, 3, 5, 3)
 P2011_B = (4, 5, 5, 7, 6)
-# scan ``exampleAB`` (5 baseline + 15 intervention sessions).
-JOHANNA = (0.0)
-KAROLINA = (0.0)
-ANJA = (0.0)
+# Made up for this file; ties within and between the phases.
+TIED_A = (3, 5, 4, 4)
+TIED_B = (4, 6, 5, 7, 7)
 
-EXACT = 5e-7  # reference pages print 7 decimals
-DISPLAY = 5e-3  # scan-Book prints 2 decimals
+EXACT = 5e-7
+DISPLAY = 5e-3  # Table 1 prints 2 decimals
 
 AVB = "A vs. B"
 TREND_A = "Trend A"
@@ -64,8 +64,17 @@ def _flip(values: tuple[int, ...]) -> tuple[int, ...]:
 
 
 # --------------------------------------------------------------------------
-# SingleCaseES 0.7.4 reference values
+# Values printed in the articles
 # --------------------------------------------------------------------------
+#
+# Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in
+# single-case research: A review of nine nonoverlap techniques. Behavior
+# Modification, 35(4), 303-322. https://doi.org/10.1177/0145445511399147
+# Page numbers below are those of the online-first version (1-20).
+#
+# Parker, R. I., & Vannest, K. J. (2009). An improved effect size for
+# single-case research: Nonoverlap of all pairs. Behavior Therapy, 40(4),
+# 357-367. https://doi.org/10.1016/j.beth.2008.10.006
 
 
 @pytest.mark.unit
@@ -74,23 +83,27 @@ def _flip(values: tuple[int, ...]) -> tuple[int, ...]:
     verdict="published",
     source="Parker, Vannest & Davis (2011)",
 )
-def test_nap_singlecasees_parker2011b() -> None:
-    assert nap(P2011B_A, P2011B_B) == pytest.approx(0.9166667, abs=EXACT)
+def test_nap_parker_vannest_davis_2011() -> None:
+    # Figure 1g and p. 10: (38 + .5) / 42.
+    assert nap(P2011B_A, P2011B_B) == pytest.approx(38.5 / 42, abs=EXACT)
 
 
 @pytest.mark.unit
-def test_pnd_singlecasees_parker2011b() -> None:
-    assert pnd(P2011B_A, P2011B_B) == pytest.approx(0.7142857, abs=EXACT)
+def test_pnd_parker_vannest_davis_2011() -> None:
+    # Figure 1b and p. 8: 5 / 7.
+    assert pnd(P2011B_A, P2011B_B) == pytest.approx(5 / 7, abs=EXACT)
 
 
 @pytest.mark.unit
-def test_tau_singlecasees_parker2011b() -> None:
-    assert tau(P2011B_A, P2011B_B) == pytest.approx(0.8333333, abs=EXACT)
+def test_tau_parker_vannest_davis_2011() -> None:
+    # Figure 1h and p. 11: (38 - 3) / 42.
+    assert tau(P2011B_A, P2011B_B) == pytest.approx(35 / 42, abs=EXACT)
 
 
 @pytest.mark.unit
-def test_tau_u_default_matches_singlecasees() -> None:
-    assert tau_u(P2011B_A, P2011B_B) == pytest.approx(0.7380952, abs=EXACT)
+def test_tau_u_default_parker_vannest_davis_2011() -> None:
+    # p. 12: S = 31 over 6 x 7 = 42 pairs.
+    assert tau_u(P2011B_A, P2011B_B) == pytest.approx(31 / 42, abs=EXACT)
 
 
 @pytest.mark.unit
@@ -101,7 +114,8 @@ def test_tau_u_parker_original_denominator_pustejovsky() -> None:
 
 @pytest.mark.unit
 def test_nap_parker_vannest_2009_example() -> None:
-    assert nap(PV2009_A, PV2009_B) == pytest.approx(0.9636364, abs=EXACT)
+    # p. 361: 106 / 110.
+    assert nap(PV2009_A, PV2009_B) == pytest.approx(106 / 110, abs=EXACT)
 
 
 # --------------------------------------------------------------------------
@@ -127,8 +141,13 @@ def test_tau_u_pustejovsky_table(
 
 
 # --------------------------------------------------------------------------
-# Parker et al. (2011) Table 1 and scan ``method = "parker"``
+# Parker, Vannest, Davis & Sauber (2011) Table 1
 # --------------------------------------------------------------------------
+#
+# Parker, R. I., Vannest, K. J., Davis, J. L., & Sauber, S. B. (2011).
+# Combining nonoverlap and trend for single-case research: Tau-U. Behavior
+# Therapy, 42(2), 284-299. https://doi.org/10.1016/j.beth.2010.08.006
+# Table 1 is on p. 291; the worked steps are on p. 292.
 
 
 @pytest.mark.unit
@@ -151,7 +170,9 @@ def test_parker2011_table1_counts() -> None:
 
 
 @pytest.mark.unit
-def test_parker2011_scan_parker_method() -> None:
+def test_parker2011_tau_values() -> None:
+    # Table 1 prints .80, .77 and .56. It has no A vs. B - Trend A column: .65 is
+    # its S = 16 - 3 over the 20 A x B pairs, as in Pustejovsky (2016).
     table = tau_u_table(P2011_A, P2011_B, method="singlecasees")
     assert table.row(AVB).tau == pytest.approx(0.80, abs=DISPLAY)
     assert table.row(AVB_MINUS_A).tau == pytest.approx(0.65, abs=DISPLAY)
@@ -161,72 +182,66 @@ def test_parker2011_scan_parker_method() -> None:
 
 @pytest.mark.unit
 def test_parker2011_original_control_method() -> None:
-    # Parker et al. (2011): (16 + 7 - 3) / 36 = .56 and 13 / 26 = .50.
+    # Table 1: 20 / 36 = .56. The other row has S = 16 - 3 = 13 over 20 + 6 pairs,
+    # the value Pustejovsky (2016) gives for the original denominator.
     table = tau_u_table(P2011_A, P2011_B, method="parker_original")
     assert table.row(AVB_PLUS_B_MINUS_A).tau == pytest.approx(20 / 36, abs=EXACT)
     assert table.row(AVB_MINUS_A).tau == pytest.approx(0.5, abs=EXACT)
 
 
 # --------------------------------------------------------------------------
-# scan ``exampleAB``
+# tau-b denominators, counted by hand on a series with ties
 # --------------------------------------------------------------------------
 
 
 @pytest.mark.unit
-def test_johanna_scan_complete_tau_b_table() -> None:
-    a, b = JOHANNA[:5], JOHANNA[5:]
-    table = tau_u_table(a, b, method="scan_complete_b")
+def test_tau_b_table_by_hand() -> None:
+    table = tau_u_table(TIED_A, TIED_B, method="scan_complete_b")
+    # Tied values over both phases: 4 three times, 5 and 7 twice = 3 + 1 + 1
+    # pairs of the 36, so 31 remain. The coding vector leaves 26, 30 or 36.
     want = {
-        AVB: (75, 75, 0, 0, 75, 75.00, 1.00),
-        TREND_A: (10, 5, 5, 0, 0, 10.00, 0.00),
-        TREND_B: (105, 87, 17, 1, 70, 104.50, 0.67),
-        AVB_MINUS_A: (85, 80, 5, 0, 75, 126.75, 0.59),
-        AVB_PLUS_B: (180, 162, 17, 1, 145, 184.45, 0.79),
-        AVB_PLUS_B_MINUS_A: (190, 167, 22, 1, 145, 189.50, 0.77),
+        AVB: (20, 16, 1, 3, 15, 18.5),
+        TREND_A: (6, 3, 2, 1, 1, math.sqrt(5 * 6)),
+        TREND_B: (10, 8, 1, 1, 7, math.sqrt(9 * 10)),
+        AVB_MINUS_A: (26, 18, 4, 4, 14, math.sqrt(31 * 26)),
+        AVB_PLUS_B: (30, 24, 2, 4, 22, math.sqrt(31 * 30)),
+        AVB_PLUS_B_MINUS_A: (36, 26, 5, 5, 21, math.sqrt(31 * 36)),
     }
     assert [r.label for r in table.rows] == list(want)
     for row in table.rows:
-        pairs, pos, neg, ties, s, d, tau_value = want[row.label]
+        pairs, pos, neg, ties, s, d = want[row.label]
         assert (row.pairs, row.pos, row.neg, row.ties, row.s) == (pairs, pos, neg, ties, s)
-        assert row.d == pytest.approx(d, abs=DISPLAY)
-        assert row.tau == pytest.approx(tau_value, abs=DISPLAY)
-
-
-@pytest.mark.unit
-def test_johanna_scan_parker_and_tarlow_rows() -> None:
-    a, b = JOHANNA[:5], JOHANNA[5:]
-    revised = tau_u_table(a, b, method="singlecasees")
-    assert revised.row(AVB).tau == pytest.approx(1.00, abs=DISPLAY)
-    assert revised.row(AVB_MINUS_A).tau == pytest.approx(1.00, abs=DISPLAY)
-    assert revised.row(AVB_PLUS_B).tau == pytest.approx(0.81, abs=DISPLAY)
-    assert revised.row(AVB_PLUS_B_MINUS_A).tau == pytest.approx(0.76, abs=DISPLAY)
-    # tau-a with the summed-pairs denominator: 75 / 85.
-    assert tau_u(a, b, method="parker_original") == pytest.approx(0.88, abs=DISPLAY)
+        assert row.d == pytest.approx(d, rel=1e-12)
+        assert row.tau == pytest.approx(s / d, rel=1e-12)
+    assert tau_u(TIED_A, TIED_B, method="scan_complete_b") == table.row(AVB_MINUS_A).tau
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("values", "want_nap", "want_pnd", "want_tau_u_a", "want_tau_u_ba"),
+    ("label", "values", "coding"),
     [
-        (JOHANNA, 1.00, 1.00, 0.59, 0.77),
-        (KAROLINA, 0.97, 13 / 15, 0.55, 0.78),
-        (ANJA, 0.98, 14 / 15, 0.62, 0.64),
+        (TREND_A, TIED_A, (1, 2, 3, 4)),
+        (TREND_B, TIED_B, (1, 2, 3, 4, 5)),
+        (AVB_MINUS_A, TIED_A + TIED_B, (4, 3, 2, 1, 5, 5, 5, 5, 5)),
+        (AVB_PLUS_B, TIED_A + TIED_B, (0, 0, 0, 0, 5, 6, 7, 8, 9)),
+        (AVB_PLUS_B_MINUS_A, TIED_A + TIED_B, (4, 3, 2, 1, 5, 6, 7, 8, 9)),
     ],
 )
-def test_example_ab_overlap(
-    values: tuple[int, ...],
-    want_nap: float,
-    want_pnd: float,
-    want_tau_u_a: float,
-    want_tau_u_ba: float,
+def test_tau_b_rows_equal_scipy_kendalltau(
+    label: str, values: tuple[int, ...], coding: tuple[int, ...]
 ) -> None:
-    a, b = values[:5], values[5:]
-    assert nap(a, b) == pytest.approx(want_nap, abs=DISPLAY)
-    assert pnd(a, b) == pytest.approx(want_pnd, abs=DISPLAY)
-    table = tau_u_table(a, b, method="scan_complete_b")
-    assert table.row(AVB_MINUS_A).tau == pytest.approx(want_tau_u_a, abs=DISPLAY)
-    assert table.row(AVB_PLUS_B_MINUS_A).tau == pytest.approx(want_tau_u_ba, abs=DISPLAY)
-    assert tau_u(a, b, method="scan_complete_b") == table.row(AVB_MINUS_A).tau
+    table = tau_u_table(TIED_A, TIED_B, method="scan_complete_b")
+    assert table.row(label).tau == pytest.approx(kendalltau(values, coding).statistic, rel=1e-12)
+
+
+@pytest.mark.unit
+def test_overlap_and_both_tau_a_denominators_by_hand_with_ties() -> None:
+    # 16 of 20 pairs improve, 3 tie; 6, 7, 7 exceed A's maximum 5.
+    assert nap(TIED_A, TIED_B) == pytest.approx(17.5 / 20)
+    assert pnd(TIED_A, TIED_B) == pytest.approx(3 / 5)
+    # S = 15 - 1 over m n = 20, or over 20 + 6.
+    assert tau_u(TIED_A, TIED_B, method="singlecasees") == pytest.approx(14 / 20)
+    assert tau_u(TIED_A, TIED_B, method="parker_original") == pytest.approx(14 / 26)
 
 
 # --------------------------------------------------------------------------
@@ -237,10 +252,10 @@ def test_example_ab_overlap(
 @pytest.mark.unit
 def test_decrease_mirrors_increase_on_negated_data() -> None:
     a, b = _flip(P2011B_A), _flip(P2011B_B)
-    assert nap(a, b, improvement="decrease") == pytest.approx(0.9166667, abs=EXACT)
-    assert pnd(a, b, improvement="decrease") == pytest.approx(0.7142857, abs=EXACT)
-    assert tau(a, b, improvement="decrease") == pytest.approx(0.8333333, abs=EXACT)
-    assert tau_u(a, b, improvement="decrease") == pytest.approx(0.7380952, abs=EXACT)
+    assert nap(a, b, improvement="decrease") == pytest.approx(38.5 / 42, abs=EXACT)
+    assert pnd(a, b, improvement="decrease") == pytest.approx(5 / 7, abs=EXACT)
+    assert tau(a, b, improvement="decrease") == pytest.approx(35 / 42, abs=EXACT)
+    assert tau_u(a, b, improvement="decrease") == pytest.approx(31 / 42, abs=EXACT)
 
 
 @pytest.mark.unit
@@ -272,17 +287,17 @@ def test_series_nonoverlap_matches_functions() -> None:
     series = SingleCaseSeries(
         values=P2011B_A + P2011B_B,
         phases=("A",) * len(P2011B_A) + ("B",) * len(P2011B_B),
-        name="Parker2011b",
+        name="Case 1",
     )
     result = nonoverlap(series)
     assert isinstance(result, NonOverlapResult)
-    assert result.name == "Parker2011b"
+    assert result.name == "Case 1"
     assert (result.n_a, result.n_b) == (6, 7)
-    assert result.nap == pytest.approx(0.9166667, abs=EXACT)
+    assert result.nap == pytest.approx(38.5 / 42, abs=EXACT)
     assert result.nap_rescaled == pytest.approx(2 * result.nap - 1)
-    assert result.pnd == pytest.approx(0.7142857, abs=EXACT)
-    assert result.tau == pytest.approx(0.8333333, abs=EXACT)
-    assert result.tau_u == pytest.approx(0.7380952, abs=EXACT)
+    assert result.pnd == pytest.approx(5 / 7, abs=EXACT)
+    assert result.tau == pytest.approx(35 / 42, abs=EXACT)
+    assert result.tau_u == pytest.approx(31 / 42, abs=EXACT)
     assert result.method == "singlecasees"
     assert isinstance(result.tau_u_table, TauUTable)
 

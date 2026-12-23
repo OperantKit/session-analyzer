@@ -90,35 +90,27 @@ def test_hyperboloid_reduces_to_hyperbolic_when_s_is_one() -> None:
     assert mazur.k == pytest.approx(hyper.k, rel=1e-2)
 
 
-# --- Reference implementation (discountingtools) ---------------------------
+# --- Recovery on a wide delay grid -----------------------------------------
 #
-# Source: the discountingtools R package README (Gilroy; demo
-# ``test_single_fits_recovery.R``). Data are generated with
-# ``dd_discount_func_mazur(delays, lnk)`` = 1 / (1 + exp(lnk) * D)
-# (maxValue = 1) on the delay grid 1, 30, 180, 540, 1080, 2160, 4320, 8640,
-# with k drawn from N(0.07, 0.03) and Gaussian noise SD 0.025 added, then
-# ``fit_dd_curves(plan = "mazur")`` recovers k. R's random streams are not
-# reproducible here, so the check uses the same generator, grid and k
-# distribution centre (mean and mean +/- 1 SD) without noise: recovery
-# must then be exact (no published fitted values exist for this demo).
+# Noise-free values of Mazur's (1987) hyperbola V = 1 / (1 + kD), so recovery
+# must be exact. The delay grid (1 day to about 24 years) and the centre and
+# spread of k (0.07 +/- 0.03) are the settings of the recovery demo of the
+# discountingtools R package; that package is not run and none of its output
+# is used.
 
-_DDTOOLS_DELAYS = [1.0, 30.0, 180.0, 540.0, 1080.0, 2160.0, 4320.0, 8640.0]
-
-
-def _dd_discount_func_mazur(delays: list[float], lnk: float) -> list[float]:
-    return [1.0 / (1.0 + np.exp(lnk) * d) for d in delays]
+_WIDE_DELAYS = [1.0, 30.0, 180.0, 540.0, 1080.0, 2160.0, 4320.0, 8640.0]
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("k_true", [0.04, 0.07, 0.10])
 @pytest.mark.reference(
     module="discounting",
-    verdict="reference-implementation",
+    verdict="properties",
     source="Myerson & Green (1995)",
 )
-def test_recovers_k_on_discountingtools_grid(k_true: float) -> None:
-    values = _dd_discount_func_mazur(_DDTOOLS_DELAYS, float(np.log(k_true)))
-    result = fit_hyperbolic_discounting(_DDTOOLS_DELAYS, values, amount=1.0)
+def test_recovers_k_on_a_wide_delay_grid(k_true: float) -> None:
+    values = [1.0 / (1.0 + k_true * d) for d in _WIDE_DELAYS]
+    result = fit_hyperbolic_discounting(_WIDE_DELAYS, values, amount=1.0)
     assert result.k == pytest.approx(k_true, rel=1e-6)
 
 

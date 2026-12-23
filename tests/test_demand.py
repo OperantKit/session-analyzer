@@ -100,51 +100,55 @@ def test_raises_on_non_positive_prices_or_consumption() -> None:
         fit_exponential_demand([1.0, 2.0, 3.0], [10.0, 0.0, 2.0])
 
 
-# --- Published reference values (beezdemand) -------------------------------
+# --- Least squares on log10(Q) ---------------------------------------------
 #
-# Source: the beezdemand R package README (Kaplan, Gilroy, Reed, Koffarnus,
-# & Hursh, 2019; package README as distributed on CRAN/GitHub), example
-# dataset ``apt`` (alcohol purchase task), subject id 19. The README lists
-# this subject's 16 (price, consumption) rows and the output of
-# ``fit_demand_fixed(apt, equation = "hs")`` (k fixed at 2):
-#     Q0 = 10.158665, alpha = 0.00205 (printed to 3 significant figures).
-# The "hs" equation is Equation 2 of Kaplan et al. (2019): nonlinear least
-# squares on log10(Q), with the free price (C = 0) included.
+# ``fit_space="log10"`` is Equation 2 of Kaplan et al. (2019): nonlinear least
+# squares on log10(Q), with the free price (C = 0) included. The series below
+# is made up for this file.
 
-_APT_ID19_PRICES = [0.0]
-_APT_ID19_CONSUMPTION = [0.0]
+_PRICES = [0.0, 0.25, 0.75, 1.5, 3.0, 4.5, 6.5, 9.0, 12.0, 16.0]
+_CONSUMPTION = [14.0, 13.0, 14.0, 11.0, 9.0, 8.0, 5.0, 4.0, 2.0, 1.0]
 
 
 @pytest.mark.unit
 @pytest.mark.reference(
     module="demand",
-    verdict="published",
+    verdict="properties",
     source="Hursh & Silberberg (2008); Kaplan et al. (2019)",
 )
-def test_log10_fit_matches_beezdemand_hs_output_for_apt_id19() -> None:
-    """beezdemand ``fit_demand_fixed(apt, equation="hs")``, id 19, k = 2.
-
-    Expected: Q0 = 10.158665 (README prints 6 decimals; tolerance 1e-5
-    relative), alpha = 0.00205 (README prints 3 significant figures;
-    tolerance = half a unit in the last printed digit, 5e-6 absolute).
-    """
-    result = fit_exponential_demand(
-        _APT_ID19_PRICES, _APT_ID19_CONSUMPTION, k=2.0, fit_space="log10"
-    )
-    assert result.q0 == pytest.approx(10.158665, rel=1e-5)
-    assert result.alpha == pytest.approx(0.00205, abs=5e-6)
+def test_log10_fit_recovers_known_parameters_with_a_free_price() -> None:
+    consumption = _synth(_PRICES, 14.0, 0.004, 2.0)
+    result = fit_exponential_demand(_PRICES, consumption, k=2.0, fit_space="log10")
+    assert result.q0 == pytest.approx(14.0, rel=1e-5)
+    assert result.alpha == pytest.approx(0.004, rel=1e-5)
 
 
 @pytest.mark.unit
-def test_linear_fit_is_a_different_estimator_from_beezdemand_hs() -> None:
-    """The default (least squares on linear Q) does not reproduce the
-    beezdemand "hs" value; it is a different estimator (Equation 3 error
-    structure applied to the Hursh & Silberberg curve). Pinned so that the
+def test_log10_fit_equals_scipy_least_squares_on_log10_residuals() -> None:
+    from scipy.optimize import least_squares
+
+    prices, log_q = np.array(_PRICES), np.log10(_CONSUMPTION)
+
+    def residuals(theta: np.ndarray) -> np.ndarray:
+        q0, alpha = np.exp(theta)
+        return np.log10(q0) + 2.0 * (np.exp(-alpha * q0 * prices) - 1.0) - log_q
+
+    fitted = least_squares(residuals, np.log([10.0, 0.01]), xtol=1e-14, ftol=1e-14, gtol=1e-14)
+    q0, alpha = np.exp(fitted.x)
+    result = fit_exponential_demand(_PRICES, _CONSUMPTION, k=2.0, fit_space="log10")
+    assert result.q0 == pytest.approx(q0, rel=1e-5)
+    assert result.alpha == pytest.approx(alpha, rel=1e-5)
+
+
+@pytest.mark.unit
+def test_linear_fit_is_a_different_estimator_from_the_log10_fit() -> None:
+    """The default (least squares on linear Q) is the Equation 3 error
+    structure applied to the Hursh & Silberberg curve. Pinned so that the
     default cannot silently change."""
-    prices = _APT_ID19_PRICES[1:]  # linear space keeps the strict-positive rule
-    consumption = _APT_ID19_CONSUMPTION[1:]
-    result = fit_exponential_demand(prices, consumption, k=2.0)
-    assert abs(result.q0 - 10.158665) / 10.158665 > 1e-3
+    prices, consumption = _PRICES[1:], _CONSUMPTION[1:]  # linear space needs price > 0
+    linear = fit_exponential_demand(prices, consumption, k=2.0)
+    log10 = fit_exponential_demand(prices, consumption, k=2.0, fit_space="log10")
+    assert abs(linear.q0 - log10.q0) / log10.q0 > 1e-3
 
 
 @pytest.mark.unit

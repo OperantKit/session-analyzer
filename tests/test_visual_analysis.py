@@ -2,14 +2,9 @@
 
 Level, trend, variability, immediacy and overlap follow the definitions
 of the What Works Clearinghouse single-case design standards
-(Kratochwill et al., 2010, pp. 17-18). Expected values:
-
-- Trend intercept and slope of ``exampleAB$Johanna`` are scan's published
-  ``trend()`` output (scan-Book chapter 8: Linear.A 54.400 / 0.100,
-  Linear.B 62.758 / 1.625; measurement times start at 0 in each phase).
-- Means, medians, SDs and ranges of the same data, and the small hand
-  examples below, were computed with Python's ``statistics`` module or by
-  hand, not with this implementation.
+(Kratochwill et al., 2010, pp. 17-18). The standards define the measures
+without a numeric example, so the expected values are worked out by hand on
+a small made-up series.
 """
 
 from __future__ import annotations
@@ -29,13 +24,13 @@ from session_analyzer.analytics.visual_analysis import (
     visual_analysis,
 )
 
-# scan ``exampleAB`` case "Johanna" (A = 5, B = 15).
-JOHANNA_VALUES = (
-    0.0,
-)
-JOHANNA = SingleCaseSeries(values=JOHANNA_VALUES, phases=("A",) * 5 + ("B",) * 15, name="Johanna")
+# Made up for this file (A = 5, B = 6 sessions).
+CASE_VALUES = (10, 12, 11, 13, 14, 20, 22, 21, 25, 24, 26)
+CASE = SingleCaseSeries(values=CASE_VALUES, phases=("A",) * 5 + ("B",) * 6, name="Case 1")
 
-# Parker et al. (2011) Figure 2 data (scan ``Parker2011``).
+# Parker, R. I., Vannest, K. J., Davis, J. L., & Sauber, S. B. (2011). Combining
+# nonoverlap and trend for single-case research: Tau-U. Behavior Therapy, 42(2),
+# 284-299. https://doi.org/10.1016/j.beth.2010.08.006 (values listed on p. 286).
 P2011 = SingleCaseSeries(values=(2, 3, 5, 3, 4, 5, 5, 7, 6), phases=("A",) * 4 + ("B",) * 5)
 
 
@@ -47,33 +42,36 @@ P2011 = SingleCaseSeries(values=(2, 3, 5, 3, 4, 5, 5, 7, 6), phases=("A",) * 4 +
 @pytest.mark.unit
 @pytest.mark.reference(
     module="visual_analysis",
-    verdict="published",
+    verdict="properties",
     source="Kratochwill et al. (2010)",
 )
-def test_trend_matches_scan_trend_output() -> None:
-    a, b = describe_phases(JOHANNA)
-    assert a.intercept == pytest.approx(54.400, abs=5e-4)
-    assert a.slope == pytest.approx(0.100, abs=5e-4)
-    assert b.intercept == pytest.approx(62.758, abs=5e-4)
-    assert b.slope == pytest.approx(1.625, abs=5e-4)
+def test_trend_equals_the_least_squares_line_by_hand() -> None:
+    # Sessions count from 0 in each phase.
+    a, b = describe_phases(CASE)
+    # A: Sxy = 9, Sxx = 10, means 2 and 12.
+    assert a.slope == pytest.approx(9 / 10)
+    assert a.intercept == pytest.approx(12 - 2 * 9 / 10)
+    # B: Sxy = 20, Sxx = 17.5, means 2.5 and 23.
+    assert b.slope == pytest.approx(8 / 7)
+    assert b.intercept == pytest.approx(23 - 2.5 * 8 / 7)
 
 
 @pytest.mark.unit
 def test_level_and_variability_of_each_phase() -> None:
-    a, b = describe_phases(JOHANNA)
+    a, b = describe_phases(CASE)
     assert isinstance(a, PhaseDescriptives)
     assert (a.label, a.n, a.start, a.stop) == ("A", 5, 0, 5)
-    assert (b.label, b.n, b.start, b.stop) == ("B", 15, 5, 20)
-    assert a.mean == pytest.approx(54.6)
-    assert a.median == pytest.approx(54.0)
-    assert a.sd == pytest.approx(2.4083189157584592)
-    assert (a.minimum, a.maximum) == (52.0, 58.0)
-    assert a.residual_sd == pytest.approx(2.774887385102322)
-    assert b.mean == pytest.approx(74.13333333333334)
-    assert b.median == pytest.approx(74.0)
-    assert b.sd == pytest.approx(8.943207052336001)
-    assert (b.minimum, b.maximum) == (61.0, 87.0)
-    assert b.residual_sd == pytest.approx(5.40909727527)
+    assert (b.label, b.n, b.start, b.stop) == ("B", 6, 5, 11)
+    assert (a.mean, a.median) == pytest.approx((12.0, 12.0))
+    assert (a.minimum, a.maximum) == (10.0, 14.0)
+    assert (b.mean, b.median) == pytest.approx((23.0, 23.0))
+    assert (b.minimum, b.maximum) == (20.0, 26.0)
+    # Squared deviations sum to 10 and 28 (n - 1 degrees of freedom); the trend
+    # line removes Sxy^2 / Sxx = 8.1 and 160 / 7 (n - 2 degrees of freedom).
+    assert a.sd == pytest.approx(math.sqrt(10 / 4))
+    assert b.sd == pytest.approx(math.sqrt(28 / 5))
+    assert a.residual_sd == pytest.approx(math.sqrt(1.9 / 3))
+    assert b.residual_sd == pytest.approx(math.sqrt(9 / 7))
 
 
 @pytest.mark.unit
@@ -115,13 +113,13 @@ def test_by_label_pools_alternating_treatments() -> None:
 
 @pytest.mark.unit
 def test_contrast_level_trend_and_immediacy() -> None:
-    (c,) = contrast_phases(JOHANNA)
+    (c,) = contrast_phases(CASE)
     assert isinstance(c, PhaseContrast)
     assert (c.from_label, c.to_label) == ("A", "B")
-    assert c.level_change == pytest.approx(74.13333333333334 - 54.6)
-    assert c.trend_change == pytest.approx(1.625 - 0.1)
-    # Mean of B's first three (61, 62, 71) minus mean of A's last three (56, 58, 52).
-    assert c.immediacy == pytest.approx(9.333333333333336)
+    assert c.level_change == pytest.approx(23 - 12)
+    assert c.trend_change == pytest.approx(8 / 7 - 9 / 10)
+    # Mean of B's first three (20, 22, 21) minus mean of A's last three (11, 13, 14).
+    assert c.immediacy == pytest.approx(21 - 38 / 3)
     assert c.immediacy_points == 3
     assert c.overlap == 0.0
 
@@ -172,9 +170,9 @@ def test_reversal_gives_one_contrast_per_adjacent_pair() -> None:
 
 @pytest.mark.unit
 def test_visual_analysis_bundles_descriptives_and_contrasts() -> None:
-    result = visual_analysis(JOHANNA)
+    result = visual_analysis(CASE)
     assert isinstance(result, VisualAnalysis)
-    assert result.name == "Johanna"
+    assert result.name == "Case 1"
     assert result.by == "run"
     assert len(result.phases) == 2 and len(result.contrasts) == 1
 
@@ -189,7 +187,7 @@ def test_visual_analysis_by_label_has_no_contrasts() -> None:
 @pytest.mark.unit
 def test_invalid_by_raises() -> None:
     with pytest.raises(ValueError, match="by must be"):
-        describe_phases(JOHANNA, by="phase")  # type: ignore[arg-type]
+        describe_phases(CASE, by="phase")  # type: ignore[arg-type]
 
 
 # --------------------------------------------------------------------------
@@ -203,8 +201,8 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 def test_plot_writes_png(tmp_path: Path) -> None:
     from session_analyzer.visualizer.single_case import render_single_case_plot
 
-    out = tmp_path / "johanna.png"
-    render_single_case_plot(JOHANNA, out)
+    out = tmp_path / "case.png"
+    render_single_case_plot(CASE, out)
     assert out.read_bytes()[:8] == PNG_MAGIC
 
 
@@ -212,7 +210,7 @@ def test_plot_writes_png(tmp_path: Path) -> None:
 def test_plot_figure_has_phase_lines_and_trend_lines() -> None:
     from session_analyzer.visualizer.single_case import build_single_case_figure
 
-    fig = build_single_case_figure(JOHANNA)
+    fig = build_single_case_figure(CASE)
     (ax,) = fig.axes
     gids = [line.get_gid() for line in ax.get_lines()]
     assert gids.count("phase-change") == 1
@@ -222,7 +220,7 @@ def test_plot_figure_has_phase_lines_and_trend_lines() -> None:
     # Data paths stay solid whatever the theme's line-style cycle is.
     from session_analyzer.visualizer.single_case import build_single_case_figure as build
 
-    bw = build(JOHANNA, theme="jeab-bw")
+    bw = build(CASE, theme="jeab-bw")
     assert {ln.get_linestyle() for ln in bw.axes[0].get_lines() if ln.get_gid() == "data"} == {"-"}
     labels = {t.get_text() for t in ax.texts}
     assert {"A", "B"} <= labels
@@ -233,12 +231,12 @@ def test_plot_multiple_baseline_stacks_one_panel_per_case(tmp_path: Path) -> Non
     from session_analyzer.visualizer.single_case import build_single_case_figure
 
     other = SingleCaseSeries(
-        values=(3, 4, 3, 4, 3, 9, 9, 8), phases=("A",) * 5 + ("B",) * 3, name="Karolina"
+        values=(3, 4, 3, 4, 3, 9, 9, 8), phases=("A",) * 5 + ("B",) * 3, name="Case 2"
     )
-    fig = build_single_case_figure([JOHANNA, other])
+    fig = build_single_case_figure([CASE, other])
     assert len(fig.axes) == 2
-    assert "Karolina" in {t.get_text() for t in fig.axes[1].texts}
-    assert "Johanna" in {t.get_text() for t in fig.axes[0].texts}
+    assert "Case 2" in {t.get_text() for t in fig.axes[1].texts}
+    assert "Case 1" in {t.get_text() for t in fig.axes[0].texts}
 
 
 @pytest.mark.integration

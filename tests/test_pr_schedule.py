@@ -194,14 +194,12 @@ def test_classify_unknown_monotone_not_linear_or_hodos() -> None:
 # Published ratio series (Richardson & Roberts, 1996)
 # ---------------------------------------------------------------------------
 #
-# Richardson & Roberts (1996) define the exponential PR series
-# ratio(n) = round(5 * exp(0.2 n) - 5). The article body is paywalled and was
-# not retrieved. Corroboration:
-# - Steps 1-10 (1, 2, 4, 6, 9, 12, 15, 20, 25, 32): quoted verbatim, citing
-#   Richardson & Roberts (1996), by the ConductScience "Progressive Ratio"
-#   protocol page (https://conductscience.com/conductmaze/protocols/progressive-ratio).
-# - Steps 11-20 (40, 50, 62, 77, 95, 118, 145, 178, 219, 268): the widely
-#   reproduced continuation; not checked against a retrieved source.
+# Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in
+# drug self-administration studies in rats: A method to evaluate reinforcing
+# efficacy. Journal of Neuroscience Methods, 66(1), 1-11.
+# https://doi.org/10.1016/0165-0270(95)00153-0
+# Page 4 prints the series and its formula, ratio(n) = 5 e^(0.2 n) - 5 rounded
+# to the nearest integer. Steps 1-20 are listed here; step 21 is 328.
 
 _RR1996_FIRST_10 = [1, 2, 4, 6, 9, 12, 15, 20, 25, 32]
 _RR1996_11_TO_20 = [40, 50, 62, 77, 95, 118, 145, 178, 219, 268]

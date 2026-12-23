@@ -1,0 +1,58 @@
+# Sources of the values copied into the tests
+
+Every number in `tests/` that was copied from an article or from the output of another program is listed here with its origin. Values that a test computes itself (by hand, from made-up data, or by calling NumPy or SciPy while it runs) are not listed.
+
+`tests/test_reference_sources.py` reads both tables. It fails when a test file names a program of the first table (in any case, also inside a function name), or says "R package" or "reference implementation", without a row for it in the second table, and when a row points to a test that does not exist. It cannot detect a value copied from an article, or from a program missing from the first table, without a mention in the file, nor a further value from a program that already has a row for that file; add the row by hand.
+
+Data sets that exist only in a GPL package are not copied into this repository. Use data printed in an article, or made-up data with values worked out by hand. Single output values of such a package are kept and marked `results`.
+
+## Programs
+
+The license is the one the program declares; "version" is the one that produced the values.
+
+| Program | Version | License | Where |
+|---|---|---|---|
+| SingleCaseES | 0.7.4 | GPL-3 | https://cran.r-project.org/package=SingleCaseES |
+| beezdemand | not recorded (values from the package README) | GPL (>= 2) | https://cran.r-project.org/package=beezdemand |
+| discountingtools | not recorded (demo settings only) | GPL (>= 2) | https://github.com/miyamot0/discountingtools |
+| statsmodels | 0.15.0 | BSD-3-Clause | https://pypi.org/project/statsmodels/ |
+| hmmlearn | 0.3.3 | BSD | https://pypi.org/project/hmmlearn/ |
+| lifelines | 0.30.3 | MIT | https://pypi.org/project/lifelines/ |
+
+## Values
+
+"Copied" says what was taken: `data` (an input series), `results` (output or printed values), `settings` (parameters of a demo). "Article" gives the place where the article prints the same value; "not checked" means the article text was not at hand when this table was written. "Disagreement" records a printed value that the test does not use.
+
+| Test | Source | Program | Copied | Article | Disagreement |
+|---|---|---|---|---|---|
+| `test_aversive.py::test_suppression_ratio_reproduces_azrin_1960_daily_counts`, `test_aversive.py::test_suppression_ratio_below_azrin_1960_first_session_bound` | Azrin (1960) | — | results | pp. 125-126 (text) | — |
+| `test_breakpoint.py::test_breakpoint_is_last_completed_ratio_on_published_series` | Richardson & Roberts (1996) | — | results | p. 4 (series, steps 1-15) | — |
+| `test_cli.py::test_single_case_subcommand_reports_each_case` | Parker, Vannest, Davis & Sauber (2011) | — | data | p. 286 (text) | — |
+| `test_clock_drift.py::test_line_equals_the_handbook_example_fit` | Riley (2008) | — | data, results | Tables 29 and 30, not checked | — |
+| `test_ddm.py::test_matches_wagenmakers_2007_appendix_output`, `test_ddm.py::test_forward_model_matches_wagenmakers_2007_appendix_summary` | Wagenmakers, van der Maas & Grasman (2007) | — | data, results | Appendix, not checked | — |
+| `test_demand.py::test_approximate_pmax_matches_beezdemand_pmaxd`, `test_demand.py::test_exact_pmax_reaches_beezdemand_omaxa` | package README | beezdemand | results | none found; Hursh (2014) and Hursh & Roma (2013) not checked | — |
+| `test_discounting.py::test_recovers_k_on_a_wide_delay_grid` | demo of the package | discountingtools | settings | none; the equation is that of Mazur (1987) | — |
+| `test_hierarchical_gml.py::test_matches_statsmodels_mixedlm_ml_estimates`, `test_hierarchical_gml.py::test_interval_half_width_uses_statsmodels_standard_error` | output for made-up data | statsmodels | results | none | — |
+| `test_hmm_segment.py::test_fit_matches_hmmlearn_maximum_likelihood`, `test_hmm_segment.py::test_forward_and_viterbi_match_hmmlearn_at_fixed_parameters` | output for made-up data | hmmlearn | results | none | — |
+| `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_first_10_steps`, `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_steps_11_to_20`, `test_pr_schedule.py::test_classify_full_richardson_roberts_series_extrapolates_step_21` | Richardson & Roberts (1996) | — | results | p. 4 (series and formula) | — |
+| `test_psychometric.py::test_matches_statsmodels_binomial_glm` | output for made-up data | statsmodels | results | none | — |
+| `test_signal_detection.py::test_matches_stanislaw_todorov_1999_figure_1` | Stanislaw & Todorov (1999) | — | results | Figure 1, not checked | — |
+| `test_single_case.py::test_nap_parker_vannest_davis_2011`, `test_single_case.py::test_pnd_parker_vannest_davis_2011`, `test_single_case.py::test_tau_parker_vannest_davis_2011`, `test_single_case.py::test_tau_u_default_parker_vannest_davis_2011` | Parker, Vannest & Davis (2011) | SingleCaseES | data, results | results: pp. 8 and 10-12 of the online-first version; data: drawn in Figure 1, listed as numbers by the program and by Pustejovsky (2016) | — |
+| `test_single_case.py::test_nap_parker_vannest_2009_example` | Parker & Vannest (2009) | — | data, results | pp. 360-361 (text) | — |
+| `test_single_case.py::test_parker2011_table1_counts`, `test_single_case.py::test_parker2011_tau_values`, `test_single_case.py::test_parker2011_original_control_method` | Parker, Vannest, Davis & Sauber (2011) | — | data, results | p. 286 (data), Table 1 on p. 291, steps on p. 292 | #neg of "A vs. B + trend B": Table 1 prints 3, the test uses 2, which the worked step on p. 292, S = 25 - 2 = 23, and the S and Tau of the same column require |
+| `test_single_case.py::test_tau_u_parker_original_denominator_pustejovsky`, `test_single_case.py::test_tau_u_pustejovsky_table` | Pustejovsky (2016), web page; no license stated | — | data, results | 31/42 (second series, revised) is printed by Parker, Vannest & Davis (2011); the other values were found only on the web page | — |
+| `test_survival.py::test_matches_lifelines_on_freireich_6mp_arm` | data: Gehan (1965) | lifelines | data, results | data: Gehan (1965), not checked; results: none searched | — |
+| `test_visual_analysis.py::test_contrast_overlap_nap_pnd_on_parker_2011` | Parker, Vannest, Davis & Sauber (2011) | — | data | p. 286 (text) | — |
+
+## References
+
+- Azrin, N. H. (1960). Effects of punishment intensity during variable-interval reinforcement. *Journal of the Experimental Analysis of Behavior, 3*(2), 123-142. https://doi.org/10.1901/jeab.1960.3-123
+- Gehan, E. A. (1965). A generalized Wilcoxon test for comparing arbitrarily singly-censored samples. *Biometrika, 52*(1/2), 203-224. https://doi.org/10.1093/biomet/52.1-2.203
+- Parker, R. I., & Vannest, K. J. (2009). An improved effect size for single-case research: Nonoverlap of all pairs. *Behavior Therapy, 40*(4), 357-367. https://doi.org/10.1016/j.beth.2008.10.006
+- Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in single-case research: A review of nine nonoverlap techniques. *Behavior Modification, 35*(4), 303-322. https://doi.org/10.1177/0145445511399147
+- Parker, R. I., Vannest, K. J., Davis, J. L., & Sauber, S. B. (2011). Combining nonoverlap and trend for single-case research: Tau-U. *Behavior Therapy, 42*(2), 284-299. https://doi.org/10.1016/j.beth.2010.08.006
+- Pustejovsky, J. E. (2016). What is Tau-U? https://jepusto.com/posts/What-is-Tau-U/
+- Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: A method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods, 66*(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
+- Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology.
+- Stanislaw, H., & Todorov, N. (1999). Calculation of signal detection theory measures. *Behavior Research Methods, Instruments, & Computers, 31*(1), 137-149. https://doi.org/10.3758/BF03207704
+- Wagenmakers, E.-J., van der Maas, H. L. J., & Grasman, R. P. P. P. (2007). An EZ-diffusion model for response time and accuracy. *Psychonomic Bulletin & Review, 14*(1), 3-22. https://doi.org/10.3758/BF03194023

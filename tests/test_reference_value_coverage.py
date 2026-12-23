@@ -38,6 +38,9 @@ VERDICTS = {"published", "reference-implementation", "definition", "properties",
 WEAK = {"properties", "not-retrieved"}
 
 PROPERTIES_ONLY: dict[str, str] = {
+    "demand": "fitted example found only in a GPL package; Kaplan et al. (2019) not retrieved",
+    "visual_analysis": "Kratochwill et al. (2010) define the measures without a numeric example",
+    "discounting": "the test recovers known k; no published fit is reproduced",
     "latency": "no source defines a reference dataset; the measure is a pairing rule",
     "breakpoint": "the breakpoint is a definition whose value depends on the procedure",
     "prp": "Felton & Lyon (1966) and Fry et al. (1960) give no reusable table in the abstracts",

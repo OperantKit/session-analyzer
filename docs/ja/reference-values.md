@@ -2,7 +2,7 @@
 
 [English](../en/reference-values.md)
 
-`session_analyzer.analytics` の各分析を、出典とどう照合しているかの一覧です。analytics の 49 本のうち、公表値と一致 7 本、独立な参照実装と一致 5 本、原典の式と一致 2 本、公表値はあるが本文を取れていない 7 本、公表値の無い 28 本です。後ろの 35 本は閉形式・既知のパラメータの回復・手計算で確かめています。
+`session_analyzer.analytics` の各分析を、出典とどう照合しているかの一覧です。analytics の 49 本のうち、公表値と一致 5 本、独立な参照実装と一致 4 本、原典の式と一致 2 本、公表値はあるが本文を取れていない 7 本、公表値の無い 31 本です。後ろの 38 本は閉形式・既知のパラメータの回復・手計算で確かめています。
 
 各行は `@pytest.mark.reference(module=..., verdict=..., source=...)` を付けたテストです。`tests/test_reference_value_coverage.py` は、印の付いたテストを持たない analytics の module があるとき、`properties`・`not-retrieved` の module が理由付きの許可リストに無いとき、この表が印と食い違うときに失敗します。
 
@@ -18,12 +18,9 @@
 |---|---|---|---|---|
 | `aversive` | `published` | Azrin (1960) | — | 抑制比が本文の 1 日の反応数 900 / 2800 と一致、初回の罰セッションの毎分 40 → 15 未満 |
 | `ddm` | `published` | Wagenmakers, van der Maas & Grasman (2007) | EZ-diffusion (R, appendix) | 付録の出力 v 0.09993853・a 0.1399702・Ter 0.30003 |
-| `demand` | `published` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R) | beezdemand README の出力: Q0 10.158665 (`fit_space="log10"`)、Pmaxd 8.453799、Omaxd 22.63159 |
-| `pr_schedule` | `published` | Richardson & Roberts (1996) | — | 比率列の 1〜10 段が公表の列 (二次資料) と一致、11〜20 段は未照合 |
+| `pr_schedule` | `published` | Richardson & Roberts (1996) | — | 比率列の 1〜20 段が原著に印刷された列と一致 |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | 図 1: d′ 2.00・c −0.50・ln β −1.00・A′ .89・B″ −0.55 |
-| `single_case` | `published` | Parker, Vannest & Davis (2011) | SingleCaseES (R), scan (R) | NAP・PND・Tau-U が SingleCaseES / scan の公表出力と一致 |
-| `visual_analysis` | `published` | Kratochwill et al. (2010) | scan (R) | 傾向が scan の `trend()` 出力 (scan-Book 8 章) と一致 |
-| `discounting` | `reference-implementation` | Myerson & Green (1995) | discountingtools (R) | discountingtools の生成式で作ったデータから k を回復 |
+| `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42・PND 5/7・Tau 35/42・Tau-U 31/42。Tau-U の件数は Parker, Vannest, Davis & Sauber (2011) の表 1 と一致。傾向を含む行の tau-b は SciPy と一致 |
 | `hierarchical_gml` | `reference-implementation` | Gelman & Hill (2007) | statsmodels `MixedLM` | 推定値・対数尤度・固定効果の標準誤差が statsmodels (最尤法) と一致 |
 | `hmm_segment` | `reference-implementation` | Rabiner (1989) | hmmlearn `GaussianHMM` | 推定値・対数尤度・Viterbi 経路が hmmlearn と一致 |
 | `psychometric` | `reference-implementation` | Wichmann & Hill (2001) | statsmodels binomial GLM | μ・σ・対数尤度が statsmodels と一致 (γ = 0・lapse = 0) |
@@ -37,6 +34,9 @@
 | `peak` | `not-retrieved` | Church, Meck & Gibbon (1994) | — | 有料で未取得。既知の低-高-低の試行を回復 |
 | `schneider_segment` | `not-retrieved` | Schneider (1969) | — | breakpoint の表は本文未取得。正確な 2 直線の記録から回復 |
 | `time_matching` | `not-retrieved` | Baum & Rachlin (1969) | `numpy.polyfit` | データの表は本文未取得。最小二乗・`matching` と一致 |
+| `demand` | `properties` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R)、P_max のみ | 既知のパラメータを回復。log10 の当てはめは SciPy の最小二乗と一致。近似と厳密の P_max は beezdemand README の出力 (Pmaxd 8.453799、Omaxd 22.63159) と一致 |
+| `discounting` | `properties` | Myerson & Green (1995) | — | 既知の k と s を回復。s = 1 で双曲線に一致 |
+| `visual_analysis` | `properties` | Kratochwill et al. (2010) | — | 水準・傾向・変動・即時性・重なりを手計算 |
 | `bout` | `properties` | Shull, Gaynor & Grimes (2001) | — | 既知の 2 成分混合を回復 (原著の対数生存法とは推定法が違う) |
 | `breakpoint` | `properties` | Richardson & Roberts (1996) | — | 公表の比率列の上で最後に完了した比率 (閾値ちょうどを含む) |
 | `change_point` | `properties` | Gallistel, Fairhurst & Balsam (2004) | — | 0/1・回数・事象の時刻の列で既知の率の段差を回復し、定常列で出る変化点の数を抑える |

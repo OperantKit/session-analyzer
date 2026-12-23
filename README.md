@@ -97,14 +97,14 @@ from session_analyzer.analytics import SingleCaseSeries, nonoverlap, visual_anal
 from session_analyzer.visualizer import render_single_case_plot
 
 case = SingleCaseSeries(
-    values=(0.0),
-    phases=("A",) * 5 + ("B",) * 10,
+    values=(10, 12, 11, 13, 14, 20, 22, 21, 25, 24, 26),
+    phases=("A",) * 5 + ("B",) * 6,
     name="Case 1",
 )
 va = visual_analysis(case)
 print([(p.label, round(p.mean, 1), round(p.slope, 2)) for p in va.phases])
-# [('A', 54.6, 0.1), ('B', 70.5, 1.97)]
-print(round(va.contrasts[0].immediacy, 2), va.contrasts[0].overlap)  # 9.33 0.0
+# [('A', 12.0, 0.9), ('B', 23.0, 1.14)]
+print(round(va.contrasts[0].immediacy, 2), va.contrasts[0].overlap)  # 8.33 0.0
 print(round(nonoverlap(case).nap, 3))  # 1.0
 render_single_case_plot(case, "case1.png")
 ```
@@ -117,18 +117,15 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 
 ## Checked against published values
 
-49 analytics modules: 7 match published values, 5 match an independent reference implementation, 2 match the source's formulas, 7 have published values whose text was not retrieved and 28 have no published values; those 35 are checked by closed forms, recovery of known parameters and hand computation. [How each module is checked](docs/en/reference-values.md); `tests/test_reference_value_coverage.py` fails when a module has no test pinned to its source.
+49 analytics modules: 5 match published values, 4 match an independent reference implementation, 2 match the source's formulas, 7 have published values whose text was not retrieved and 31 have no published values; those 38 are checked by closed forms, recovery of known parameters and hand computation. [How each module is checked](docs/en/reference-values.md); `tests/test_reference_value_coverage.py` fails when a module has no test pinned to its source. The origin, version and license of every value copied into a test are listed in [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md).
 
 | Module | Verdict | Source | Reference implementation | What the test checks |
 |---|---|---|---|---|
 | `aversive` | `published` | Azrin (1960) | — | suppression ratio equals the printed daily counts 900 / 2800; first-session rate 40 → below 15 per minute |
 | `ddm` | `published` | Wagenmakers, van der Maas & Grasman (2007) | EZ-diffusion (R, appendix) | appendix output v 0.09993853, a 0.1399702, Ter 0.30003 |
-| `demand` | `published` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R) | beezdemand README output: Q0 10.158665 (`fit_space="log10"`), Pmaxd 8.453799, Omaxd 22.63159 |
-| `pr_schedule` | `published` | Richardson & Roberts (1996) | — | ratio series steps 1-10 equal the published series (secondary protocol); 11-20 unchecked |
+| `pr_schedule` | `published` | Richardson & Roberts (1996) | — | ratio series steps 1-20 equal the printed series |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | Figure 1: d′ 2.00, c −0.50, ln β −1.00, A′ .89, B″ −0.55 |
-| `single_case` | `published` | Parker, Vannest & Davis (2011) | SingleCaseES (R), scan (R) | NAP, PND, Tau-U equal SingleCaseES / scan published output |
-| `visual_analysis` | `published` | Kratochwill et al. (2010) | scan (R) | trend equals scan's `trend()` output (scan-Book ch. 8) |
-| `discounting` | `reference-implementation` | Myerson & Green (1995) | discountingtools (R) | recovers k from data made with the discountingtools generator |
+| `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42, PND 5/7, Tau 35/42, Tau-U 31/42; Tau-U counts of Parker, Vannest, Davis & Sauber (2011) Table 1; tau-b of the trend rows equals SciPy |
 | `hierarchical_gml` | `reference-implementation` | Gelman & Hill (2007) | statsmodels `MixedLM` | estimates, log-likelihood and fixed-effect SEs equal statsmodels (ML) |
 | `hmm_segment` | `reference-implementation` | Rabiner (1989) | hmmlearn `GaussianHMM` | estimates, log-likelihood and Viterbi path equal hmmlearn |
 | `psychometric` | `reference-implementation` | Wichmann & Hill (2001) | statsmodels binomial GLM | μ, σ and log-likelihood equal statsmodels (γ = 0, lapse = 0) |
@@ -142,6 +139,9 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 | `peak` | `not-retrieved` | Church, Meck & Gibbon (1994) | — | paywalled; recovers known low-high-low trials |
 | `schneider_segment` | `not-retrieved` | Schneider (1969) | — | breakpoint table not retrieved; recovers an exact two-line record |
 | `time_matching` | `not-retrieved` | Baum & Rachlin (1969) | `numpy.polyfit` | data table not retrieved; equals least squares and `matching` |
+| `demand` | `properties` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R), P_max only | recovers known parameters; the log10 fit equals SciPy least squares; approximate and exact P_max equal the beezdemand README output (Pmaxd 8.453799, Omaxd 22.63159) |
+| `discounting` | `properties` | Myerson & Green (1995) | — | recovers known k and s; reduces to the hyperbola at s = 1 |
+| `visual_analysis` | `properties` | Kratochwill et al. (2010) | — | level, trend, variability, immediacy and overlap by hand |
 | `bout` | `properties` | Shull, Gaynor & Grimes (2001) | — | recovers a known two-component mixture (estimator differs from the original log-survivor method) |
 | `breakpoint` | `properties` | Richardson & Roberts (1996) | — | last completed ratio on the published ratio series, threshold included |
 | `change_point` | `properties` | Gallistel, Fairhurst & Balsam (2004) | — | recovers known rate steps in 0/1, count and event-time records; bounds the change points found in stationary records |

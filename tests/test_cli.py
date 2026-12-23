@@ -194,9 +194,10 @@ def _write_single_case_csv(path: Path, rows: list[tuple[str, str, float]]) -> No
 def test_single_case_subcommand_reports_each_case(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # scan ``exampleAB`` case "Johanna" and Parker et al. (2011) Figure 2.
-    johanna = [0.0]
-    rows = [("Johanna", "A" if i < 5 else "B", v) for i, v in enumerate(johanna)]
+    # A made-up case, and the series listed on p. 286 of Parker, Vannest, Davis &
+    # Sauber (2011), https://doi.org/10.1016/j.beth.2010.08.006
+    made_up = [10, 12, 11, 13, 14, 20, 22, 21, 25, 24, 26]
+    rows = [("Case 1", "A" if i < 5 else "B", v) for i, v in enumerate(made_up)]
     parker = [2, 3, 5, 3, 4, 5, 5, 7, 6]
     rows += [("Parker", "A" if i < 4 else "B", v) for i, v in enumerate(parker)]
     csv_path = tmp_path / "cases.csv"
@@ -206,11 +207,11 @@ def test_single_case_subcommand_reports_each_case(
     rc = main(["single-case", str(csv_path), "--plot", str(figure)])
     assert rc == 0
     out = json.loads(capsys.readouterr().out)
-    assert [c["name"] for c in out["cases"]] == ["Johanna", "Parker"]
-    johanna_out, parker_out = out["cases"]
-    phase_a, phase_b = johanna_out["visual_analysis"]["phases"]
-    assert phase_a["slope"] == pytest.approx(0.100, abs=5e-4)
-    assert phase_b["intercept"] == pytest.approx(62.758, abs=5e-4)
+    assert [c["name"] for c in out["cases"]] == ["Case 1", "Parker"]
+    case_out, parker_out = out["cases"]
+    phase_a, phase_b = case_out["visual_analysis"]["phases"]
+    assert phase_a["slope"] == pytest.approx(9 / 10)
+    assert phase_b["intercept"] == pytest.approx(23 - 2.5 * 8 / 7)
     (contrast,) = parker_out["visual_analysis"]["contrasts"]
     assert contrast["overlap"] == pytest.approx(0.6)
     assert parker_out["nonoverlap"]["nap"] == pytest.approx(0.9)
