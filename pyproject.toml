@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "session-analyzer"
+name = "operantkit-session-analyzer"
 dynamic = ["version"]
 description = "Cumulative-record visualization, statistical analysis, and behavioral model fitting for OperantKit session logs."
 readme = "README.md"
@@ -29,7 +29,7 @@ classifiers = [
   "Topic :: Scientific/Engineering",
 ]
 dependencies = [
-  "session-recorder>=0.2,<0.3",
+  "operantkit-session-recorder>=0.2,<0.3",
   "matplotlib>=3.8",
   "numpy>=1.26",
   "scipy>=1.11",
@@ -42,7 +42,7 @@ test = [
   "hypothesis>=6",
 ]
 dev = [
-  "session-analyzer[test]",
+  "operantkit-session-analyzer[test]",
   "mypy>=1.10",
   "ruff>=0.5",
 ]
