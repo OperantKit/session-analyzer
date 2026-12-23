@@ -34,6 +34,7 @@ The license is the one the program declares; "version" is the one that produced 
 | `test_discounting.py::test_recovers_k_on_a_wide_delay_grid` | demo of the package | discountingtools | settings | none; the equation is that of Mazur (1987) | — |
 | `test_hierarchical_gml.py::test_matches_statsmodels_mixedlm_ml_estimates`, `test_hierarchical_gml.py::test_interval_half_width_uses_statsmodels_standard_error` | output for made-up data | statsmodels | results | none | — |
 | `test_hmm_segment.py::test_fit_matches_hmmlearn_maximum_likelihood`, `test_hmm_segment.py::test_forward_and_viterbi_match_hmmlearn_at_fixed_parameters` | output for made-up data | hmmlearn | results | none | — |
+| `test_peak.py::test_rate_function_gives_the_peak_rate_of_the_roberts_1981_example` | Roberts (1981) | — | data, results | p. 244 (peak time 19.5 s, two bins and the peak rate; the other bins are made up) | — |
 | `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_first_10_steps`, `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_steps_11_to_20`, `test_pr_schedule.py::test_classify_full_richardson_roberts_series_extrapolates_step_21` | Richardson & Roberts (1996) | — | results | p. 4 (series and formula) | — |
 | `test_psychometric.py::test_matches_statsmodels_binomial_glm` | output for made-up data | statsmodels | results | none | — |
 | `test_signal_detection.py::test_matches_stanislaw_todorov_1999_figure_1` | Stanislaw & Todorov (1999) | — | results | Figure 1, not checked | — |
@@ -54,5 +55,6 @@ The license is the one the program declares; "version" is the one that produced 
 - Pustejovsky, J. E. (2016). What is Tau-U? https://jepusto.com/posts/What-is-Tau-U/
 - Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: A method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods, 66*(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
 - Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology.
+- Roberts, S. (1981). Isolation of an internal clock. *Journal of Experimental Psychology: Animal Behavior Processes, 7*(3), 242-268. https://doi.org/10.1037/0097-7403.7.3.242
 - Stanislaw, H., & Todorov, N. (1999). Calculation of signal detection theory measures. *Behavior Research Methods, Instruments, & Computers, 31*(1), 137-149. https://doi.org/10.3758/BF03207704
 - Wagenmakers, E.-J., van der Maas, H. L. J., & Grasman, R. P. P. P. (2007). An EZ-diffusion model for response time and accuracy. *Psychonomic Bulletin & Review, 14*(1), 3-22. https://doi.org/10.3758/BF03194023

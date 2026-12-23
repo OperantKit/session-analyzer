@@ -136,9 +136,13 @@ from .observing import (
     compute_observing_metrics,
 )
 from .peak import (
+    PeakRateFunctionMetrics,
     PeakTrialBinnedMetrics,
+    PeakTrialLHLMetrics,
     PeakTrialMLEMetrics,
+    analyze_peak_rate_function,
     analyze_peak_trial_binned,
+    analyze_peak_trial_lhl,
     analyze_peak_trial_mle,
 )
 from .pr_schedule import (
@@ -257,7 +261,9 @@ __all__ = [
     "PRClassification",
     "PRPMetrics",
     "PeakShiftResult",
+    "PeakRateFunctionMetrics",
     "PeakTrialBinnedMetrics",
+    "PeakTrialLHLMetrics",
     "PeakTrialMLEMetrics",
     "PhaseSummary",
     "PsychometricFit",
@@ -311,7 +317,9 @@ __all__ = [
     "analyze_fr_runs",
     "analyze_lag_variability",
     "analyze_latencies",
+    "analyze_peak_rate_function",
     "analyze_peak_trial_binned",
+    "analyze_peak_trial_lhl",
     "analyze_peak_trial_mle",
     "analyze_prps",
     "analyze_punishment",

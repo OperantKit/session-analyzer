@@ -32,7 +32,8 @@ experiment.
 3. [Value & economics](value-and-economics.md) — progressive-ratio
    breakpoint, exponential demand, delay discounting, unit-price /
    cross-price elasticity, adjusting indifference point.
-4. [Temporal](temporal.md) — peak procedure (binned + MLE),
+4. [Temporal](temporal.md) — peak procedure (rate function, summed areas,
+   binned, MLE),
    within-session dynamics.
 5. [Stimulus control](stimulus-control.md) — generalization gradients
    (Gaussian / exponential), discrimination ratio, peak shift, signal

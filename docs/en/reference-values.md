@@ -2,7 +2,7 @@
 
 [日本語版](../ja/reference-values.md)
 
-How each analysis in `session_analyzer.analytics` is checked against its source. 49 analytics modules: 5 match published values, 4 match an independent reference implementation, 2 match the source's formulas, 7 have published values whose text was not retrieved and 31 have no published values; those 38 are checked by closed forms, recovery of known parameters and hand computation.
+How each analysis in `session_analyzer.analytics` is checked against its source. 49 analytics modules: 5 match published values, 4 match an independent reference implementation, 3 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
 
 Each row is a test marked `@pytest.mark.reference(module=..., verdict=..., source=...)`. `tests/test_reference_value_coverage.py` fails when an analytics module has no such test, when a `properties` or `not-retrieved` module is missing from its allowlist with a reason, or when this table disagrees with the marks.
 
@@ -26,12 +26,12 @@ Verdicts:
 | `psychometric` | `reference-implementation` | Wichmann & Hill (2001) | statsmodels binomial GLM | μ, σ and log-likelihood equal statsmodels (γ = 0, lapse = 0) |
 | `survival` | `reference-implementation` | Kaplan & Meier (1958) | lifelines `KaplanMeierFitter` | Freireich 6-MP arm: S(t) and median 23 equal lifelines |
 | `clock_drift` | `definition` | Riley (2008) | — | slope and intercept equal the least squares line of section 5.18; recovers a known 100 ppm drift |
+| `peak` | `definition` | Roberts (1981); Balcı & Freestone (2020) | — | peak time by the iterated median, and the article's worked peak rate of 24 per minute; `analyze_peak_trial_lhl` equals the printed formula by hand; its attribution to Church, Meck & Gibbon (1994) is not checked (paywalled). `analyze_peak_trial_mle` and `analyze_peak_trial_binned` are this package's own and only recover known low-high-low trials |
 | `tracking` | `definition` | Meyer et al. (2012) | — | formulas and ±0.5 cut-offs of Table 1 (no numeric example) |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | paywalled; equals an independent profiled least-squares fit |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | fitted-parameter table paywalled; β and γ identifiable |
 | `matching` | `not-retrieved` | Baum (1974) | `numpy.polyfit` | Table 1 not retrieved; fit equals ordinary least squares, single-observation case by hand |
 | `momentum` | `not-retrieved` | Nevin (1992) | `numpy.linalg.lstsq` | published values not retrieved; recovers a known m |
-| `peak` | `not-retrieved` | Church, Meck & Gibbon (1994) | — | paywalled; recovers known low-high-low trials |
 | `schneider_segment` | `not-retrieved` | Schneider (1969) | — | breakpoint table not retrieved; recovers an exact two-line record |
 | `time_matching` | `not-retrieved` | Baum & Rachlin (1969) | `numpy.polyfit` | data table not retrieved; equals least squares and `matching` |
 | `demand` | `properties` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R), P_max only | recovers known parameters; the log10 fit equals SciPy least squares; approximate and exact P_max equal the beezdemand README output (Pmaxd 8.453799, Omaxd 22.63159) |

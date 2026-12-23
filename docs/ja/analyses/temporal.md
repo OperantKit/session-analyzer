@@ -7,19 +7,32 @@
 
 ---
 
+### `analyze_peak_rate_function` — `PeakRateFunctionMetrics`
+
+- **テーマ** — peak trial (強化子なし試行) では応答率が上昇し、期待時刻付近で最大になり、再び下降する。Roberts (1981) は、試行をまたいで合算した率関数の頂点時刻を「頂点時刻を中心にした区間での中央値」、頂点の率を「その時刻の率 (最も近い 2 つのビンの中心の間の線形補間)」と定義する。
+- **数式** — 最初の中央値 `x` は記録範囲 `[0, T]` で取る。次は `x < T/2` なら `[0, 2x]`、それ以外は `[2x - T, T]` で取り直し、続く 2 つの中央値の差が 0.05 秒以下になるまで繰り返す。原典の通常の範囲は `T = 80` 秒で、ほかの `T` は一般化。試行をまたいで合算した率のための方法で、反応が少ないと中央値が空のビンに落ちることがある。
+- **出力** — `PeakRateFunctionMetrics(peak_time=19.53125, peak_rate=0.401, interval_start=0.0, interval_end=39.125, n_medians=4, bin_width=5.0)` (反応数 `[14, 14, 14, 20, 30, 10, 10, 10]` の後に空の 5 秒ビンが 8 つ、各ビンの滞在時間 60 秒のとき)
+- **引用** — Roberts, S. (1981). Isolation of an internal clock. *J. Exp. Psychol.: ABP*, 7(3), 242-268. <https://doi.org/10.1037/0097-7403.7.3.242>
+
+### `analyze_peak_trial_lhl` — `PeakTrialLHLMetrics`
+
+- **テーマ** — 1 試行を低・高・低の 3 区間に分け、高い区間の start と stop を返す。合算したビンではなく試行ごとの遷移時刻が得られる。
+- **数式** — `t1 (r - r1) + t2 (r2 - r) + t3 (r - r3)` を最大にする。`r` は試行全体の率、`t1..t3` と `r1..r3` は各区間の長さと率。start と stop は反応時刻から選ぶ (この実装の決まりで、文献には書かれていない)。
+- **出力** — `PeakTrialLHLMetrics(start_time=4.0, stop_time=6.0, high_rate=2.0, first_low_rate=0.5, second_low_rate=0.25, middle_time=5.0, spread=2.0, n_responses=7, area=5.2)` (10 秒の試行で 1、4、4.5、5、5.5、6、9 秒に反応があるとき)
+- **引用** — Balcı, F., & Freestone, D. (2020). The peak interval procedure in rodents: A tool for studying the neurobiological basis of interval timing and its alterations in models of human disease. *Bio-protocol*, 10(17), e3735. <https://doi.org/10.21769/BioProtoc.3735> この文献は方法の出典を Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *J. Exp. Psychol.: ABP*, 20(2), 135-155. <https://doi.org/10.1037/0097-7403.20.2.135> としている。1994 年の論文の本文では確かめていない。
+
 ### `peak_procedure_binned` — `PeakTrialBinnedMetrics`
 
-- **テーマ** — peak trial (強化子なし試行) では応答率が上昇し、期待時刻付近でピークを打ち、再び下降する — 内部時計のシグネチャ。binned rate 分析で peak time / peak rate / spread を得る。
-- **出力** — `PeakTrialBinnedMetrics(peak_time=30.2, peak_rate=1.24, start_time=18.7, stop_time=42.8, spread=24.1, middle_time=30.75, n_responses=58, bin_width=1.0)`
-- **引用** — Roberts, S. (1981). Isolation of an internal clock. *J. Exp. Psychol.: ABP*, 7(3), 242-268. <https://doi.org/10.1037/0097-7403.7.3.242>
+- **テーマ** — 1 試行の中で率が最大のビンと、その半分以上の率を持つ最も外側のビン (start と stop)。Roberts (1981) の頂点時刻ではない。そちらは `analyze_peak_rate_function` が計算する。
+- **出力** — `PeakTrialBinnedMetrics(peak_time=4.5, peak_rate=2.0, start_time=1.0, stop_time=10.0, spread=9.0, middle_time=5.5, n_responses=7, bin_width=1.0)` (同じ試行のとき)
 
 ![peak-trial レートカーブ + peak / spread マーカ](../../assets/figures/peak_procedure.png)
 
 ### `peak_procedure_mle` — `PeakTrialMLEMetrics` (3 状態 MLE、**heavy tier**)
 
-- **テーマ** — Church, Meck, & Gibbon (1994) は peak trial を 3 つの Poisson 状態 (低・高・低) でモデル化し、2 つの switch time `(s1, s2)` を MLE 推定する。grand-average ではなく試行レベルの遷移時刻が得られる。
-- **出力** — `PeakTrialMLEMetrics(start_time=20.1, stop_time=41.5, high_rate=1.82, low_rate=0.21, middle_time=30.8, spread=21.4, n_responses=58, log_likelihood=-132.7)`
-- **引用** — Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *J. Exp. Psychol.: ABP*, 20(2), 135-155. <https://doi.org/10.1037/0097-7403.20.2.135>
+- **テーマ** — 試行を 3 つの Poisson 状態 (低・高・低。低い率は 1 つ、高い率も 1 つ) とみなし、2 つの切り替え時刻 `(s1, s2)` を最尤推定する。Balcı & Freestone (2020) は、尤度を使う方法を上の面積の和とは別の方法として挙げている。同じ試行でも 2 つの方法の時刻は異なることがある。尤度の式はこのパッケージが立てたもの。
+- **出力** — `PeakTrialMLEMetrics(start_time=4.0, stop_time=6.0, high_rate=2.5, low_rate=0.25, middle_time=5.0, spread=2.0, n_responses=7, log_likelihood=-5.19)` (同じ試行のとき)
+- **引用** — Balcı, F., & Freestone, D. (2020). The peak interval procedure in rodents: A tool for studying the neurobiological basis of interval timing and its alterations in models of human disease. *Bio-protocol*, 10(17), e3735. <https://doi.org/10.21769/BioProtoc.3735>
 
 ### セッション内ダイナミクス — `WithinSessionDynamics`
 

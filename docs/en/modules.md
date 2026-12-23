@@ -39,7 +39,7 @@ Every module in `session_analyzer.analytics` (49 modules), plus the two cumulati
 | `cross_elasticity_matrix` | Multi-good cross-elasticity matrix | Hursh & Roma (2013) |
 | `discounting` | Delay-discounting fits | Mazur (1987); Rachlin (2006) |
 | `indifference` | Adjusting indifference point | Mazur (1987) |
-| `peak` | Peak-procedure analysis, binned and three-state MLE | Roberts (1981); Church, Meck, & Gibbon (1994) |
+| `peak` | Peak-procedure analysis: peak time and peak rate of a rate function; start and stop of a trial by summed areas, three-state MLE, or the highest bin | Roberts (1981); Balcı & Freestone (2020) |
 | `scalar_timing` | Scalar-timing summary and scalar-property test | Gibbon (1977) |
 | `generalization` | Stimulus generalization gradients, Gaussian and exponential | Guttman & Kalish (1956); Shepard (1987) |
 | `stimulus_control` | Discrimination ratio and peak shift | Hanson (1959); Annau & Kamin (1961) |

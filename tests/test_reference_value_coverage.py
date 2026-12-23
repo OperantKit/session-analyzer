@@ -53,7 +53,6 @@ PROPERTIES_ONLY: dict[str, str] = {
     "resurgence": "the module reports descriptive statistics",
     "momentum": "Nevin (1992) values are in a scanned PMC PDF not retrieved",
     "rescorla_wagner": "the model has a closed-form solution",
-    "peak": "Church, Meck & Gibbon (1994) is paywalled",
     "scalar_timing": "the coefficient of variation depends on the experiment",
     "log_survivor": "a Poisson process has a closed-form log-survivor line",
     "run_length": "pause and run are definitions",

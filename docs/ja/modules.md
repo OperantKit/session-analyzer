@@ -39,7 +39,7 @@
 | `cross_elasticity_matrix` | 複数の財の交差弾力性の行列 | Hursh & Roma (2013) |
 | `discounting` | 遅延割引の当てはめ | Mazur (1987); Rachlin (2006) |
 | `indifference` | 調整手続きによる無差別点 | Mazur (1987) |
-| `peak` | ピーク手続きの分析 (ビン集計と 3 状態の最尤推定) | Roberts (1981); Church, Meck, & Gibbon (1994) |
+| `peak` | ピーク手続きの分析 (率関数の頂点時刻と頂点の率、試行ごとの start・stop を面積の和・3 状態の最尤推定・最大のビンで求める) | Roberts (1981); Balcı & Freestone (2020) |
 | `scalar_timing` | スカラー計時の要約とスカラー性の検定 | Gibbon (1977) |
 | `generalization` | 刺激般化勾配 (ガウス型と指数型) | Guttman & Kalish (1956); Shepard (1987) |
 | `stimulus_control` | 弁別比とピークシフト | Hanson (1959); Annau & Kamin (1961) |
