@@ -65,7 +65,7 @@ print(round(fit.sensitivity, 3), round(fit.bias, 3), round(fit.r_squared, 3))  #
 
 ## 中身
 
-- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖)、価値と経済 (累進比率の breakpoint、需要、遅延割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
+- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖)、価値と経済 (累進比率の breakpoint、需要、遅延割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン、インターバル記録 (部分インターバル、全インターバル、瞬間タイムサンプリング)。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
 - **図**(`session_analyzer.visualizer`)：`plot_cumulative_record`、`plot_irt_coded_cumulative_record`、`render_single_case_plot`。
 - **分析の提案**(`session_analyzer.suggester`)：[contingency-dsl](https://github.com/OperantKit/contingency-dsl) の式を与えると、そのデザインで計算する価値のある分析を返します (たとえば `Conc(VI, VI)` ならマッチング法則)。[session-visualizer](https://github.com/OperantKit/session-visualizer) と [operantkit-frontend](https://github.com/OperantKit/operantkit-frontend) にとって、実験デザインから分析への正規の対応づけです。対応表・HTTP の取り決め・TypeScript の型は [DSL にもとづく分析の提案](docs/ja/suggestions.md) にあります。
 
@@ -117,13 +117,14 @@ render_single_case_plot(case, "case1.png")
 
 ## 公表値との照合
 
-analytics の 51 本のうち、公表値と一致 6 本、独立な参照実装と一致 4 本、原典の式と一致 4 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
+analytics の 52 本のうち、公表値と一致 7 本、独立な参照実装と一致 4 本、原典の式と一致 4 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
 
 | module | 判定 | 出典 | 参照実装 | テストが確かめること |
 |---|---|---|---|---|
 | `aversive` | `published` | Azrin (1960) | — | 抑制比が本文の 1 日の反応数 900 / 2800 と一致、初回の罰セッションの毎分 40 → 15 未満 |
 | `ddm` | `published` | Wagenmakers, van der Maas & Grasman (2007) | EZ-diffusion (R, appendix) | 付録の出力 v 0.09993853・a 0.1399702・Ter 0.30003 |
 | `forgetting` | `published` | White (1985) | — | Table 1 の正答数から Table 2 の log d0・b・VAC・平均平方を再現、10 件とも差は 0.0015 以内。0.5 秒で誤答 0 の 1 羽は、その遅延を除くと一致 |
+| `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: 5 秒と 50 秒のインターバルでの one-zero 記録の平均誤差 (6 欄) と一致 |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | 比率列の 1〜20 段が原著に印刷された列と一致 |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | 図 1: d′ 2.00・c −0.50・ln β −1.00・A′ .89・B″ −0.55 |
 | `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42・PND 5/7・Tau 35/42・Tau-U 31/42。Tau-U の件数は Parker, Vannest, Davis & Sauber (2011) の表 1 と一致。傾向を含む行の tau-b は SciPy と一致 |

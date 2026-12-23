@@ -5,7 +5,7 @@ A one-stop reference for every analysis implemented in
 measures), the **equation** where relevant, an **example output** shaped
 exactly as the package returns it, and the **canonical reference**.
 
-Analyses are split across eight category files. The `suggester.name`
+Analyses are split across nine category files. The `suggester.name`
 column referenced inside each file is the stable identifier returned
 by [`session_analyzer.suggester`](../../../src/session_analyzer/suggester.py)
 and consumed by `operantkit-frontend`.
@@ -45,6 +45,8 @@ experiment.
 7. [Pavlovian](pavlovian.md) — tracking index (sign- vs goal-tracking),
    observing response, conditioned-reinforcement strength.
 8. [Variability](variability.md) — U-value, Lag-N variability.
+9. [Measurement](measurement.md) — partial-interval, whole-interval and
+   momentary time-sampling records and their error.
 
 ---
 

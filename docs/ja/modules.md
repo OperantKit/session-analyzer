@@ -2,7 +2,7 @@
 
 [English](../en/modules.md)
 
-`session_analyzer.analytics` のすべてのモジュール (51 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
+`session_analyzer.analytics` のすべてのモジュール (52 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
 
 ## 図 (`session_analyzer.visualizer`)
 
@@ -62,6 +62,7 @@
 | `lag_variability` | Lag-N の達成率 | Neuringer (2002) |
 | `ngram_entropy` | N-gram のブロック / 条件付きエントロピーとマルコフ次数の推定 | Towse & Neil (1998) |
 | `hmm_segment` | ガウス型の隠れマルコフモデルによる分割 | Rabiner (1989) |
+| `discontinuous_recording` | 行動の流れから作る部分インターバル記録・全インターバル記録・瞬間タイムサンプリングと、連続記録に対する誤差 | Wirth, Slaven, & Taylor (2014); Brereton, Tuke, & Fernandez (2022) |
 | `single_case` | 単一事例デザインの非重複の効果量：NAP、PND、Tau、Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | 単一事例デザインの視覚的分析の補助：水準・傾向・変動・即時性・重なり | Kratochwill et al. (2010) |
 | `clock_drift` | OKL v1 の反応の装置時刻とセッション時刻の差と、その直線のずれの率 (ppm) | Riley (2008) |
@@ -75,6 +76,7 @@
 - Baum, W. M., & Grace, R. C. (2020). Matching theory and induction explain operant performance. *Journal of the Experimental Analysis of Behavior*, 113(2), 390-418. https://doi.org/10.1002/jeab.583
 - Baum, W. M., & Rachlin, H. C. (1969). Choice as time allocation. *Journal of the Experimental Analysis of Behavior*, 12(6), 861-874. https://doi.org/10.1901/jeab.1969.12-861
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
+- Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Church, R. M., Meck, W. H., & Gibbon, J. (1994). Application of scalar timing theory to individual trials. *Journal of Experimental Psychology: Animal Behavior Processes*, 20(2), 135-155. https://doi.org/10.1037/0097-7403.20.2.135
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969
 - Epstein, R. (1985). Extinction-induced resurgence: Preliminary investigations and possible applications. *The Psychological Record*, 35(2), 143-153. https://doi.org/10.1007/BF03394918
@@ -131,4 +133,5 @@
 - White, K. G. (1985). Characteristics of forgetting functions in delayed matching to sample. *Journal of the Experimental Analysis of Behavior*, 44(1), 15-34. https://doi.org/10.1901/jeab.1985.44-15
 - White, K. G. (2001). Forgetting functions. *Animal Learning & Behavior*, 29(3), 193-207. https://doi.org/10.3758/BF03192887
 - Wichmann, F. A., & Hill, N. J. (2001). The psychometric function: I. Fitting, sampling, and goodness of fit. *Perception & Psychophysics*, 63(8), 1293-1313. https://doi.org/10.3758/BF03194544
+- Wirth, O., Slaven, J., & Taylor, M. A. (2014). Interval sampling methods and measurement error: A computer simulation. *Journal of Applied Behavior Analysis*, 47(1), 83-100. https://doi.org/10.1002/jaba.93
 - Wyckoff, L. B. (1952). The role of observing responses in discrimination learning. Part I. *Psychological Review*, 59(6), 431-442. https://doi.org/10.1037/h0053932

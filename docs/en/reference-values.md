@@ -2,7 +2,7 @@
 
 [日本語版](../ja/reference-values.md)
 
-How each analysis in `session_analyzer.analytics` is checked against its source. 51 analytics modules: 6 match published values, 4 match an independent reference implementation, 4 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
+How each analysis in `session_analyzer.analytics` is checked against its source. 52 analytics modules: 7 match published values, 4 match an independent reference implementation, 4 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
 
 Each row is a test marked `@pytest.mark.reference(module=..., verdict=..., source=...)`. `tests/test_reference_value_coverage.py` fails when an analytics module has no such test, when a `properties` or `not-retrieved` module is missing from its allowlist with a reason, or when this table disagrees with the marks.
 
@@ -19,6 +19,7 @@ Verdicts:
 | `aversive` | `published` | Azrin (1960) | — | suppression ratio equals the printed daily counts 900 / 2800; first-session rate 40 → below 15 per minute |
 | `ddm` | `published` | Wagenmakers, van der Maas & Grasman (2007) | EZ-diffusion (R, appendix) | appendix output v 0.09993853, a 0.1399702, Ter 0.30003 |
 | `forgetting` | `published` | White (1985) | — | log d0, b, VAC and mean square of Table 2 from the counts of Table 1, 10 fits within 0.0015; the bird with no errors at 0.5 s agrees when that delay is left out |
+| `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: mean errors of one-zero sampling at 5-s and 50-s intervals (6 cells) |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | ratio series steps 1-20 equal the printed series |
 | `signal_detection` | `published` | Stanislaw & Todorov (1999) | — | Figure 1: d′ 2.00, c −0.50, ln β −1.00, A′ .89, B″ −0.55 |
 | `single_case` | `published` | Parker, Vannest & Davis (2011) | `scipy.stats.kendalltau` | NAP 38.5/42, PND 5/7, Tau 35/42, Tau-U 31/42; Tau-U counts of Parker, Vannest, Davis & Sauber (2011) Table 1; tau-b of the trend rows equals SciPy |

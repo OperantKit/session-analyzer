@@ -33,6 +33,7 @@ The license is the one the program declares; "version" is the one that produced 
 | `test_demand.py::test_approximate_pmax_matches_beezdemand_pmaxd`, `test_demand.py::test_exact_pmax_reaches_beezdemand_omaxa` | package README | beezdemand | results | none found; Hursh (2014) and Hursh & Roma (2013) not checked | — |
 | `test_discounting.py::test_recovers_k_on_a_wide_delay_grid` | demo of the package | discountingtools | settings | none; the equation is that of Mazur (1987) | — |
 | `test_forgetting.py::test_reproduces_white_1985_table_2`, `test_forgetting.py::test_white_1985_bird_without_errors_is_reproduced_when_that_delay_is_left_out` | White (1985) | — | data, results | Table 1 on p. 18, Table 2 on p. 21 | T5 of condition B: log d of Equation 1 does not exist at 0.5 s (160 of 160 correct after S1) and the article does not say how it was treated; Table 2 is obtained without that delay |
+| `test_discontinuous_recording.py::test_partial_interval_error_equals_brereton_table_1` | Brereton, Tuke & Fernandez (2022) | — | results | Table 1 (one-zero sampling, 5-s and 50-s intervals; the streams of behavior are made up) | — |
 | `test_hierarchical_gml.py::test_matches_statsmodels_mixedlm_ml_estimates`, `test_hierarchical_gml.py::test_interval_half_width_uses_statsmodels_standard_error` | output for made-up data | statsmodels | results | none | — |
 | `test_hmm_segment.py::test_fit_matches_hmmlearn_maximum_likelihood`, `test_hmm_segment.py::test_forward_and_viterbi_match_hmmlearn_at_fixed_parameters` | output for made-up data | hmmlearn | results | none | — |
 | `test_monetary_choice.py::test_indifference_k_of_the_worked_example_of_kaplan_2016` | Kaplan et al. (2016) | — | data, results | Equation 6 (one item and its k) | — |
@@ -50,6 +51,7 @@ The license is the one the program declares; "version" is the one that produced 
 ## References
 
 - Azrin, N. H. (1960). Effects of punishment intensity during variable-interval reinforcement. *Journal of the Experimental Analysis of Behavior, 3*(2), 123-142. https://doi.org/10.1901/jeab.1960.3-123
+- Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports, 12*(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Gehan, E. A. (1965). A generalized Wilcoxon test for comparing arbitrarily singly-censored samples. *Biometrika, 52*(1/2), 203-224. https://doi.org/10.1093/biomet/52.1-2.203
 - Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst, 39*(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Parker, R. I., & Vannest, K. J. (2009). An improved effect size for single-case research: Nonoverlap of all pairs. *Behavior Therapy, 40*(4), 357-367. https://doi.org/10.1016/j.beth.2008.10.006

@@ -100,6 +100,7 @@ from .forgetting import (
     analyze_forgetting,
     fit_forgetting_function,
 )
+from .discontinuous_recording import IntervalRecord, record_intervals
 from .generalization import (
     ExponentialGradientParameters,
     GaussianGradientParameters,
@@ -265,6 +266,7 @@ __all__ = [
     "IRTBreakpointStatus",
     "IRTSpectrum",
     "IndifferencePoint",
+    "IntervalRecord",
     "KilleenLawParameters",
     "LagVariabilityMetrics",
     "LatencyMetrics",
@@ -410,6 +412,7 @@ __all__ = [
     "predict_concurrent_chains_choice",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",
+    "record_intervals",
     "schneider_two_state",
     "score_monetary_choice",
     "simulate_rescorla_wagner",
