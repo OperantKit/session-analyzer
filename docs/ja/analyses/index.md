@@ -23,7 +23,7 @@
    IRT バウト分解、FR run length、潜時、log-survivor、回避、罰。
 2. [選択・マッチング](choice-and-matching.md) — 一般化マッチング法則、
    単一選択肢双曲線、選択配分、concurrent-chains 予測、
-   時間配分マッチング。
+   時間配分マッチング、逆転学習。
 3. [価値・行動経済学](value-and-economics.md) — Progressive-Ratio
    breakpoint、指数需要曲線、遅延割引、unit-price / cross-price 弾力性、
    adjusting 無差異点、Monetary Choice Questionnaire。

@@ -188,6 +188,13 @@ from .renewal import (
     classify_renewal_design,
 )
 from .resurgence import ResurgenceMetrics, analyze_resurgence
+from .reversal_learning import (
+    ReversalMetrics,
+    ReversalPhase,
+    WinStayLoseShift,
+    analyze_reversals,
+    analyze_win_stay_lose_shift,
+)
 from .run_length import RunMetrics, analyze_fr_runs
 from .signal_detection import (
     ROCCurve,
@@ -313,6 +320,8 @@ __all__ = [
     "RescorlaWagnerParameters",
     "ResurgenceMetrics",
     "RetentionIntervalPoint",
+    "ReversalMetrics",
+    "ReversalPhase",
     "RunMetrics",
     "ScalarPropertyTest",
     "ScalarTimingResult",
@@ -347,6 +356,7 @@ __all__ = [
     "TrackingType",
     "UnitPriceElasticity",
     "VariabilityMetrics",
+    "WinStayLoseShift",
     "WithinSessionDynamics",
     "analyze_avoidance",
     "analyze_bouts",
@@ -363,8 +373,10 @@ __all__ = [
     "analyze_punishment",
     "analyze_renewal",
     "analyze_resurgence",
+    "analyze_reversals",
     "analyze_scalar_timing",
     "analyze_stay_switch",
+    "analyze_win_stay_lose_shift",
     "analyze_within_session",
     "assess_scalar_property",
     "bin_response_rates",

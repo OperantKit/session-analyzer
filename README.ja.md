@@ -65,7 +65,7 @@ print(round(fit.sensitivity, 3), round(fit.bias, 3), round(fit.r_squared, 3))  #
 
 ## 中身
 
-- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖)、価値と経済 (累進比率の breakpoint、需要、遅延割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン、インターバル記録 (部分インターバル、全インターバル、瞬間タイムサンプリング)、観察者間一致。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
+- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖、逆転学習)、価値と経済 (累進比率の breakpoint、需要、遅延割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン、インターバル記録 (部分インターバル、全インターバル、瞬間タイムサンプリング)、観察者間一致。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
 - **図**(`session_analyzer.visualizer`)：`plot_cumulative_record`、`plot_irt_coded_cumulative_record`、`render_single_case_plot`。
 - **分析の提案**(`session_analyzer.suggester`)：[contingency-dsl](https://github.com/OperantKit/contingency-dsl) の式を与えると、そのデザインで計算する価値のある分析を返します (たとえば `Conc(VI, VI)` ならマッチング法則)。[session-visualizer](https://github.com/OperantKit/session-visualizer) と [operantkit-frontend](https://github.com/OperantKit/operantkit-frontend) にとって、実験デザインから分析への正規の対応づけです。対応表・HTTP の取り決め・TypeScript の型は [DSL にもとづく分析の提案](docs/ja/suggestions.md) にあります。
 
@@ -119,7 +119,7 @@ render_single_case_plot(case, "case1.png")
 
 ## 公表値との照合
 
-analytics の 54 本のうち、公表値と一致 9 本、独立な参照実装と一致 4 本、原典の式と一致 4 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
+analytics の 55 本のうち、公表値と一致 9 本、独立な参照実装と一致 4 本、原典の式と一致 5 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
 
 | module | 判定 | 出典 | 参照実装 | テストが確かめること |
 |---|---|---|---|---|
@@ -139,6 +139,7 @@ analytics の 54 本のうち、公表値と一致 9 本、独立な参照実装
 | `clock_drift` | `definition` | Riley (2008) | — | 傾きと切片が 5.18 節の最小二乗の直線と一致、既知の 100 ppm のずれを回復 |
 | `peak` | `definition` | Roberts (1981); Balcı & Freestone (2020) | — | 頂点時刻は反復する中央値、頂点の率は原典の計算例の毎分 24 と一致。`analyze_peak_trial_lhl` は印刷された式の手計算と一致。式の元とされる Church, Meck & Gibbon (1994) は有料で未確認。`analyze_peak_trial_mle` と `analyze_peak_trial_binned` はこのパッケージ独自の方法で、既知の低-高-低の試行の回復だけを確認 |
 | `monetary_choice` | `definition` | Kaplan et al. (2016) | — | 計算例 (式 6) の k、作り物の項目での採点の手計算。印刷された採点結果とは比べていない |
+| `reversal_learning` | `definition` | Bari et al. (2010); Dalton et al. (2016) | — | 作り物の 14 試行 (逆転 2 回) で、すべての度数が手で数えた値と一致 (数値例なし) |
 | `tracking` | `definition` | Meyer et al. (2012) | — | Table 1 の式と ±0.5 のしきい値 (数値例なし) |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | 有料で未取得。独立なプロファイル最小二乗と一致 |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | 当てはめ値の表は有料で未取得。β・γ の識別性 |

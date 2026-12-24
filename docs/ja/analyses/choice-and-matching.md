@@ -59,6 +59,16 @@
 
 ![代替を交互する累積記録上の stay 区間可視化](../../assets/figures/stay_switch.png)
 
+### 逆転学習 — `ReversalMetrics` / `WinStayLoseShift`
+
+- **テーマ** — 逆転の手続きでは、強化の確率が高い選択肢がセッションの中で入れ替わる (例: その選択肢を 8 回続けて選んだあと)。入力は 1 試行に 1 つで、選択 (無反応は `None`)、強化されたか、確率が高いのはどちらの選択肢だったか。確率が高い側の選択を、強化されたかどうかによらず正答とする。
+- **誤りと逆転の数** — `analyze_reversals(choices, richer_sides)`。保続の誤りは、逆転のあと最初の正答までの誤り。再獲得の誤りは、その相の残りの誤り (Eimas, 1967 の区分を紹介した Beale, 1970; Dalton et al., 2016)。逆転で終わった相の `n_errors` は、基準までの誤りの数にあたる。率は `100 · 逆転の数 / (試行数 − 無反応の数)` (Dalton et al., 2016)。
+- **win-stay と lose-shift** — `analyze_win_stay_lose_shift(choices, reinforced)`。win-stay = 強化された選択のうち次も同じ選択だった数 / 強化された選択の数。lose-shift = 強化されなかった選択のうち次に別の選択をした数 / 強化されなかった選択の数 (Bari et al., 2010)。`previous_choice="correct"` か `"incorrect"` で、対の 1 試行目を正答か誤答に限る (Dalton et al., 2016 の分け方)。`richer_sides` が要る。
+- **出典から決まらない点** — 次の試行が無反応のときと、2 つの試行の間に逆転があるときの扱いは、論文に書かれていない。既定では、定義の文のとおり、どちらも分母に残す。`no_next_choice="drop"` は次の選択が無い選択を除き、`"skip"` は無反応を飛ばして次の選択と比べる。`across_reversals=False` は逆転をまたぐ対を除く。使った設定を結果と一緒に報告する。
+- **最後の試行** — 逆転は `richer_sides` が次の試行で変わることとして数える。最後の試行のあとに起きるはずだった逆転は数えない。
+- **出力** — `ReversalMetrics(n_trials=14, n_omissions=2, n_reversals=2, reversals_per_100_trials=16.67, phases=(..., ReversalPhase(richer_side="R", first_trial=4, completed=True, n_correct=3, n_errors=3, n_omissions=1, perseverative_errors=2, reacquisition_errors=1), ...))` と `WinStayLoseShift(win_stay=0.714, lose_shift=0.4, n_win=7, n_win_stay=5, n_lose=5, n_lose_shift=2)`
+- **引用** — Bari, A., Theobald, D. E., Caprioli, D., Mar, A. C., Aidoo-Micah, A., Dalley, J. W., & Robbins, T. W. (2010). Serotonin modulates sensitivity to reward and negative feedback in a probabilistic reversal learning task in rats. *Neuropsychopharmacology*, 35(6), 1290-1301. <https://doi.org/10.1038/npp.2009.233> / Beale, I. L. (1970). The effects of amount of training per reversal on successive reversals of a color discrimination. *Journal of the Experimental Analysis of Behavior*, 14(3), 345-352. <https://doi.org/10.1901/jeab.1970.14-345> / Dalton, G. L., Wang, N. Y., Phillips, A. G., & Floresco, S. B. (2016). Multifaceted contributions by different regions of the orbitofrontal and medial prefrontal cortex to probabilistic reversal learning. *Journal of Neuroscience*, 36(6), 1996-2006. <https://doi.org/10.1523/JNEUROSCI.3366-15.2016> / Verharen, J. P. H., den Ouden, H. E. M., Adan, R. A. H., & Vanderschuren, L. J. M. J. (2020). Modulation of value-based decision making behavior by subregions of the rat prefrontal cortex. *Psychopharmacology*, 237(5), 1267-1280. <https://doi.org/10.1007/s00213-020-05454-7>
+
 ### 階層 GML — `HierarchicalGMLFit`
 
 - **テーマ** — 複数被験体の GML を経験ベイズ random-effects で同時推定。各被験体の `(a_i, b_i)` を `N(μ_a, τ_a²) × N(μ_b, τ_b²)` から引く階層モデルを仮定し、被験体内 Gaussian を解析的に積分消去して得た周辺尤度を Nelder-Mead で最大化 (最尤法。REML ではない)。グループ平均の Wald 95% CI は推定値での GLS の標準誤差から出す。推定値・対数尤度・標準誤差は statsmodels の `MixedLM` (ランダム切片と独立なランダム傾き、`reml=False`) と一致する。
