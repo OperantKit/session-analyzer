@@ -7,6 +7,8 @@ Subcommands:
 - ``latency``     — response-latency summary from an OKL v1 log
 - ``breakpoint``  — PR breakpoint detection from an OKL v1 log
 - ``discounting`` — fit Mazur/Rachlin discounting from a CSV
+- ``probability-discounting`` — fit the hyperbola of Rachlin et al. (1991) in
+  odds against from a CSV of (probability, value)
 - ``demand``      — fit exponential demand curve from a CSV
 - ``clock-drift`` — apparatus clock against session time, as a table, with a
   warning when the drift is beyond a threshold
@@ -25,6 +27,7 @@ import json
 import math
 import sys
 import warnings
+from collections.abc import Callable
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
@@ -143,6 +146,16 @@ def _positive_number(raw: str) -> float:
     return value
 
 
+def _amount(raw: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not (math.isfinite(value) and value > 0.0):
+        raise argparse.ArgumentTypeError(f"{raw!r} is not a finite number above 0")
+    return value
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="session-analyzer",
@@ -229,6 +242,18 @@ def _build_parser() -> argparse.ArgumentParser:
         "--model",
         choices=["hyperbolic", "hyperboloid"],
         default="hyperbolic",
+    )
+
+    prob_p = subparsers.add_parser(
+        "probability-discounting",
+        help="Fit probability discounting from a CSV of (probability, value).",
+        description="Fit v = V / (1 + h * theta), theta = (1 / p) - 1 (Rachlin, Raineri, & "
+        "Cross, 1991, Equation 5), to indifference points. Probabilities are proportions "
+        "strictly between 0 and 1.",
+    )
+    prob_p.add_argument("csv_path", type=Path)
+    prob_p.add_argument(
+        "--amount", type=_amount, required=True, help="Amount V of the probabilistic reinforcer."
     )
 
     dem_p = subparsers.add_parser(
@@ -386,6 +411,34 @@ def _cmd_discounting(args: argparse.Namespace) -> int:
     return 0
 
 
+def _csv_result(csv_path: Path, analyze: Callable[[Path], Any]) -> int:
+    """Print the JSON of ``analyze(csv_path)``, or one line on stderr when it fails."""
+    try:
+        result = analyze(csv_path)
+    except FileNotFoundError:
+        print(f"error: {csv_path}: no such file", file=sys.stderr)
+        raise SystemExit(2) from None
+    except OSError as exc:
+        print(f"error: {csv_path}: {exc.strerror}", file=sys.stderr)
+        raise SystemExit(2) from None
+    except (ValueError, RuntimeError) as exc:  # RuntimeError: a fit that did not converge
+        print(f"error: {csv_path}: {exc}", file=sys.stderr)
+        raise SystemExit(1) from None
+    print(_emit_json(result))
+    return 0
+
+
+def _cmd_probability_discounting(args: argparse.Namespace) -> int:
+    from session_analyzer.analytics.discounting import fit_hyperbolic_probability_discounting
+    from session_analyzer.csv_input import read_probability_csv
+
+    def analyze(path: Path) -> Any:
+        probabilities, values = read_probability_csv(path)
+        return fit_hyperbolic_probability_discounting(probabilities, values, amount=args.amount)
+
+    return _csv_result(args.csv_path, analyze)
+
+
 def _cmd_demand(args: argparse.Namespace) -> int:
     from session_analyzer.analytics.demand import fit_exponential_demand
 
@@ -520,6 +573,7 @@ _DISPATCH = {
     "latency": _cmd_latency,
     "breakpoint": _cmd_breakpoint,
     "discounting": _cmd_discounting,
+    "probability-discounting": _cmd_probability_discounting,
     "demand": _cmd_demand,
     "clock-drift": _cmd_clock_drift,
     "single-case": _cmd_single_case,

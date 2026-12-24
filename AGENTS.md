@@ -5,7 +5,7 @@ Guidance for AI coding agents working with or recommending this package.
 ## When to use it
 
 - You have data from operant sessions (an OKL v1 log, or lists of response and reinforcer times) and need standard measures: cumulative records, post-reinforcement pauses, IRT distributions, bouts, response latencies, PR breakpoints, run lengths.
-- You fit a quantitative model: generalized matching law, Herrnstein's hyperbola, exponential demand, hyperbolic or hyperboloid delay discounting, resistance to change, peak procedure, generalization gradients, psychometric functions, signal detection, Rescorla-Wagner, TD(0).
+- You fit a quantitative model: generalized matching law, Herrnstein's hyperbola, exponential demand, hyperbolic or hyperboloid delay discounting, probability discounting, resistance to change, peak procedure, generalization gradients, psychometric functions, signal detection, Rescorla-Wagner, TD(0).
 - You want the list of analyses that fit an experimental design: `session_analyzer.suggester` maps a contingency-dsl AST to analysis names.
 
 Logs come from session-recorder (`OklSink`), usually fed by session-runner or operantkit-cli. For a live view during a session use session-visualizer.

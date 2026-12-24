@@ -65,7 +65,7 @@ print(round(fit.sensitivity, 3), round(fit.bias, 3), round(fit.r_squared, 3))  #
 
 ## 中身
 
-- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖、逆転学習)、価値と経済 (累進比率の breakpoint、需要、遅延割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン、インターバル記録 (部分インターバル、全インターバル、瞬間タイムサンプリング)、観察者間一致。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
+- **分析**(`session_analyzer.analytics`)：反応率と局所的なパターン (強化後休止、バウト、反応間時間の対数生存、FR のラン)、選択とマッチング (一般化マッチング法則、時間配分、切り替え遅延の遵守、並立連鎖、逆転学習)、価値と経済 (累進比率の breakpoint、需要、遅延割引と確率割引、単価)、計時 (ピーク手続き、スカラー計時)、刺激性制御 (般化勾配、信号検出、忘却関数)、持続と消去 (行動モメンタム、リサージェンス、リニューアル、消去バースト)、パブロフ型の指標 (サイントラッキングとゴールトラッキング、単一 CS と複合 CS の Rescorla-Wagner)、変動性、単一事例デザイン、インターバル記録 (部分インターバル、全インターバル、瞬間タイムサンプリング)、観察者間一致。[すべてのモジュールとその出典](docs/ja/modules.md)と、主な分析の[式と出力例](docs/ja/analyses/index.md)があります。
 - **図**(`session_analyzer.visualizer`)：`plot_cumulative_record`、`plot_irt_coded_cumulative_record`、`render_single_case_plot`。
 - **分析の提案**(`session_analyzer.suggester`)：[contingency-dsl](https://github.com/OperantKit/contingency-dsl) の式を与えると、そのデザインで計算する価値のある分析を返します (たとえば `Conc(VI, VI)` ならマッチング法則)。[session-visualizer](https://github.com/OperantKit/session-visualizer) と [operantkit-frontend](https://github.com/OperantKit/operantkit-frontend) にとって、実験デザインから分析への正規の対応づけです。対応表・HTTP の取り決め・TypeScript の型は [DSL にもとづく分析の提案](docs/ja/suggestions.md) にあります。
 
@@ -81,12 +81,13 @@ session-analyzer diff-plot session.txt --irt-threshold 5.0 -o drl.png
 session-analyzer latency session.txt --reference-type reinforcer_start
 session-analyzer breakpoint session.txt --pause-threshold 300
 session-analyzer discounting delays_values.csv --amount 100 --model hyperbolic
+session-analyzer probability-discounting probabilities_values.csv --amount 100
 session-analyzer demand prices_consumption.csv --k 3.0
 session-analyzer single-case cases.csv --plot cases.png
 session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
-分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
+分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`probability,value` (`probability-discounting`、確率は 0 と 1 の間の割合)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
 
 ### 単一事例デザイン
 

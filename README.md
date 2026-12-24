@@ -65,7 +65,7 @@ The pauses after the first and second reinforcers are 6 s and 8 s, and the gener
 
 ## What is inside
 
-- **Analyses** in `session_analyzer.analytics`: response rate and local pattern (PRP, bouts, IRT log-survivor, FR runs), choice and matching (generalized matching law, time allocation, changeover-delay compliance, concurrent chains, reversal learning), value and economics (progressive-ratio breakpoint, demand, delay discounting, unit price), timing (peak procedure, scalar timing), stimulus control (generalization gradients, signal detection, forgetting functions), persistence and extinction (behavioral momentum, resurgence, renewal, extinction burst), Pavlovian measures (sign- and goal-tracking, Rescorla-Wagner for single and compound CSs), variability, single-case designs, interval recording (partial-interval, whole-interval, momentary time sampling), and interobserver agreement. [Every module and its source](docs/en/modules.md); [equations and example output](docs/en/analyses/index.md) for the main analyses.
+- **Analyses** in `session_analyzer.analytics`: response rate and local pattern (PRP, bouts, IRT log-survivor, FR runs), choice and matching (generalized matching law, time allocation, changeover-delay compliance, concurrent chains, reversal learning), value and economics (progressive-ratio breakpoint, demand, delay and probability discounting, unit price), timing (peak procedure, scalar timing), stimulus control (generalization gradients, signal detection, forgetting functions), persistence and extinction (behavioral momentum, resurgence, renewal, extinction burst), Pavlovian measures (sign- and goal-tracking, Rescorla-Wagner for single and compound CSs), variability, single-case designs, interval recording (partial-interval, whole-interval, momentary time sampling), and interobserver agreement. [Every module and its source](docs/en/modules.md); [equations and example output](docs/en/analyses/index.md) for the main analyses.
 - **Plots** in `session_analyzer.visualizer`: `plot_cumulative_record`, `plot_irt_coded_cumulative_record`, and `render_single_case_plot`.
 - **Analysis suggestions** in `session_analyzer.suggester`: given a [contingency-dsl](https://github.com/OperantKit/contingency-dsl) expression, the analyses worth computing for that design (for example the matching law for `Conc(VI, VI)`). It is the authoritative mapping from experiment design to analyses for [session-visualizer](https://github.com/OperantKit/session-visualizer) and [operantkit-frontend](https://github.com/OperantKit/operantkit-frontend); see [DSL-driven analysis suggestions](docs/en/suggestions.md) for the mapping, the HTTP contract, and the TypeScript types.
 
@@ -81,12 +81,13 @@ session-analyzer diff-plot session.txt --irt-threshold 5.0 -o drl.png
 session-analyzer latency session.txt --reference-type reinforcer_start
 session-analyzer breakpoint session.txt --pause-threshold 300
 session-analyzer discounting delays_values.csv --amount 100 --model hyperbolic
+session-analyzer probability-discounting probabilities_values.csv --amount 100
 session-analyzer demand prices_consumption.csv --k 3.0
 session-analyzer single-case cases.csv --plot cases.png
 session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
-The analysis subcommands print JSON, except `clock-drift`, which prints a table and a warning when the drift is beyond `--threshold-ppm`. CSV inputs need the columns `delay,value` (`discounting`), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options. A file that cannot be used (a value that is not a number, a file that is not an OKL log, a log without responses given to `plot` or `diff-plot`) is reported on one line on standard error. The exit status is 1 when its content is the problem, and 2 when a file cannot be opened or an option is wrong.
+The analysis subcommands print JSON, except `clock-drift`, which prints a table and a warning when the drift is beyond `--threshold-ppm`. CSV inputs need the columns `delay,value` (`discounting`), `probability,value` (`probability-discounting`, probabilities as proportions between 0 and 1), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options. A file that cannot be used (a value that is not a number, a file that is not an OKL log, a log without responses given to `plot` or `diff-plot`) is reported on one line on standard error. The exit status is 1 when its content is the problem, and 2 when a file cannot be opened or an option is wrong.
 
 ### Single-case designs
 
