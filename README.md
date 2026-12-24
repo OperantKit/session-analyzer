@@ -83,6 +83,8 @@ Each suggestion comes with its reason. [Analysis suggestions →](docs/en/sugges
 
 To watch a session while it runs, use [session-visualizer →](https://github.com/OperantKit/session-visualizer)
 
+The commands `plot`, `diff-plot`, `latency`, and `breakpoint` use only the time a schedule was in effect. Responses during habituation are left out, and a note says how many. [Choosing another part →](docs/en/usage.md#command-line)
+
 ## Before you report
 
 - How far an analysis is checked differs. In the table of reference values, `not-retrieved` and `properties` mark the ones not compared with numbers printed in a source. Compare those results with the original paper. [How each analysis is checked →](docs/en/reference-values.md)

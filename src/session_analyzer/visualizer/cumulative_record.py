@@ -31,9 +31,9 @@ from matplotlib.lines import Line2D
 from session_recorder import (
     EVENT_TYPE_REINFORCER_START,
     EVENT_TYPE_RESPONSE,
-    iter_records,
 )
 
+from .._log_sections import place_end_to_end, select_sections
 from ._cumulative_core import (
     CANONICAL_PIP_ANGLE_DEG,
     CANONICAL_PIP_LENGTH_PT,
@@ -288,46 +288,58 @@ def plot_cumulative_record(
     show_event_pen: bool = True,
     event_markers: Mapping[str, Sequence[EventTime]] | None = None,
     event_marker_styles: Mapping[str, EventMarkerSpec] | None = None,
+    phase: str | None = None,
+    whole_log: bool = False,
 ) -> None:
     """Plot a cumulative response record from an OKL v1 session log.
 
-    Reads ``log_path`` via :func:`session_recorder.iter_records` so the
-    OKL v1 stream parsing is owned by ``session-recorder`` (the format
+    Reads ``log_path`` through ``session-recorder`` (the format
     authority). Type discrimination uses
     :data:`session_recorder.EVENT_TYPE_RESPONSE` /
     :data:`session_recorder.EVENT_TYPE_REINFORCER_START` rather than
     string literals; unknown / future record types are ignored so that
     additive format evolution does not break this view.
 
-    The time axis spans the whole log, from its first record (0 s) to its
-    last record (for example the end of the final reinforcer), not only
-    the span between the first and last responses.
-    """
-    records = list(iter_records(log_path, on_unknown="warn"))
-    if not records:
-        logger.info("No events found in log: %s", log_path)
-        return
+    Only the stretch in which a schedule was in effect is drawn (from the
+    ``state_change`` to ``RUNNING`` to the one to ``FINISHED`` or ``IDLE``),
+    so responses of a habituation or post-session period are not in the
+    record. ``phase`` draws the phase of that label instead, and
+    ``whole_log`` everything from the first record to the last. A log
+    without ``state_change`` lines does not say when a schedule was in
+    effect and is drawn whole.
 
-    # Anchor at the first record's timestamp so plots are always
-    # zero-anchored regardless of clock origin (real-time / virtual /
-    # resumed sessions).
-    start_time = float(records[0].timestamp)
+    The time axis spans all of that stretch and starts at 0 s at its
+    beginning; the times in ``event_markers`` count from there. If there are
+    several stretches they are drawn end to end, because a flat line for the
+    time between them would read as a pause in responding.
+
+    Raises
+    ------
+    ValueError
+        If the log has no phase labelled ``phase``, if that phase is entered
+        again before it ends, or if both ``phase`` and ``whole_log`` are
+        given.
+    """
+    sections = select_sections(log_path, phase=phase, whole_log=whole_log)
+    if not sections:
+        logger.info("Nothing to plot in log: %s", log_path)
+        return
 
     response_times: list[float] = []
     reinforcement_times: list[float] = []
-    for record in records:
-        rel_time = float(record.timestamp) - start_time
-        rtype = record.type
-        if rtype == EVENT_TYPE_RESPONSE:
-            response_times.append(rel_time)
-        elif rtype == EVENT_TYPE_REINFORCER_START:
-            reinforcement_times.append(rel_time)
+    session_end = 0.0
+    for section, offset in place_end_to_end(sections):
+        session_end = section.end - offset
+        for record in section.records:
+            rel_time = float(record.timestamp) - offset
+            if record.type == EVENT_TYPE_RESPONSE:
+                response_times.append(rel_time)
+            elif record.type == EVENT_TYPE_REINFORCER_START:
+                reinforcement_times.append(rel_time)
 
     if not response_times:
         logger.info("No responses recorded in log: %s", log_path)
         return
-
-    session_end = max(float(record.timestamp) for record in records) - start_time
 
     rendered = render_cumulative_record(
         response_times,

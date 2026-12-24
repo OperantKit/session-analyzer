@@ -17,6 +17,9 @@ Subcommands:
 - ``preference-pulse`` — log response ratio by response position or time since
   the last reinforcer, from an OKL v1 log of a concurrent schedule
 
+``plot``, ``diff-plot``, ``latency`` and ``breakpoint`` use the time a
+schedule was in effect; ``--phase`` and ``--whole-log`` choose another part.
+
 Implemented with ``argparse`` to keep install-time dependencies minimal
 (no Typer / Click).
 """
@@ -29,12 +32,14 @@ import json
 import math
 import sys
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
 from session_recorder import EVENT_TYPE_RESPONSE, ParsedRecord, iter_records
+
+from session_analyzer._log_sections import LogSection, PhaseSelectionError, select_sections
 
 # Default of ``clock-drift --threshold-ppm``. The value is the one at which
 # ibllib (International Brain Laboratory) logs a warning, for the drift between
@@ -67,29 +72,65 @@ def _read_log(log_path: Path) -> list[dict[str, Any]]:
     """Read every body record as a flat dict.
 
     Delegates to :func:`session_recorder.iter_records` so the format
-    contract is owned by ``session-recorder``. Subcommands that
-    branch on ``record["type"] == "<custom>"`` (e.g. PR completion
-    types defined by the experiment, not the core event union) keep
-    working unchanged because flat dicts are returned.
+    contract is owned by ``session-recorder``.
     """
     _require_file(log_path)
     return [_to_dict(r) for r in iter_records(log_path, on_unknown="warn")]
 
 
-def _require_responses(log_path: Path, output: Path) -> None:
-    """Exit with status 1 when the log has no response, so no figure can be drawn.
+def _count_responses(records: Iterable[ParsedRecord]) -> int:
+    return sum(r.type == EVENT_TYPE_RESPONSE for r in records)
 
-    The plot functions return without a figure for such a log, and an ``output``
+
+def _select_sections(args: argparse.Namespace) -> list[LogSection]:
+    """Return the sections of the log chosen by ``--phase`` / ``--whole-log``.
+
+    A log or phase that is not there exits with status 2 and one line on
+    stderr. Responses that the default leaves out are counted in a note on
+    stderr.
+    """
+    log_path: Path = args.log_path
+    _require_file(log_path)
+    try:
+        sections = select_sections(log_path, phase=args.phase, whole_log=args.whole_log)
+    except PhaseSelectionError as exc:
+        print(f"error: {log_path}: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+    if args.phase is None and not args.whole_log:
+        total = _count_responses(iter_records(log_path, on_unknown="skip"))
+        left_out = total - sum(_count_responses(s.records) for s in sections)
+        if left_out > 0:
+            print(
+                f"note: {log_path}: {left_out} of {total} responses were made while no "
+                "schedule was in effect and are not used (--phase LABEL or --whole-log "
+                "includes them)",
+                file=sys.stderr,
+            )
+    return sections
+
+
+def _require_responses(args: argparse.Namespace) -> None:
+    """Exit with status 1 when the chosen sections have no response, so no figure can be drawn.
+
+    The plot functions return without a figure then, and an output file
     left by an earlier run makes its existence useless as a check.
     """
     # The plot function reads the log again and gives the reader's warnings.
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        events = _read_log(log_path)
-    if any(e["type"] == EVENT_TYPE_RESPONSE for e in events):
+        sections = _select_sections(args)
+    if any(_count_responses(s.records) for s in sections):
         return
-    missing = "responses" if events else "events"
-    raise _content_error(log_path, f"no {missing} in the log; {output} was not written")
+    records = list(iter_records(args.log_path, on_unknown="skip"))
+    if not records:
+        missing = "no events in the log"
+    elif args.phase is not None:
+        missing = f"no responses in phase {args.phase!r}"
+    elif _count_responses(records):
+        missing = "no responses while a schedule was in effect"
+    else:
+        missing = "no responses in the log"
+    raise _content_error(args.log_path, f"{missing}; {args.output} was not written")
 
 
 def _finite_cell(row: dict[str, Any], column: str, line_num: int) -> float:
@@ -171,6 +212,21 @@ def _int_at_least(minimum: int) -> Callable[[str], int]:
     return parse
 
 
+def _add_section_options(parser: argparse.ArgumentParser) -> None:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--phase",
+        metavar="LABEL",
+        default=None,
+        help="Use the phase with this label instead of the time a schedule was in effect.",
+    )
+    group.add_argument(
+        "--whole-log",
+        action="store_true",
+        help="Use the whole log, including habituation and post-session periods.",
+    )
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="session-analyzer",
@@ -186,6 +242,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Plot a cumulative record from a session log.",
     )
     plot_p.add_argument("log_path", type=Path)
+    _add_section_options(plot_p)
     plot_p.add_argument(
         "--output", "-o", type=Path, default=Path("cumulative_record.png")
     )
@@ -195,6 +252,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Plot an IRT-coded cumulative record (DRL / DRO).",
     )
     diff_p.add_argument("log_path", type=Path)
+    _add_section_options(diff_p)
     diff_p.add_argument("--output", "-o", type=Path, default=Path("irt_coded.png"))
     diff_p.add_argument(
         "--irt-threshold",
@@ -208,6 +266,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Compute response-latency summary from a session log.",
     )
     lat_p.add_argument("log_path", type=Path)
+    _add_section_options(lat_p)
     lat_p.add_argument(
         "--reference-type",
         default="reinforcer_start",
@@ -230,6 +289,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Detect progressive-ratio breakpoint from a session log.",
     )
     bp_p.add_argument("log_path", type=Path)
+    _add_section_options(bp_p)
     bp_p.add_argument(
         "--pause-threshold",
         type=_positive_number,
@@ -383,8 +443,10 @@ def _build_parser() -> argparse.ArgumentParser:
 def _cmd_plot(args: argparse.Namespace) -> int:
     from session_analyzer.visualizer.cumulative_record import plot_cumulative_record
 
-    _require_responses(args.log_path, args.output)
-    plot_cumulative_record(args.log_path, args.output)
+    _require_responses(args)
+    plot_cumulative_record(
+        args.log_path, args.output, phase=args.phase, whole_log=args.whole_log
+    )
     return 0
 
 
@@ -393,11 +455,13 @@ def _cmd_diff_plot(args: argparse.Namespace) -> int:
         plot_irt_coded_cumulative_record,
     )
 
-    _require_responses(args.log_path, args.output)
+    _require_responses(args)
     plot_irt_coded_cumulative_record(
         args.log_path,
         args.output,
         irt_threshold_sec=args.irt_threshold,
+        phase=args.phase,
+        whole_log=args.whole_log,
     )
     return 0
 
@@ -408,16 +472,18 @@ def _cmd_latency(args: argparse.Namespace) -> int:
         compute_latencies,
     )
 
-    events = _read_log(args.log_path)
-    ref_times = sorted(
-        float(e["timestamp"]) for e in events if e.get("type") == args.reference_type
-    )
-    resp_times = sorted(
-        float(e["timestamp"]) for e in events if e.get("type") == args.response_type
-    )
-    latencies = compute_latencies(
-        ref_times, resp_times, max_latency_sec=args.max_latency
-    )
+    latencies: list[float] = []
+    # One section at a time, so that no latency reaches from one into the next.
+    for section in _select_sections(args):
+        ref_times = sorted(
+            float(r.timestamp) for r in section.records if r.type == args.reference_type
+        )
+        resp_times = sorted(
+            float(r.timestamp) for r in section.records if r.type == args.response_type
+        )
+        latencies += compute_latencies(
+            ref_times, resp_times, max_latency_sec=args.max_latency
+        )
     metrics = analyze_latencies(latencies)
     if metrics is None:
         print(json.dumps({"n": 0, "message": "no valid latencies"}, indent=2))
@@ -429,31 +495,35 @@ def _cmd_latency(args: argparse.Namespace) -> int:
 def _cmd_breakpoint(args: argparse.Namespace) -> int:
     from session_analyzer.analytics.breakpoint import detect_breakpoint
 
-    events = _read_log(args.log_path)
-    if not events:
-        print(json.dumps({"message": "empty log"}, indent=2))
-        return 0
+    reports: list[dict[str, Any]] = []
+    for section in _select_sections(args):
+        completions: list[tuple[int, float]] = []
+        for i, r in enumerate(section.records):
+            if r.type != args.completion_type:
+                continue
+            ratio_val = r.args.get(args.ratio_field, i + 1)
+            try:
+                ratio_int = int(ratio_val)
+            except (TypeError, ValueError):
+                ratio_int = i + 1
+            completions.append((ratio_int, float(r.timestamp) - section.start))
+        result = detect_breakpoint(
+            completions,
+            session_end_time=section.end - section.start,
+            pause_threshold_sec=args.pause_threshold,
+        )
+        reports.append(
+            {"start_time": section.start, "end_time": section.end, **asdict(result)}
+        )
 
-    start = float(events[0]["timestamp"])
-    end = float(events[-1]["timestamp"])
-
-    completions: list[tuple[int, float]] = []
-    for i, e in enumerate(events):
-        if e.get("type") != args.completion_type:
-            continue
-        ratio_val = e.get(args.ratio_field, i + 1)
-        try:
-            ratio_int = int(ratio_val)
-        except (TypeError, ValueError):
-            ratio_int = i + 1
-        completions.append((ratio_int, float(e["timestamp"]) - start))
-
-    result = detect_breakpoint(
-        completions,
-        session_end_time=end - start,
-        pause_threshold_sec=args.pause_threshold,
-    )
-    print(_emit_json(result))
+    if not reports:
+        recorded = any(True for _ in iter_records(args.log_path, on_unknown="skip"))
+        print(_emit_json({"message": "no schedule was in effect" if recorded else "empty log"}))
+    elif len(reports) == 1:
+        print(_emit_json(result))
+    else:
+        # A breakpoint belongs to one run of a progressive ratio.
+        print(_emit_json({"sections": reports}))
     return 0
 
 

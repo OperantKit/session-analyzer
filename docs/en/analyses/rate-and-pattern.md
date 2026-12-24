@@ -12,6 +12,7 @@ within a session and *how* they are clustered locally.
 - **Theme** — Canonical Skinnerian plot. Cumulative responses as a function of time, with tick marks at reinforcer deliveries. The slope at any point is the local response rate; pauses and breaks-and-runs are visually obvious.
 - **Equation** — `y(t) = sum_{i: t_i <= t} 1(response_i)`
 - **Module** — `session_analyzer.visualizer.cumulative_record.plot_cumulative_record`
+- **Part of the log** — The time a schedule was in effect, with 0 s at its start; several such stretches are drawn end to end. `phase=` draws the phase of that label and `whole_log=True` the whole log. A log without `state_change` lines is drawn whole.
 - **Output** — A matplotlib `Axes` with y = cumulative responses, x = time (s), vertical dashes on the curve at each reinforcer.
 - **Reference** — Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*. Appleton-Century-Crofts.
 
@@ -71,6 +72,7 @@ scallop.
 
 - **Theme** — Cumulative response trace where each response point is colour-coded by its preceding IRT relative to a threshold (e.g., the DRL criterion). Short IRTs (failures) and long IRTs (passes) are visible at a glance.
 - **Module** — `session_analyzer.visualizer.cumulative_diff.plot_irt_coded_cumulative_record`
+- **Part of the log** — As for `plot_cumulative_record`. No IRT is taken across two stretches; the first response of each is coded as a long IRT, like the first of the record.
 - **Reference** — Standard DRL/DRO visualization convention (Sidman, 1956; Reynolds, 1968).
 
 ![Two-tone scatter on a wrapped cumulative trace, IRT < 5 s vs IRT ≥ 5 s](../../assets/figures/irt_coded_cumulative_record.png)

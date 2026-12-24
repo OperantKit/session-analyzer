@@ -83,6 +83,8 @@ print(round(fit.sensitivity, 2), round(fit.bias, 2))
 
 走っている最中に見るなら [session-visualizer →](https://github.com/OperantKit/session-visualizer) です。
 
+コマンドの `plot`・`diff-plot`・`latency`・`breakpoint` は、スケジュールが効いている時間だけを使います。馴化の間の反応は除き、その数を知らせます。[別の部分を選ぶ →](docs/ja/usage.md#コマンドライン)
+
 ## 報告する前に
 
 - 検算の深さは分析ごとに違います。照合の表で `not-retrieved` か `properties` と付いた分析は、文献に載った数値とは比べていません。結果を原著と照らし合わせてください。[分析ごとの確かめ方 →](docs/ja/reference-values.md)

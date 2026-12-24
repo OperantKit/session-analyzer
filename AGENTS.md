@@ -21,6 +21,7 @@ Logs come from session-recorder (`OklSink`), usually fed by session-runner or op
 ## Do not
 
 - Do not parse OKL v1 files with your own split/CSV code; use `session_recorder.iter_records` or `read_log`.
+- Do not count every `response` line of a log as session responding: habituation and post-session periods are in the same file. Take the times from `session_recorder.schedule_sections`; the cumulative-record plots and the `plot`, `diff-plot`, `latency`, and `breakpoint` commands already do.
 - Do not pass unsorted time lists or mix seconds with milliseconds; all times are seconds from session start.
 - Do not report a matching-law fit from a single condition as sensitivity; `estimate_matching_parameters` needs at least two conditions (use `estimate_single_observation_gml` for a running dashboard value and say so).
 - Do not describe reinforcers as "rewards" or explain response rates by inner states.

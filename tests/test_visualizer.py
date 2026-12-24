@@ -103,14 +103,14 @@ def test_x_axis_spans_the_logged_session(tmp_path: Path) -> None:
     _write_osl(
         log,
         [
-            {"timestamp": 0.0, "type": "state_change"},
-            {"timestamp": 1.8606, "type": "response"},
-            {"timestamp": 30.5, "type": "response"},
-            {"timestamp": 30.5, "type": "reinforcer_start"},
-            {"timestamp": 154.064, "type": "response"},
-            {"timestamp": 154.064, "type": "reinforcer_start"},
-            {"timestamp": 154.564, "type": "reinforcer_end"},
-            {"timestamp": 154.564, "type": "state_change"},
+            {"timestamp": 0.0, "type": "state_change", "from": "IDLE", "to": "RUNNING"},
+            {"timestamp": 1.8606, "type": "response", "id": 1},
+            {"timestamp": 30.5, "type": "response", "id": 2},
+            {"timestamp": 30.5, "type": "reinforcer_start", "id": 3, "potency": 1.0},
+            {"timestamp": 154.064, "type": "response", "id": 4},
+            {"timestamp": 154.064, "type": "reinforcer_start", "id": 5, "potency": 1.0},
+            {"timestamp": 154.564, "type": "reinforcer_end", "id": 6},
+            {"timestamp": 154.564, "type": "state_change", "from": "RUNNING", "to": "FINISHED"},
         ],
     )
     captured: dict[str, tuple[float, float] | None] = {}

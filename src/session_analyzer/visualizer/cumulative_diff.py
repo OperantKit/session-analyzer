@@ -38,9 +38,9 @@ from matplotlib.lines import Line2D
 from session_recorder import (
     EVENT_TYPE_REINFORCER_START,
     EVENT_TYPE_RESPONSE,
-    iter_records,
 )
 
+from .._log_sections import place_end_to_end, select_sections
 from ._cumulative_core import (
     CANONICAL_PIP_ANGLE_DEG,
     CANONICAL_PIP_LENGTH_PT,
@@ -266,8 +266,17 @@ def plot_irt_coded_cumulative_record(
     show_event_pen: bool = True,
     event_markers: Mapping[str, Sequence[EventTime]] | None = None,
     event_marker_styles: Mapping[str, EventMarkerSpec] | None = None,
+    phase: str | None = None,
+    whole_log: bool = False,
 ) -> None:
-    """Plot an IRT-coded cumulative record with canonical F&S styling."""
+    """Plot an IRT-coded cumulative record with canonical F&S styling.
+
+    ``phase`` and ``whole_log`` select the part of the log, as in
+    :func:`~session_analyzer.visualizer.cumulative_record.plot_cumulative_record`;
+    by default it is the stretch in which a schedule was in effect. No IRT is
+    taken across two stretches: the first response of each is coded like the
+    first of the record.
+    """
     if irt_threshold_sec <= 0:
         raise ValueError(
             f"irt_threshold_sec must be positive, got {irt_threshold_sec!r}"
@@ -275,32 +284,29 @@ def plot_irt_coded_cumulative_record(
 
     output_format = _infer_format(output_path)
 
-    records = list(iter_records(log_path, on_unknown="warn"))
-    if not records:
-        logger.info("No events found in log: %s", log_path)
+    sections = select_sections(log_path, phase=phase, whole_log=whole_log)
+    if not sections:
+        logger.info("Nothing to plot in log: %s", log_path)
         return
-
-    start_time = float(records[0].timestamp)
 
     response_points: list[tuple[float, int, bool]] = []
     reinforcement_points: list[tuple[float, int]] = []
     current_count = 0
-    last_response_time: float | None = None
-
-    for record in records:
-        rel_t = float(record.timestamp) - start_time
-        rtype = record.type
-        if rtype == EVENT_TYPE_RESPONSE:
-            current_count += 1
-            is_long = (
-                True
-                if last_response_time is None
-                else (rel_t - last_response_time) >= irt_threshold_sec
-            )
-            response_points.append((rel_t, current_count, is_long))
-            last_response_time = rel_t
-        elif rtype == EVENT_TYPE_REINFORCER_START:
-            reinforcement_points.append((rel_t, current_count))
+    for section, offset in place_end_to_end(sections):
+        last_response_time: float | None = None
+        for record in section.records:
+            rel_t = float(record.timestamp) - offset
+            if record.type == EVENT_TYPE_RESPONSE:
+                current_count += 1
+                is_long = (
+                    True
+                    if last_response_time is None
+                    else (rel_t - last_response_time) >= irt_threshold_sec
+                )
+                response_points.append((rel_t, current_count, is_long))
+                last_response_time = rel_t
+            elif record.type == EVENT_TYPE_REINFORCER_START:
+                reinforcement_points.append((rel_t, current_count))
 
     if not response_points:
         logger.info("No responses recorded in log: %s", log_path)

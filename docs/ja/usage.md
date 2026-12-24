@@ -46,7 +46,7 @@ print(round(fit.sensitivity, 3), round(fit.bias, 3), round(fit.r_squared, 3))  #
 
 ## ログから読むもの
 
-ログは session-recorder が書く OKL v1 のファイルです (形式の仕様は [OperantKitLog](https://github.com/OperantKit/OperantKitLog) にあります)。session-analyzer は `session_recorder.iter_records` を通して読み、各レコードの `.timestamp` (セッション開始からの秒)・`.type`・`.args` を使います。正典の出来事の種類のうち使うのは `response` と `reinforcer_start` です。フェイズが必要な分析 (たとえばリニューアル) は `phase_enter` / `phase_exit` も読みます。それ以外の種類は無視します。
+ログは session-recorder が書く OKL v1 のファイルです (形式の仕様は [OperantKitLog](https://github.com/OperantKit/OperantKitLog) にあります)。session-analyzer は `session_recorder` (`iter_records`、`read_log`) を通して読み、各レコードの `.timestamp` (セッション開始からの秒)・`.type`・`.args` を使います。正典の出来事の種類のうち使うのは `response` と `reinforcer_start` です。累積記録の図と下のコマンドは、セッションを馴化と区別するために `state_change` と `phase_enter` / `phase_exit` も読みます。フェイズが必要な分析 (たとえばリニューアル) も同じです。それ以外の種類は無視します。
 
 ## コマンドライン
 
@@ -63,6 +63,15 @@ session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
 分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`probability,value` (`probability-discounting`、確率は 0 と 1 の間の割合)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
+
+`plot`・`diff-plot`・`latency`・`breakpoint` は、スケジュールが効いている時間だけを使います。`RUNNING` への `state_change` から、`FINISHED` か `IDLE` への `state_change` までです。馴化やセッション後の期間の反応は除き、その数を標準エラー出力に 1 行で知らせます。図の時間の 0 はこの区間の始まりで、`breakpoint` の最後の休止は区間の終わりまでで測ります。ログの別の部分は、次の 2 つのオプションで選びます。
+
+```
+session-analyzer latency session.txt --phase habituation
+session-analyzer plot session.txt --whole-log
+```
+
+`--phase LABEL` は、スケジュールが効いているかどうかによらず、そのラベルのフェイズを使います。`--whole-log` は最初のレコードから最後のレコードまでの全部を使います。上の `fr5.txt` のように `state_change` の行が無いログは、スケジュールがいつ効いていたかを示さないので、全体を使います。1 つのログでスケジュールが複数回動いたとき、または同じラベルが複数回あるときは、図は区間の端と端をつないで描き、`latency` は区間ごとに測った潜時をまとめ、`breakpoint` は区間ごとの結果を `sections` のリストで返します。潜時や反応間時間を、ある区間から次の区間にまたがって測ることはありません。Python では、`plot_cumulative_record` と `plot_irt_coded_cumulative_record` の既定も同じで、`phase=` と `whole_log=` を渡せます。`session_analyzer.analytics` の関数は時刻のリストを受け取るので、先に `session_recorder.schedule_sections` で時刻を選んでください。
 
 ## 参考文献
 

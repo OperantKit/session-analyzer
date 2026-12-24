@@ -12,6 +12,7 @@
 - **テーマ** — Skinner 流の正典プロット。時間に対する累積応答を描き、強化子呈示の位置に目盛を入れる。任意の点における傾きが局所応答率で、pause / break-and-run が視覚的に一目瞭然。
 - **式** — `y(t) = Σ_{i: t_i ≤ t} 1(response_i)`
 - **モジュール** — `session_analyzer.visualizer.cumulative_record.plot_cumulative_record`
+- **ログのどの部分か** — スケジュールが効いている時間。その始まりを 0 秒とし、区間が複数あれば端と端をつないで描く。`phase=` はそのラベルのフェイズを、`whole_log=True` はログ全体を描く。`state_change` の行が無いログは全体を描く。
 - **出力** — matplotlib の `Axes`。y = 累積応答数、x = 時間 (s)、曲線上の各強化子位置に短い縦線。
 - **引用** — Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*. Appleton-Century-Crofts.
 
@@ -69,6 +70,7 @@
 
 - **テーマ** — 累積応答トレースの各点を、直前の IRT が閾値 (例: DRL 基準) 以上か未満かで色分けする。失敗 (短 IRT) と成功 (長 IRT) が一目瞭然。
 - **モジュール** — `session_analyzer.visualizer.cumulative_diff.plot_irt_coded_cumulative_record`
+- **ログのどの部分か** — `plot_cumulative_record` と同じ。2 つの区間にまたがる IRT は取らず、各区間の最初の反応は、記録の最初の反応と同じく長い IRT として色分けする。
 - **引用** — DRL/DRO 標準的可視化 (Sidman, 1956; Reynolds, 1968)。
 
 ![wrap した累積トレース上に IRT < 5s と IRT ≥ 5s の二色 scatter](../../assets/figures/irt_coded_cumulative_record.png)
