@@ -31,7 +31,8 @@ experiment.
    chains prediction, time-allocation matching.
 3. [Value & economics](value-and-economics.md) — progressive-ratio
    breakpoint, exponential demand, delay discounting, unit-price /
-   cross-price elasticity, adjusting indifference point.
+   cross-price elasticity, adjusting indifference point, Monetary
+   Choice Questionnaire.
 4. [Temporal](temporal.md) — peak procedure (rate function, summed areas,
    binned, MLE),
    within-session dynamics.

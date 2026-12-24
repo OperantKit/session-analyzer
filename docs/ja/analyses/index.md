@@ -26,7 +26,7 @@
    時間配分マッチング。
 3. [価値・行動経済学](value-and-economics.md) — Progressive-Ratio
    breakpoint、指数需要曲線、遅延割引、unit-price / cross-price 弾力性、
-   adjusting 無差異点。
+   adjusting 無差異点、Monetary Choice Questionnaire。
 4. [時間制御](temporal.md) — peak procedure (率関数・面積の和・binned・MLE)、
    セッション内ダイナミクス。
 5. [刺激性制御](stimulus-control.md) — 般化勾配 (Gaussian / 指数)、

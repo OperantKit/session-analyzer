@@ -2,7 +2,7 @@
 
 [English](../en/modules.md)
 
-`session_analyzer.analytics` のすべてのモジュール (50 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
+`session_analyzer.analytics` のすべてのモジュール (51 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
 
 ## 図 (`session_analyzer.visualizer`)
 
@@ -39,6 +39,7 @@
 | `cross_elasticity_matrix` | 複数の財の交差弾力性の行列 | Hursh & Roma (2013) |
 | `discounting` | 遅延割引の当てはめ | Mazur (1987); Rachlin (2006) |
 | `indifference` | 調整手続きによる無差別点 | Mazur (1987) |
+| `monetary_choice` | Monetary Choice Questionnaire の採点：k・一貫性・報酬の大きさ別の k | Kaplan et al. (2016); Kirby, Petry, & Bickel (1999) |
 | `peak` | ピーク手続きの分析 (率関数の頂点時刻と頂点の率、試行ごとの start・stop を面積の和・3 状態の最尤推定・最大のビンで求める) | Roberts (1981); Balcı & Freestone (2020) |
 | `scalar_timing` | スカラー計時の要約とスカラー性の検定 | Gibbon (1977) |
 | `generalization` | 刺激般化勾配 (ガウス型と指数型) | Guttman & Kalish (1956); Shepard (1987) |
@@ -93,8 +94,10 @@
 - Hursh, S. R. (1980). Economic concepts for the analysis of behavior. *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238. https://doi.org/10.1901/jeab.1980.34-219
 - Hursh, S. R., & Roma, P. G. (2013). Behavioral economics and empirical public policy. *Journal of the Experimental Analysis of Behavior*, 99(1), 98-124. https://doi.org/10.1002/jeab.7
 - Hursh, S. R., & Silberberg, A. (2008). Economic demand and essential value. *Psychological Review*, 115(1), 186-198. https://doi.org/10.1037/0033-295X.115.1.186
+- Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst*, 39(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 53(282), 457-481. https://doi.org/10.1080/01621459.1958.10501452
 - Killeen, P. R. (1994). Mathematical principles of reinforcement. *Behavioral and Brain Sciences*, 17(1), 105-135. https://doi.org/10.1017/S0140525X00033628
+- Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. https://doi.org/10.1037/0096-3445.128.1.78
 - Kratochwill, T. R., Hitchcock, J. H., Horner, R. H., Levin, J. R., Odom, S. L., Rindskopf, D. M., & Shadish, W. R. (2010). *Single-case designs technical documentation*. What Works Clearinghouse. https://ies.ed.gov/ncee/wwc/Docs/ReferenceResources/wwc_scd.pdf
 - Lerman, D. C., & Iwata, B. A. (1995). Prevalence of the extinction burst and its attenuation during treatment. *Journal of Applied Behavior Analysis*, 28(1), 93-94. https://doi.org/10.1901/jaba.1995.28-93
 - Mazur, J. E. (1987). An adjusting procedure for studying delayed reinforcement. In M. L. Commons, J. E. Mazur, J. A. Nevin, & H. Rachlin (Eds.), *Quantitative analyses of behavior, Vol. 5: The effect of delay and of intervening events on reinforcement value* (pp. 55-73). Lawrence Erlbaum Associates.

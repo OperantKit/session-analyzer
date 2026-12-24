@@ -2,7 +2,7 @@
 
 [日本語版](../ja/modules.md)
 
-Every module in `session_analyzer.analytics` (50 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
+Every module in `session_analyzer.analytics` (51 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
 
 ## Plots (`session_analyzer.visualizer`)
 
@@ -39,6 +39,7 @@ Every module in `session_analyzer.analytics` (50 modules), plus the two cumulati
 | `cross_elasticity_matrix` | Multi-good cross-elasticity matrix | Hursh & Roma (2013) |
 | `discounting` | Delay-discounting fits | Mazur (1987); Rachlin (2006) |
 | `indifference` | Adjusting indifference point | Mazur (1987) |
+| `monetary_choice` | Scoring of the Monetary Choice Questionnaire: k, consistency, and k per reward magnitude | Kaplan et al. (2016); Kirby, Petry, & Bickel (1999) |
 | `peak` | Peak-procedure analysis: peak time and peak rate of a rate function; start and stop of a trial by summed areas, three-state MLE, or the highest bin | Roberts (1981); Balcı & Freestone (2020) |
 | `scalar_timing` | Scalar-timing summary and scalar-property test | Gibbon (1977) |
 | `generalization` | Stimulus generalization gradients, Gaussian and exponential | Guttman & Kalish (1956); Shepard (1987) |
@@ -93,8 +94,10 @@ The table gives the main published model behind each analysis. Each module's doc
 - Hursh, S. R. (1980). Economic concepts for the analysis of behavior. *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238. https://doi.org/10.1901/jeab.1980.34-219
 - Hursh, S. R., & Roma, P. G. (2013). Behavioral economics and empirical public policy. *Journal of the Experimental Analysis of Behavior*, 99(1), 98-124. https://doi.org/10.1002/jeab.7
 - Hursh, S. R., & Silberberg, A. (2008). Economic demand and essential value. *Psychological Review*, 115(1), 186-198. https://doi.org/10.1037/0033-295X.115.1.186
+- Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst*, 39(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 53(282), 457-481. https://doi.org/10.1080/01621459.1958.10501452
 - Killeen, P. R. (1994). Mathematical principles of reinforcement. *Behavioral and Brain Sciences*, 17(1), 105-135. https://doi.org/10.1017/S0140525X00033628
+- Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. https://doi.org/10.1037/0096-3445.128.1.78
 - Kratochwill, T. R., Hitchcock, J. H., Horner, R. H., Levin, J. R., Odom, S. L., Rindskopf, D. M., & Shadish, W. R. (2010). *Single-case designs technical documentation*. What Works Clearinghouse. https://ies.ed.gov/ncee/wwc/Docs/ReferenceResources/wwc_scd.pdf
 - Lerman, D. C., & Iwata, B. A. (1995). Prevalence of the extinction burst and its attenuation during treatment. *Journal of Applied Behavior Analysis*, 28(1), 93-94. https://doi.org/10.1901/jaba.1995.28-93
 - Mazur, J. E. (1987). An adjusting procedure for studying delayed reinforcement. In M. L. Commons, J. E. Mazur, J. A. Nevin, & H. Rachlin (Eds.), *Quantitative analyses of behavior, Vol. 5: The effect of delay and of intervening events on reinforcement value* (pp. 55-73). Lawrence Erlbaum Associates.

@@ -2,7 +2,7 @@
 
 [日本語版](../ja/reference-values.md)
 
-How each analysis in `session_analyzer.analytics` is checked against its source. 50 analytics modules: 6 match published values, 4 match an independent reference implementation, 3 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
+How each analysis in `session_analyzer.analytics` is checked against its source. 51 analytics modules: 6 match published values, 4 match an independent reference implementation, 4 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
 
 Each row is a test marked `@pytest.mark.reference(module=..., verdict=..., source=...)`. `tests/test_reference_value_coverage.py` fails when an analytics module has no such test, when a `properties` or `not-retrieved` module is missing from its allowlist with a reason, or when this table disagrees with the marks.
 
@@ -28,6 +28,7 @@ Verdicts:
 | `survival` | `reference-implementation` | Kaplan & Meier (1958) | lifelines `KaplanMeierFitter` | Freireich 6-MP arm: S(t) and median 23 equal lifelines |
 | `clock_drift` | `definition` | Riley (2008) | — | slope and intercept equal the least squares line of section 5.18; recovers a known 100 ppm drift |
 | `peak` | `definition` | Roberts (1981); Balcı & Freestone (2020) | — | peak time by the iterated median, and the article's worked peak rate of 24 per minute; `analyze_peak_trial_lhl` equals the printed formula by hand; its attribution to Church, Meck & Gibbon (1994) is not checked (paywalled). `analyze_peak_trial_mle` and `analyze_peak_trial_binned` are this package's own and only recover known low-high-low trials |
+| `monetary_choice` | `definition` | Kaplan et al. (2016) | — | k of the worked example (Equation 6); scoring steps by hand on made-up items, not compared with a printed score |
 | `tracking` | `definition` | Meyer et al. (2012) | — | formulas and ±0.5 cut-offs of Table 1 (no numeric example) |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | paywalled; equals an independent profiled least-squares fit |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | fitted-parameter table paywalled; β and γ identifiable |

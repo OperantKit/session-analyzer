@@ -35,6 +35,7 @@ The license is the one the program declares; "version" is the one that produced 
 | `test_forgetting.py::test_reproduces_white_1985_table_2`, `test_forgetting.py::test_white_1985_bird_without_errors_is_reproduced_when_that_delay_is_left_out` | White (1985) | — | data, results | Table 1 on p. 18, Table 2 on p. 21 | T5 of condition B: log d of Equation 1 does not exist at 0.5 s (160 of 160 correct after S1) and the article does not say how it was treated; Table 2 is obtained without that delay |
 | `test_hierarchical_gml.py::test_matches_statsmodels_mixedlm_ml_estimates`, `test_hierarchical_gml.py::test_interval_half_width_uses_statsmodels_standard_error` | output for made-up data | statsmodels | results | none | — |
 | `test_hmm_segment.py::test_fit_matches_hmmlearn_maximum_likelihood`, `test_hmm_segment.py::test_forward_and_viterbi_match_hmmlearn_at_fixed_parameters` | output for made-up data | hmmlearn | results | none | — |
+| `test_monetary_choice.py::test_indifference_k_of_the_worked_example_of_kaplan_2016` | Kaplan et al. (2016) | — | data, results | Equation 6 (one item and its k) | — |
 | `test_peak.py::test_rate_function_gives_the_peak_rate_of_the_roberts_1981_example` | Roberts (1981) | — | data, results | p. 244 (peak time 19.5 s, two bins and the peak rate; the other bins are made up) | — |
 | `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_first_10_steps`, `test_pr_schedule.py::test_hodos_series_matches_richardson_roberts_steps_11_to_20`, `test_pr_schedule.py::test_classify_full_richardson_roberts_series_extrapolates_step_21` | Richardson & Roberts (1996) | — | results | p. 4 (series and formula) | — |
 | `test_psychometric.py::test_matches_statsmodels_binomial_glm` | output for made-up data | statsmodels | results | none | — |
@@ -50,6 +51,7 @@ The license is the one the program declares; "version" is the one that produced 
 
 - Azrin, N. H. (1960). Effects of punishment intensity during variable-interval reinforcement. *Journal of the Experimental Analysis of Behavior, 3*(2), 123-142. https://doi.org/10.1901/jeab.1960.3-123
 - Gehan, E. A. (1965). A generalized Wilcoxon test for comparing arbitrarily singly-censored samples. *Biometrika, 52*(1/2), 203-224. https://doi.org/10.1093/biomet/52.1-2.203
+- Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst, 39*(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
 - Parker, R. I., & Vannest, K. J. (2009). An improved effect size for single-case research: Nonoverlap of all pairs. *Behavior Therapy, 40*(4), 357-367. https://doi.org/10.1016/j.beth.2008.10.006
 - Parker, R. I., Vannest, K. J., & Davis, J. L. (2011). Effect size in single-case research: A review of nine nonoverlap techniques. *Behavior Modification, 35*(4), 303-322. https://doi.org/10.1177/0145445511399147
 - Parker, R. I., Vannest, K. J., Davis, J. L., & Sauber, S. B. (2011). Combining nonoverlap and trend for single-case research: Tau-U. *Behavior Therapy, 42*(2), 284-299. https://doi.org/10.1016/j.beth.2010.08.006

@@ -135,6 +135,13 @@ from .matching_induction import (
     fit_matching_with_induction,
     predict_log_ratio_with_induction,
 )
+from .monetary_choice import (
+    MonetaryChoiceItem,
+    MonetaryChoiceLadderScore,
+    MonetaryChoiceScore,
+    indifference_k,
+    score_monetary_choice,
+)
 from .momentum import MomentumParameters, estimate_resistance_to_change
 from .observing import (
     ConditionedReinforcementStrength,
@@ -266,6 +273,9 @@ __all__ = [
     "MarkovOrderEstimate",
     "MatchingParameters",
     "MomentumParameters",
+    "MonetaryChoiceItem",
+    "MonetaryChoiceLadderScore",
+    "MonetaryChoiceScore",
     "ObservingMetrics",
     "PRClassification",
     "PRPMetrics",
@@ -395,11 +405,13 @@ __all__ = [
     "simulate_compound_rescorla_wagner",
     "fit_single_alternative_matching",
     "fit_unit_price_elasticity",
+    "indifference_k",
     "kaplan_meier",
     "predict_concurrent_chains_choice",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",
     "schneider_two_state",
+    "score_monetary_choice",
     "simulate_rescorla_wagner",
     "simulate_td_zero",
 ]

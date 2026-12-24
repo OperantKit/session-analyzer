@@ -65,3 +65,29 @@ indifference between two options sits.
 - **Reference** — Mazur, J. E. (1987). An adjusting procedure for studying delayed reinforcement. In *Quantitative analyses of behavior, Vol. 5* (pp. 55-73). Lawrence Erlbaum.
 
 ![Adjusting trajectory converging on the indifference value](../../assets/figures/indifference_point.png)
+
+### Monetary Choice Questionnaire — `MonetaryChoiceScore`
+
+- **Theme** — A person chooses, item by item, between a smaller amount now (`V`) and a larger amount (`A`) after a delay (`D`). `score_monetary_choice` turns the choices into a discounting rate `k`, for all items and for each reward magnitude, without fitting a curve.
+- **Equation** — Each item has the rate at which its two options are equal under Mazur's hyperbola, `k_i = (A / V − 1) / D` (Kaplan et al., 2016, Equation 5). With the items in ascending order of `k_i`, a cut after item `j` agrees with the immediate choices up to `j` and the delayed choices after it. The score is `sqrt(k_j · k_(j+1))` at the cut that agrees with the most choices, or the geometric mean of these values when several cuts tie. `consistency` is the proportion of choices that agree, and `geomean_k` is the geometric mean of the `k` of the magnitudes.
+- **Procedure** — These are the steps of Kaplan et al. (2016), in which 27 items have 28 possible cuts. Kirby et al. (1999) describe ten possible values, the midpoints between nine levels of `k` and the two ends. The two can give different `k` for the same choices, so report which one you used.
+- **Input** — `0` for the immediate and `1` for the delayed amount, keyed by `item_id`. The amounts and delays of the published questionnaire are not included; pass them as `MonetaryChoiceItem` objects **in ascending order of `k`**, not in the order of presentation (that raises `ValueError`). For the 27-item questionnaire, pass `overall_edge_k=0.25` to use the same upper end as the R package beezdiscounting.
+- **Missing and one-sided choices** — A missing response raises `ValueError` and names the item; nothing is imputed. Choices all on one side are scored with the value at that end of the ladder (Kirby et al., 1999), and the true `k` may lie beyond it. Low consistency is reported, not rejected; Kaplan et al. (2016) recommend examining individual patterns below .75.
+- **References** — Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst*, 39(2), 293-304. <https://doi.org/10.1007/s40614-016-0070-9> — Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. <https://doi.org/10.1037/0096-3445.128.1.78>
+
+```python
+from session_analyzer.analytics import MonetaryChoiceItem, score_monetary_choice
+
+items = [
+    MonetaryChoiceItem("a", 100, 200, 100, "small"),  # k = 0.01
+    MonetaryChoiceItem("b", 400, 800, 100, "large"),  # k = 0.01
+    MonetaryChoiceItem("c", 100, 200, 10, "small"),  # k = 0.1
+    MonetaryChoiceItem("d", 400, 800, 10, "large"),  # k = 0.1
+    MonetaryChoiceItem("e", 100, 200, 1, "small"),  # k = 1
+    MonetaryChoiceItem("f", 400, 800, 1, "large"),  # k = 1
+]
+score = score_monetary_choice({"a": 0, "b": 1, "c": 0, "d": 1, "e": 1, "f": 1}, items)
+print(round(score.overall.k, 4), round(score.overall.consistency, 3))  # 0.0316 0.833
+print({m: round(s.k, 4) for m, s in score.by_magnitude.items()})  # {'small': 0.3162, 'large': 0.01}
+print(round(score.geomean_k, 4))  # 0.0562
+```

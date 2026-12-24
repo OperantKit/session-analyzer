@@ -64,3 +64,29 @@
 - **引用** — Mazur, J. E. (1987). An adjusting procedure for studying delayed reinforcement. In *Quantitative analyses of behavior, Vol. 5* (pp. 55-73). Lawrence Erlbaum.
 
 ![無差異値に収束する adjusting 軌道](../../assets/figures/indifference_point.png)
+
+### Monetary Choice Questionnaire — `MonetaryChoiceScore`
+
+- **テーマ** — 参加者は項目ごとに、今すぐの少ない金額 (`V`) と、遅延 (`D`) の後の多い金額 (`A`) のどちらかを選ぶ。`score_monetary_choice` は、曲線を当てはめずに、選択から割引率 `k` を全項目と報酬の大きさ別に求める。
+- **式** — 項目ごとに、Mazur の双曲線で 2 つの選択肢の価値が等しくなる割引率 `k_i = (A / V − 1) / D` がある (Kaplan et al., 2016, 式 5)。項目を `k_i` の昇順に並べ、項目 `j` の後に切れ目を置くと、`j` までの「すぐ」と、その後の「後で」が切れ目に合う選択になる。合う選択が最も多い切れ目の `sqrt(k_j · k_(j+1))` が `k`。同数の切れ目が複数あれば、その値の幾何平均を取る。`consistency` は合う選択の割合、`geomean_k` は大きさ別の `k` の幾何平均。
+- **手順** — Kaplan et al. (2016) の手順で、27 項目なら切れ目の候補は 28 個。Kirby et al. (1999) が書いている候補は、9 段の `k` の間の中点と両端の 10 個。同じ選択でも 2 つの手順で `k` が変わることがあるので、どちらを使ったかを報告に書く。
+- **入力** — `item_id` ごとに、すぐもらう方が `0`、後でもらう方が `1`。公開されている質問紙の金額と遅延は同梱していない。`MonetaryChoiceItem` として、提示の順ではなく **`k` の昇順で**渡す (提示の順のままだと `ValueError`)。27 項目版では `overall_edge_k=0.25` を渡すと、上端の値が R パッケージ beezdiscounting と同じになる。
+- **欠けた回答と片側だけの回答** — 欠けた回答は `ValueError` になり、項目名が出る。補完はしない。全部同じ側の回答には、その側の端の値を返す (Kirby et al., 1999)。本当の `k` はその外側にあるかもしれない。一貫性が低くても値は返す。Kaplan et al. (2016) は、.75 未満のときは個別の回答を見ることを勧めている。
+- **引用** — Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst*, 39(2), 293-304. <https://doi.org/10.1007/s40614-016-0070-9> / Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. <https://doi.org/10.1037/0096-3445.128.1.78>
+
+```python
+from session_analyzer.analytics import MonetaryChoiceItem, score_monetary_choice
+
+items = [
+    MonetaryChoiceItem("a", 100, 200, 100, "small"),  # k = 0.01
+    MonetaryChoiceItem("b", 400, 800, 100, "large"),  # k = 0.01
+    MonetaryChoiceItem("c", 100, 200, 10, "small"),  # k = 0.1
+    MonetaryChoiceItem("d", 400, 800, 10, "large"),  # k = 0.1
+    MonetaryChoiceItem("e", 100, 200, 1, "small"),  # k = 1
+    MonetaryChoiceItem("f", 400, 800, 1, "large"),  # k = 1
+]
+score = score_monetary_choice({"a": 0, "b": 1, "c": 0, "d": 1, "e": 1, "f": 1}, items)
+print(round(score.overall.k, 4), round(score.overall.consistency, 3))  # 0.0316 0.833
+print({m: round(s.k, 4) for m, s in score.by_magnitude.items()})  # {'small': 0.3162, 'large': 0.01}
+print(round(score.geomean_k, 4))  # 0.0562
+```
