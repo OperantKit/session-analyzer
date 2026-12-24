@@ -136,7 +136,12 @@ def fit_rescorla_wagner(
     Raises
     ------
     ValueError
-        On length mismatch or fewer than 2 trials.
+        On length mismatch, fewer than 2 trials, or US presentations that
+        cannot identify both parameters. ``lambda_`` enters the predictions
+        only through trials with the US, so at least one is needed. When
+        ``initial_v`` is 0, predictions stay at 0 up to the first US, and the
+        trial of the first US gives only the product ``alpha_beta * lambda_``;
+        at least one trial must follow it.
     """
     if len(observed) != len(us_present):
         raise ValueError(
@@ -150,6 +155,15 @@ def fit_rescorla_wagner(
 
     obs = np.array(observed, dtype=np.float64)
     us = np.array(us_present, dtype=bool)
+    if not us.any():
+        raise ValueError(
+            "Rescorla-Wagner fitting cannot identify lambda_ without a trial with the US"
+        )
+    if initial_v == 0.0 and not us[:-1].any():
+        raise ValueError(
+            "Rescorla-Wagner fitting cannot identify alpha_beta and lambda_ separately when "
+            "initial_v is 0 and the US occurs only on the last trial"
+        )
 
     def negative_log_loss(params: np.ndarray) -> float:
         ab, lam = params

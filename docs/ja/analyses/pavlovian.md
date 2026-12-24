@@ -31,7 +31,7 @@
 
 ### Rescorla-Wagner — `RescorlaWagnerParameters`
 
-- **テーマ** — 単一 CS の試行ごとの連合強度更新: `ΔV_t = α·β·(λ_t - V_t)`。`simulate_rescorla_wagner` は与えたパラメータでトレースを生成、`fit_rescorla_wagner` は観測トレースから合成学習率 `α·β` と漸近値 `λ` を Nelder-Mead で復元する。図は獲得-消去-再獲得を示し、復元パラメータをオーバーレイ。
+- **テーマ** — 単一 CS の試行ごとの連合強度更新: `ΔV_t = α·β·(λ_t - V_t)`。`simulate_rescorla_wagner` は与えたパラメータでトレースを生成、`fit_rescorla_wagner` は観測トレースから合成学習率 `α·β` と漸近値 `λ` を Nelder-Mead で復元する。US の提示から `λ` や `α·β` が決まらないとき (US のある試行が無い、または `initial_v` が 0 で US が最後の試行だけ) は `ValueError` を出す。図は獲得-消去-再獲得を示し、復元パラメータをオーバーレイ。
 - **式** — `V_{t+1} = V_t + α·β·(λ_t - V_t)`
 - **出力** — `RescorlaWagnerParameters(alpha_beta=0.25, lambda_=0.80, initial_v=0.0, sse=0.001, r_squared=0.999, n_trials=60)`
 - **引用** — Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning. In *Classical conditioning II* (pp. 64-99). Appleton-Century-Crofts.

@@ -135,3 +135,21 @@ def test_bilinear_fit_recovers_exact_broken_line() -> None:
     assert fit.slope_fast == pytest.approx(-r_fast, abs=1e-6)
     assert fit.slope_slow == pytest.approx(-r_slow, abs=1e-6)
     assert fit.sse == pytest.approx(0.0, abs=1e-6)
+
+
+@pytest.mark.unit
+def test_bilinear_fit_places_the_knot_between_tied_irts() -> None:
+    """With three IRT values only the middle one has two values on each side."""
+    fit = fit_bilinear_log_survivor([0.5] * 10 + [1.0] * 10 + [3.0] * 10)
+    assert fit is not None
+    assert fit.knot_time_sec == 1.0
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "irts",
+    [[0.5] * 25, [0.5] * 15 + [1.0] * 15, [0.5] * 27 + [1.0, 2.0, 3.0]],
+    ids=["one value", "two values", "all but three tied"],
+)
+def test_bilinear_fit_returns_none_when_a_segment_has_one_irt_value(irts: list[float]) -> None:
+    assert fit_bilinear_log_survivor(irts) is None

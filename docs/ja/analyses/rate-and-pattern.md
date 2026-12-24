@@ -43,7 +43,7 @@
 ### `log_survivor` — `LogSurvivorCurve` / `LogSurvivorBilinearFit`
 
 - **テーマ** — IRT の経験的サバイバル関数を log 軸でプロットした図 (Shull, 1991)。直線なら単一 Poisson 過程と整合、二段折線 (bilinear) ならバウト構造の正典シグネチャ。bilinear fit は屈折点 (knot) と 2 本の傾きを返す (急 = within-bout、緩 = between-bout)。
-- **式** — `S(t) = P(IRT > t)`; bilinear fit は最適 knot index で `Σ (log S(t) − [a₁ t + b₁])² + Σ (log S(t) − [a₂ t + b₂])²` を最小化。
+- **式** — `S(t) = P(IRT > t)`; bilinear fit は最適 knot index で `Σ (log S(t) − [a₁ t + b₁])² + Σ (log S(t) − [a₂ t + b₂])²` を最小化。knot の候補は、両側に異なる IRT が 2 種類以上ある位置に限る (無ければ `None`)。
 - **出力** — `LogSurvivorBilinearFit(knot_time_sec=0.62, slope_fast=-3.1, slope_slow=-0.18, intercept_fast=-0.04, intercept_slow=-1.2, sse=0.07, n_irts=400)`
 - **引用** — Shull, R. L. (1991). Mathematical description of operant behavior. In I. H. Iversen & K. A. Lattal (Eds.), *Experimental analysis of behavior* (Vol. 2, pp. 243-282). Elsevier.
 

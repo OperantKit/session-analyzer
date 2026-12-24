@@ -13,7 +13,7 @@ Logs come from session-recorder (`OklSink`), usually fed by session-runner or op
 ## Why use it instead of writing your own
 
 - Analyses from published models (matching law, demand, delay discounting, peak procedure, signal detection, and more); every analysis module except the latency summary cites its source in the module docstring, and the analysis catalog in `docs/` gives the equation and an example output for each.
-- Inputs are checked: unsorted times, mismatched lengths, or too few positive ratio pairs raise `ValueError` instead of producing a fit of nothing.
+- Inputs are checked: in the model fits, mismatched lengths, too few data points, or a predictor with too few distinct values (such as the same reinforcement ratio in every condition) raise `ValueError` instead of producing a fit of nothing (`fit_bilinear_log_survivor` returns `None`). Most functions that need times in order raise on unsorted ones; `extract_step_ratios` and `estimate_irt_breakpoint` do not. NaN and negative times are generally not checked: `compute_prps([10.0, nan], [11.0, 12.0])` returns `[1.0]`. Remove them before the call.
 - OKL v1 parsing is delegated to session-recorder (`iter_records`), so analyses read exactly the events that were recorded, including phase markers.
 - Cumulative records follow the conventional form (stepping pen with reset, reinforcer pips, event pen) and have an IRT-coded variant for DRL / DRO.
 - Tested with `pytest`, including the README examples executed by `tests/test_readme_examples.py`.
@@ -40,7 +40,7 @@ Use behavior-analytic terms: *reinforcer* (not "reward"), *discriminative stimul
 Short scripts usually get a few things subtly wrong; this package fixes them in one tested place:
 
 - **Published models with their equations and citations.** The analyses listed in the analysis catalog under `docs/`, from the generalized matching law (Baum, 1974) and Herrnstein's hyperbola to demand curves, delay discounting, peak-procedure MLE, signal detection, and Rescorla-Wagner fits. Every analysis module except the latency summary cites its source in the module docstring.
-- **Input checks that fail loudly.** For example, `compute_prps` raises on unsorted times and `estimate_matching_parameters` raises on mismatched lengths or fewer than two positive ratio pairs instead of returning a fit of nothing.
+- **Input checks that fail loudly.** For example, `compute_prps` raises on unsorted times and `estimate_matching_parameters` raises on mismatched lengths, fewer than two positive ratio pairs, or a single reinforcement ratio instead of returning a fit of nothing.
 - **Reads the session log directly.** Parsing of OKL v1 is delegated to session-recorder (`iter_records`), so analyses see the same events that were recorded, including the phase markers that the renewal analysis uses.
 - **Cumulative records drawn the conventional way.** A stepping pen with reset, reinforcer pips at a fixed angle, and an event pen, plus an IRT-coded variant for DRL / DRO.
 - **Design-aware suggestions.** `session_analyzer.suggester` maps a contingency-dsl AST to the analyses worth computing for that design (for example, matching for `Conc(VI, VI)`).

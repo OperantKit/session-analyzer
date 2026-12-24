@@ -32,7 +32,7 @@ a conditioned reinforcer.
 
 ### Rescorla-Wagner — `RescorlaWagnerParameters`
 
-- **Theme** — Per-trial associative-strength update for a single CS: `ΔV_t = α·β·(λ_t - V_t)`. `simulate_rescorla_wagner` produces the trace under given parameters; `fit_rescorla_wagner` recovers the combined learning-rate `α·β` and asymptote `λ` from observed trace data via Nelder-Mead. The figure shows acquisition-extinction-reacquisition with a fitted parameter overlay.
+- **Theme** — Per-trial associative-strength update for a single CS: `ΔV_t = α·β·(λ_t - V_t)`. `simulate_rescorla_wagner` produces the trace under given parameters; `fit_rescorla_wagner` recovers the combined learning-rate `α·β` and asymptote `λ` from observed trace data via Nelder-Mead. It raises `ValueError` when the US presentations leave `λ` or `α·β` undetermined: no trial with the US, or, with `initial_v` 0, a US on the last trial only. The figure shows acquisition-extinction-reacquisition with a fitted parameter overlay.
 - **Equation** — `V_{t+1} = V_t + α·β·(λ_t - V_t)`
 - **Output** — `RescorlaWagnerParameters(alpha_beta=0.25, lambda_=0.80, initial_v=0.0, sse=0.001, r_squared=0.999, n_trials=60)`
 - **Reference** — Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning. In *Classical conditioning II* (pp. 64-99). Appleton-Century-Crofts.

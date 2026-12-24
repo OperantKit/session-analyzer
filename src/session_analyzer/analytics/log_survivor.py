@@ -137,7 +137,10 @@ def fit_bilinear_log_survivor(
     """Fit a broken-line model to the log-survivor curve.
 
     Searches the interior of the sorted IRT array for the knot index
-    that minimises the sum of two-segment OLS residuals.
+    that minimises the sum of two-segment OLS residuals. A knot is
+    considered only if the IRTs on each side of it, the knot included,
+    take at least two different values; a line through a single IRT value
+    has no determined slope.
 
     Parameters
     ----------
@@ -147,7 +150,9 @@ def fit_bilinear_log_survivor(
     Returns
     -------
     LogSurvivorBilinearFit or None
-        ``None`` when fewer than 20 valid IRTs are available.
+        ``None`` when fewer than 20 valid IRTs are available, or when no
+        knot leaves two different IRT values on each side (fewer than three
+        different values in all, or nearly all IRTs tied at one value).
     """
     curve = compute_log_survivor(irts)
     if curve is None or curve.n_irts < _MIN_BILINEAR_IRTS:
@@ -163,6 +168,9 @@ def fit_bilinear_log_survivor(
     best_left = (0.0, 0.0, 0.0)
     best_right = (0.0, 0.0, 0.0)
     for k in range(3, n - 3):
+        # t is sorted, so equal ends mean a single value.
+        if t[0] == t[k] or t[k] == t[-1]:
+            continue
         left = _segment_sse(t[: k + 1], y[: k + 1])
         right = _segment_sse(t[k:], y[k:])
         sse = left[2] + right[2]

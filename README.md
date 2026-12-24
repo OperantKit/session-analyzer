@@ -4,8 +4,8 @@
 
 session-analyzer draws cumulative records and computes behavior-analytic measures from session data: post-reinforcement pauses, the generalized matching law, demand curves, delay discounting, single-case effect sizes, and more. It is for researchers and students who analyze operant sessions in Python. In [OperantKit](https://github.com/OperantKit) it reads the session logs that [session-recorder](https://github.com/OperantKit/session-recorder) writes, and its functions also take plain lists of times or values.
 
-- **Published models in one tested place.** Each analysis module names the paper its model comes from.
-- **Inputs are checked.** Unsorted times, mismatched lengths, or too few data points raise an error instead of returning a meaningless fit.
+- **Published models in one tested place.** Every analysis module except the latency summary names the paper its model or measure comes from.
+- **Inputs are checked.** Fits of a model reject lists of different lengths, too few data points, and a predictor with too few distinct values (such as the same delay in every condition) instead of returning a meaningless fit. Most functions that need event times in order reject unsorted ones. NaN and negative times are generally not checked; remove them first.
 - **Cumulative records drawn the conventional way.** A stepping pen with reset and reinforcer pips, plus an IRT-coded variant for DRL / DRO.
 
 Notes for AI coding agents are in [AGENTS.md](AGENTS.md).

@@ -99,3 +99,45 @@ def test_fit_recovers_parameters_from_closed_form_trace() -> None:
     fit = fit_rescorla_wagner(observed, us)
     assert fit.alpha_beta == pytest.approx(0.25, rel=1e-4)
     assert fit.lambda_ == pytest.approx(0.9, rel=1e-4)
+
+
+# ---------------------------------------------------------------------------
+# US presentations that do and do not identify the parameters
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("us", "initial_v"),
+    [
+        ([True, True], 0.0),
+        ([True, False], 0.0),
+        ([False, True, False], 0.0),
+        ([False, False, True], 0.8),
+    ],
+)
+def test_fit_recovers_parameters_from_the_shortest_identifying_sequences(
+    us: list[bool], initial_v: float
+) -> None:
+    observed = simulate_rescorla_wagner(us, alpha_beta=0.25, lambda_=0.9, initial_v=initial_v)
+    fit = fit_rescorla_wagner(observed, us, initial_v=initial_v)
+    assert fit.alpha_beta == pytest.approx(0.25, rel=1e-4)
+    assert fit.lambda_ == pytest.approx(0.9, rel=1e-4)
+
+
+@pytest.mark.unit
+def test_first_us_trial_gives_only_the_product_of_the_parameters() -> None:
+    us = [False, False, True]
+    a = simulate_rescorla_wagner(us, alpha_beta=0.25, lambda_=0.9)
+    b = simulate_rescorla_wagner(us, alpha_beta=0.5, lambda_=0.45)
+    assert a == pytest.approx(b, rel=1e-12)
+    with pytest.raises(ValueError, match="only on the last trial"):
+        fit_rescorla_wagner(a, us)
+
+
+@pytest.mark.unit
+def test_fit_raises_without_a_us() -> None:
+    us = [False] * 6
+    observed = simulate_rescorla_wagner(us, alpha_beta=0.25, lambda_=0.9, initial_v=0.8)
+    with pytest.raises(ValueError, match="without a trial with the US"):
+        fit_rescorla_wagner(observed, us, initial_v=0.8)
