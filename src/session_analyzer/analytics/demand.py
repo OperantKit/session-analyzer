@@ -68,6 +68,8 @@ import numpy as np
 from scipy.optimize import curve_fit, minimize_scalar
 from scipy.special import lambertw
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class DemandParameters:
@@ -213,7 +215,15 @@ def fit_exponential_demand(
         On length mismatch, non-positive inputs, or fewer than 3 data
         points (the full model has 3 free parameters; fixing ``k``
         lowers the requirement to 2 free parameters, but we still
-        require 3 data points for a meaningful residual).
+        require 3 data points for a meaningful residual). Also when the
+        prices take fewer than 3 distinct values, or fewer than 2 with
+        ``k`` fixed.
+
+    Notes
+    -----
+    With ``k`` fixed and only 2 distinct prices, two different pairs of
+    ``q0`` and ``alpha`` can pass through the same data exactly; the fit
+    returns one of them. Use 3 or more distinct prices.
     """
     if len(prices) != len(consumption):
         raise ValueError(
@@ -237,6 +247,15 @@ def fit_exponential_demand(
         raise ValueError(
             "prices must be strictly positive (use fit_space='log10' for a free price)"
         )
+    require_distinct(
+        p,
+        3 if k is None else 2,
+        fit="exponential demand fit",
+        predictor="prices",
+        purpose=(
+            "to identify its 3 parameters" if k is None else "to fit a demand curve with k fixed"
+        ),
+    )
 
     q0_init = float(np.max(q))
     positive_p = p[p > 0.0]

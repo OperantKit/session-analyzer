@@ -133,3 +133,28 @@ def test_exponential_fit_matches_profiled_least_squares() -> None:
     fit = fit_exponential_gradient(list(_D), list(_R))
     assert fit.length_scale == pytest.approx(lam, rel=1e-5)
     assert fit.peak_response == pytest.approx(r0, rel=1e-5)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fit", [fit_gaussian_gradient, fit_exponential_gradient])
+@pytest.mark.parametrize("distance", [0.0, 10.0])
+def test_raises_when_distance_never_varies(fit, distance: float) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(
+        ValueError,
+        match=r"gradient fit requires at least 2 distinct distances "
+        r"to identify its 2 parameters; got 1$",
+    ):
+        fit([distance] * 3, [5.0, 6.0, 7.0])
+
+
+@pytest.mark.unit
+def test_accepts_two_distinct_distances() -> None:
+    distances = [0.0, 0.0, 10.0, 10.0]
+    gaussian = fit_gaussian_gradient(
+        distances, [50.0 * float(np.exp(-(d**2) / (2 * 8.0**2))) for d in distances]
+    )
+    assert gaussian.sigma == pytest.approx(8.0, rel=1e-4)
+    exponential = fit_exponential_gradient(
+        distances, [50.0 * float(np.exp(-d / 8.0)) for d in distances]
+    )
+    assert exponential.length_scale == pytest.approx(8.0, rel=1e-4)

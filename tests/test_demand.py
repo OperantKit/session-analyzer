@@ -216,3 +216,52 @@ def test_fit_reports_requested_pmax_definition() -> None:
 def test_compute_pmax_rejects_unknown_method() -> None:
     with pytest.raises(ValueError, match="method"):
         compute_pmax(1.0, 0.01, 2.0, method="lambert")  # type: ignore[arg-type]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fit_space", ["linear", "log10"])
+@pytest.mark.parametrize(
+    ("prices", "consumption", "k", "message"),
+    [
+        (
+            [2.0] * 3,
+            [10.0, 9.0, 11.0],
+            3.0,
+            "2 distinct prices to fit a demand curve with k fixed; got 1",
+        ),
+        (
+            [2.0] * 3,
+            [10.0, 9.0, 11.0],
+            None,
+            "3 distinct prices to identify its 3 parameters; got 1",
+        ),
+        (
+            [2.0, 2.0, 8.0, 8.0],
+            [10.0, 9.0, 5.0, 4.0],
+            None,
+            "3 distinct prices to identify its 3 parameters; got 2",
+        ),
+    ],
+)
+def test_raises_when_prices_do_not_identify_the_parameters(
+    fit_space: str, prices: list[float], consumption: list[float], k: float | None, message: str
+) -> None:
+    with pytest.raises(
+        ValueError, match=rf"exponential demand fit requires at least {message}$"
+    ):
+        fit_exponential_demand(prices, consumption, k=k, fit_space=fit_space)  # type: ignore[arg-type]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fit_space", ["linear", "log10"])
+def test_fixed_k_accepts_two_distinct_prices(fit_space: str) -> None:
+    """Two pairs of (q0, alpha) pass through these points exactly, near
+    (100, 0.001) and (539, 0.00115), so only the predictions are checked."""
+
+    def demand(price: float, q0: float, alpha: float) -> float:
+        return q0 * 10 ** (2.0 * (math.exp(-alpha * q0 * price) - 1.0))
+
+    prices = [1.0, 1.0, 10.0, 10.0]
+    consumption = [demand(p, 100.0, 0.001) for p in prices]
+    fit = fit_exponential_demand(prices, consumption, k=2.0, fit_space=fit_space)  # type: ignore[arg-type]
+    assert [demand(p, fit.q0, fit.alpha) for p in prices] == pytest.approx(consumption, rel=1e-4)

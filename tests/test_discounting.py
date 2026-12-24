@@ -131,3 +131,29 @@ def test_hyperboloid_is_myerson_green_form_not_rachlin_form() -> None:
     rachlin = [100.0 / (1.0 + 0.02 * d**0.6) for d in delays]
     fit_r = fit_hyperboloid_discounting(delays, rachlin, amount=100.0)
     assert fit_r.r_squared < 1.0 - 1e-6
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fit", [fit_hyperbolic_discounting, fit_hyperboloid_discounting])
+@pytest.mark.parametrize("delay", [10.0, 0.0])
+def test_raises_when_delay_never_varies(fit, delay: float) -> None:  # type: ignore[no-untyped-def]
+    with pytest.raises(
+        ValueError,
+        match=r"discounting fit requires at least 2 distinct delays "
+        r"to fit a discounting curve; got 1$",
+    ):
+        fit([delay] * 3, [50.0, 60.0, 40.0], amount=100.0)
+
+
+@pytest.mark.unit
+def test_accepts_two_distinct_delays() -> None:
+    delays = [5.0, 5.0, 40.0, 40.0]
+    hyperbolic = fit_hyperbolic_discounting(
+        delays, [100.0 / (1.0 + 0.05 * d) for d in delays], amount=100.0
+    )
+    assert hyperbolic.k == pytest.approx(0.05, rel=1e-6)
+    hyperboloid = fit_hyperboloid_discounting(
+        delays, [100.0 / (1.0 + 0.05 * d) ** 0.7 for d in delays], amount=100.0
+    )
+    assert hyperboloid.k == pytest.approx(0.05, rel=1e-4)
+    assert hyperboloid.s == pytest.approx(0.7, rel=1e-4)

@@ -133,3 +133,47 @@ def test_matches_statsmodels_binomial_glm(
     assert fit.mu == pytest.approx(mu, rel=1e-6)
     assert fit.sigma == pytest.approx(sigma, rel=1e-6)
     assert fit.log_likelihood == pytest.approx(ll, rel=1e-9)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("link", ["logit", "probit"])
+@pytest.mark.parametrize(
+    ("stimuli", "n_correct", "fit_lapse", "message"),
+    [
+        (
+            [2.0] * 3,
+            [3, 5, 8],
+            False,
+            "2 distinct stimulus levels to identify its 2 parameters; got 1",
+        ),
+        (
+            [2.0] * 3,
+            [3, 5, 8],
+            True,
+            "3 distinct stimulus levels to identify its 3 parameters; got 1",
+        ),
+        (
+            [2.0, 2.0, 4.0, 4.0],
+            [3, 4, 8, 9],
+            True,
+            "3 distinct stimulus levels to identify its 3 parameters; got 2",
+        ),
+    ],
+)
+def test_raises_when_stimulus_levels_do_not_identify_the_parameters(
+    link: str, stimuli: list[float], n_correct: list[int], fit_lapse: bool, message: str
+) -> None:
+    with pytest.raises(ValueError, match=rf"psychometric fit requires at least {message}$"):
+        fit_psychometric(
+            stimuli, n_correct, [10] * len(stimuli), link=link, fit_lapse=fit_lapse  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.unit
+def test_without_lapse_accepts_two_distinct_stimulus_levels() -> None:
+    """Two levels pin the logit line: 7/20 correct at 2 and 17/20 at 4."""
+    fit = fit_psychometric([2.0, 2.0, 4.0, 4.0], [3, 4, 8, 9], [10] * 4)
+    low, high = np.log(7 / 13), np.log(17 / 3)
+    sigma = 2.0 / (high - low)
+    assert fit.sigma == pytest.approx(sigma, rel=1e-5)
+    assert fit.mu == pytest.approx(2.0 - sigma * low, rel=1e-5)

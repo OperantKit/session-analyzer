@@ -36,6 +36,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class DiscriminationRatio:
@@ -150,6 +152,12 @@ def detect_peak_shift(
     classification_tolerance : float
         Threshold (as a fraction of ``|S+ - S-|``) below which the
         shift is classified as ``"none"``. Default 1 %.
+
+    Raises
+    ------
+    ValueError
+        If the lists differ in length, ``s_plus`` equals ``s_minus``, or
+        there are fewer than 3 points or 3 distinct stimulus values.
     """
     if len(stimulus_values) != len(response_rates):
         raise ValueError(
@@ -162,6 +170,13 @@ def detect_peak_shift(
 
     x = np.asarray(stimulus_values, dtype=np.float64)
     y = np.asarray(response_rates, dtype=np.float64)
+    require_distinct(
+        x,
+        3,
+        fit="peak-shift fit",
+        predictor="stimulus values",
+        purpose="to identify its 3 parameters",
+    )
 
     empirical_peak = float(x[int(np.argmax(y))])
     span = float(max(x) - min(x))

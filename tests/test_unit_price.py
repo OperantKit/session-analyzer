@@ -156,3 +156,35 @@ def test_cross_price_elasticity_recovers_power_law_exponent() -> None:
     fit = compute_cross_price_elasticity(prices_other=prices_b, consumption_target=q_a)
     assert fit.elasticity == pytest.approx(0.4, abs=1e-6)
     assert fit.relationship == "substitutes"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("prices", "consumption"),
+    [
+        ([2.0, 2.0, 2.0], [10.0, 9.0, 11.0]),
+        ([0.0, 2.0, 2.0], [12.0, 10.0, 9.0]),  # one distinct price left after filtering
+    ],
+)
+def test_raises_when_price_never_varies(prices: list[float], consumption: list[float]) -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"log-log fit requires at least 2 distinct unit prices "
+        r"to identify its 2 parameters; got 1 after filtering$",
+    ):
+        fit_unit_price_elasticity(unit_prices=prices, consumption=consumption)
+    with pytest.raises(
+        ValueError,
+        match=r"log-log fit requires at least 2 distinct prices of the other reinforcer "
+        r"to identify its 2 parameters; got 1 after filtering$",
+    ):
+        compute_cross_price_elasticity(prices_other=prices, consumption_target=consumption)
+
+
+@pytest.mark.unit
+def test_accepts_two_distinct_prices() -> None:
+    prices = [1.0, 1.0, 8.0, 8.0]
+    fit = fit_unit_price_elasticity(
+        unit_prices=prices, consumption=[20.0 * p**-0.5 for p in prices]
+    )
+    assert fit.elasticity == pytest.approx(-0.5, abs=1e-6)

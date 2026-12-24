@@ -160,3 +160,24 @@ def test_peak_shift_recovers_exact_gaussian_peak() -> None:
     assert r.shift_magnitude == pytest.approx(5.0, abs=1e-5)
     assert r.shift_direction == "away_from_s_minus"
     assert r.fitted_sigma == pytest.approx(15.0, abs=1e-5)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("stimuli", "rates", "count"),
+    [
+        ([550.0] * 3, [10.0, 20.0, 15.0], 1),
+        ([540.0, 540.0, 560.0, 560.0], [10.0, 12.0, 30.0, 32.0], 2),
+    ],
+)
+def test_peak_shift_raises_when_stimulus_values_do_not_identify_the_parameters(
+    stimuli: list[float], rates: list[float], count: int
+) -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"peak-shift fit requires at least 3 distinct stimulus values "
+        rf"to identify its 3 parameters; got {count}$",
+    ):
+        detect_peak_shift(
+            stimulus_values=stimuli, response_rates=rates, s_plus=550.0, s_minus=570.0
+        )

@@ -50,6 +50,8 @@ from typing import Sequence
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class HyperbolicDiscountingParameters:
@@ -128,6 +130,13 @@ def _validate_inputs(
     v = np.array(values, dtype=np.float64)
     if np.any(d < 0.0):
         raise ValueError("delays must be non-negative")
+    require_distinct(
+        d,
+        2,
+        fit="discounting fit",
+        predictor="delays",
+        purpose="to fit a discounting curve",
+    )
     return d, v
 
 
@@ -151,6 +160,12 @@ def fit_hyperbolic_discounting(
     Returns
     -------
     HyperbolicDiscountingParameters
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, a non-positive amount, a negative delay, or
+        fewer than 2 data points or 2 distinct delays.
     """
     d, v = _validate_inputs(delays, values, amount)
 
@@ -190,6 +205,12 @@ def fit_hyperboloid_discounting(
     Returns
     -------
     HyperboloidDiscountingParameters
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, a non-positive amount, a negative delay, or
+        fewer than 2 data points or 2 distinct delays.
     """
     d, v = _validate_inputs(delays, values, amount)
 

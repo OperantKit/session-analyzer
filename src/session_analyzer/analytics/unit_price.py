@@ -43,6 +43,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class UnitPriceElasticity:
@@ -118,12 +120,22 @@ def compute_unit_prices(prices: list[float], doses: list[float]) -> list[float]:
     return out
 
 
-def _log_log_fit(x: list[float], y: list[float]) -> tuple[float, float, float, int]:
+def _log_log_fit(
+    x: list[float], y: list[float], *, predictor: str
+) -> tuple[float, float, float, int]:
     valid = [(xi, yi) for xi, yi in zip(x, y, strict=False) if xi > 0.0 and yi > 0.0]
     if len(valid) < 2:
         raise ValueError("log-log fit requires at least 2 strictly positive pairs")
     log_x = np.log(np.asarray([v[0] for v in valid], dtype=np.float64))
     log_y = np.log(np.asarray([v[1] for v in valid], dtype=np.float64))
+    require_distinct(
+        log_x,
+        2,
+        fit="log-log fit",
+        predictor=predictor,
+        purpose="to identify its 2 parameters",
+        after_filtering=True,
+    )
     slope, intercept = np.polyfit(log_x, log_y, 1)
     pred = slope * log_x + intercept
     ss_res = float(np.sum((log_y - pred) ** 2))
@@ -139,14 +151,16 @@ def fit_unit_price_elasticity(
 ) -> UnitPriceElasticity:
     """Fit the log-log own-price elasticity.
 
-    Pairs with non-positive price or consumption are dropped.
+    Pairs with non-positive price or consumption are dropped. Raises
+    ``ValueError`` if fewer than 2 pairs, or fewer than 2 distinct unit
+    prices, remain.
     """
     if len(unit_prices) != len(consumption):
         raise ValueError(
             f"unit_prices and consumption must have the same length "
             f"({len(unit_prices)} vs {len(consumption)})"
         )
-    slope, intercept, r2, n = _log_log_fit(unit_prices, consumption)
+    slope, intercept, r2, n = _log_log_fit(unit_prices, consumption, predictor="unit prices")
     abs_slope = abs(slope)
     return UnitPriceElasticity(
         elasticity=round(slope, 6),
@@ -175,12 +189,20 @@ def compute_cross_price_elasticity(
     independence_band : float
         Half-width around 0 within which the elasticity is classified
         as ``"independent"`` (default ±0.05).
+
+    Raises
+    ------
+    ValueError
+        If the lists differ in length, or if fewer than 2 pairs, or fewer
+        than 2 distinct prices, remain after dropping non-positive pairs.
     """
     if len(prices_other) != len(consumption_target):
         raise ValueError(
             "prices_other and consumption_target must have the same length"
         )
-    slope, intercept, r2, n = _log_log_fit(prices_other, consumption_target)
+    slope, intercept, r2, n = _log_log_fit(
+        prices_other, consumption_target, predictor="prices of the other reinforcer"
+    )
     if abs(slope) <= independence_band:
         relationship = "independent"
     elif slope > 0:

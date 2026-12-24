@@ -33,6 +33,8 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.stats import norm
 
+from session_analyzer._identifiability import require_distinct
+
 
 LinkType = Literal["logit", "probit"]
 
@@ -118,6 +120,13 @@ def fit_psychometric(
     Returns
     -------
     PsychometricFit
+
+    Raises
+    ------
+    ValueError
+        On invalid counts, ``link`` or ``gamma``, length mismatch, fewer
+        than 3 rows, or fewer than 2 distinct stimulus levels (3 when
+        ``fit_lapse`` is True).
     """
     if link not in ("logit", "probit"):
         raise ValueError(f"link must be 'logit' or 'probit', got {link!r}")
@@ -139,6 +148,15 @@ def fit_psychometric(
         raise ValueError(
             "require 0 <= n_correct[i] <= n_total[i] and n_total[i] > 0"
         )
+
+    n_params = 3 if fit_lapse else 2
+    require_distinct(
+        x,
+        n_params,
+        fit="psychometric fit",
+        predictor="stimulus levels",
+        purpose=f"to identify its {n_params} parameters",
+    )
 
     mu_init = float(np.median(x))
     sigma_init = max(float(np.std(x)), 1e-6)

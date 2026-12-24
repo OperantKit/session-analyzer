@@ -41,6 +41,8 @@ from typing import Sequence
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class GaussianGradientParameters:
@@ -123,6 +125,13 @@ def _validate(
         raise ValueError("distances must be non-negative")
     if np.any(r < 0.0):
         raise ValueError("responses must be non-negative")
+    require_distinct(
+        d,
+        2,
+        fit="gradient fit",
+        predictor="distances",
+        purpose="to identify its 2 parameters",
+    )
     return d, r
 
 
@@ -142,6 +151,12 @@ def fit_gaussian_gradient(
     Returns
     -------
     GaussianGradientParameters
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, negative inputs, or fewer than 3 data points
+        or 2 distinct distances.
     """
     d, r = _validate(distances, responses)
     r0_init = float(r.max()) if r.max() > 0.0 else 1.0
@@ -181,6 +196,12 @@ def fit_exponential_gradient(
     Returns
     -------
     ExponentialGradientParameters
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, negative inputs, or fewer than 3 data points
+        or 2 distinct distances.
     """
     d, r = _validate(distances, responses)
     r0_init = float(r.max()) if r.max() > 0.0 else 1.0
