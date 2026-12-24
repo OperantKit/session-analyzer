@@ -3,7 +3,7 @@
 [← カタログ目次](index.md) · [English](../../en/analyses/stimulus-control.md)
 
 弁別刺激制御：般化勾配、S+ / S- 弁別、混合訓練後の peak shift、
-信号検出理論による感度・バイアス分解。
+信号検出理論による感度・バイアス分解、忘却関数。
 
 ---
 
@@ -59,3 +59,14 @@
 - **引用** — Wichmann, F. A., & Hill, N. J. (2001). The psychometric function: I. Fitting, sampling, and goodness of fit. *Perception & Psychophysics*, 63(8), 1293-1313. <https://doi.org/10.3758/BF03194544>
 
 ![ロジスティック心理測定 fit と閾値マーカ](../../assets/figures/psychometric.png)
+
+### `analyze_forgetting` — `ForgettingFunction`
+
+- **テーマ** — 遅延見本合わせでは、見本の消灯から比較刺激の提示までの保持間隔が長いほど正答が減る。忘却関数はこれを、保持間隔 0 での弁別性 (`log_d0`) と忘却の速さ (`b`) に分ける。入力は 1 試行に 1 つで、予定した保持間隔、選択が正答だったか、(任意で) どちらの見本を出したか。
+- **式** — 見本ごとの正答数と誤答数から `log d = 0.5 · log10[(c1 / e1) · (c2 / e2)]` (White, 1985, 式 1)。`log d = log d0 · exp(−b · t)` を最小二乗で当てはめる (式 3)
+- **見本を渡さないとき** — 全試行の `log10(c / e)` を使う。log d と等しいのは反応の偏りが無いときだけ (White, 2001)。
+- **度数が 0 のとき** — ある保持間隔で、見本の一方に誤答 (または正答) が 1 つも無いと log d は存在せず、`ValueError` になる。その保持間隔を除くか、`correction=0.5` で全度数に 0.5 を足す (Harper & White, 1997 と White, 2001 の方法)。補正すると母数の値が変わる。
+- **決まらない入力** — 保持間隔が 1 種類だけ、全試行が正答または全試行が誤答、log d が 1 つの保持間隔のほかで 0 のときは `ValueError`。保持間隔 2 種類は受け付けるが、`r_squared` は必ず 1 になる。
+- **出力** — `ForgettingFunction(points=(RetentionIntervalPoint(retention_interval=0.5, n_trials=320, n_correct=306, proportion_correct=0.956, log_d=1.344), ...), fit=ForgettingFit(log_d0=1.510, b=0.233, r_squared=0.952, rss=0.051, n=5))` (White, 1985 の条件 A の個体 T1)
+- **log d から** — `fit_forgetting_function(retention_intervals, log_d)` は、群平均など計算済みの値に当てはめる。
+- **引用** — White, K. G. (1985). Characteristics of forgetting functions in delayed matching to sample. *J. Exp. Anal. Behav.*, 44(1), 15-34. <https://doi.org/10.1901/jeab.1985.44-15> / White, K. G. (2001). Forgetting functions. *Anim. Learn. Behav.*, 29(3), 193-207. <https://doi.org/10.3758/BF03192887> / Harper, D. N., & White, K. G. (1997). Retroactive interference and rate of forgetting in delayed matching-to-sample performance. *Anim. Learn. Behav.*, 25(2), 158-164. <https://doi.org/10.3758/BF03199053>

@@ -37,7 +37,7 @@ experiment.
    within-session dynamics.
 5. [Stimulus control](stimulus-control.md) — generalization gradients
    (Gaussian / exponential), discrimination ratio, peak shift, signal
-   detection theory (d', c, β, ROC).
+   detection theory (d', c, β, ROC), forgetting functions.
 6. [Persistence & extinction](persistence-and-extinction.md) —
    behavioral momentum, Kaplan-Meier survival, resurgence (3-phase),
    renewal (ABA / ABC / AAB).

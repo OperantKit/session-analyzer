@@ -30,7 +30,7 @@
 4. [時間制御](temporal.md) — peak procedure (率関数・面積の和・binned・MLE)、
    セッション内ダイナミクス。
 5. [刺激性制御](stimulus-control.md) — 般化勾配 (Gaussian / 指数)、
-   discrimination ratio、peak shift、信号検出理論 (d', c, β, ROC)。
+   discrimination ratio、peak shift、信号検出理論 (d', c, β, ROC)、忘却関数。
 6. [持続性・消去](persistence-and-extinction.md) — 行動モーメンタム、
    Kaplan-Meier 生存、resurgence (3 相)、renewal (ABA / ABC / AAB)。
 7. [Pavlovian](pavlovian.md) — tracking index (sign- / goal-tracking)、

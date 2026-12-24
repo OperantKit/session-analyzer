@@ -3,8 +3,8 @@
 [← Catalog index](index.md) · [日本語版](../../ja/analyses/stimulus-control.md)
 
 Discriminative-stimulus control: generalization gradients, S+ vs S-
-discrimination, peak-shift after intermixed training, and
-signal-detection sensitivity / bias.
+discrimination, peak-shift after intermixed training,
+signal-detection sensitivity / bias, and forgetting functions.
 
 ---
 
@@ -60,3 +60,14 @@ signal-detection sensitivity / bias.
 - **Reference** — Wichmann, F. A., & Hill, N. J. (2001). The psychometric function: I. Fitting, sampling, and goodness of fit. *Perception & Psychophysics*, 63(8), 1293-1313. <https://doi.org/10.3758/BF03194544>
 
 ![Logistic psychometric fit with threshold marker](../../assets/figures/psychometric.png)
+
+### `analyze_forgetting` — `ForgettingFunction`
+
+- **Theme** — In delayed matching to sample, accuracy falls as the retention interval between sample offset and comparison onset grows. The forgetting function separates two things: discriminability at a retention interval of zero (`log_d0`) and the rate of forgetting (`b`). Input is one entry per trial: the scheduled retention interval, whether the choice was correct, and (optional) which sample was shown.
+- **Equation** — `log d = 0.5 · log10[(c1 / e1) · (c2 / e2)]` from the correct and error choices after each sample (White, 1985, Eq. 1); `log d = log d0 · exp(−b · t)` fitted by least squares (Eq. 3)
+- **Without samples** — `log10(c / e)` over all trials is used. It equals log d only if there is no response bias (White, 2001).
+- **Zero counts** — log d does not exist when a sample has no errors (or no correct choices) at a retention interval, and the function raises `ValueError`. Leave that retention interval out, or pass `correction=0.5` to add 0.5 to every count, as Harper & White (1997) and White (2001) did. The correction changes the parameters.
+- **Not determined** — A single retention interval, every trial correct or every trial wrong, and log d of zero beyond one retention interval raise `ValueError`. Two retention intervals are accepted; `r_squared` is then 1 by construction.
+- **Output** — `ForgettingFunction(points=(RetentionIntervalPoint(retention_interval=0.5, n_trials=320, n_correct=306, proportion_correct=0.956, log_d=1.344), ...), fit=ForgettingFit(log_d0=1.510, b=0.233, r_squared=0.952, rss=0.051, n=5))` for bird T1 in condition A of White (1985)
+- **From log d** — `fit_forgetting_function(retention_intervals, log_d)` fits values that are already computed, such as group means.
+- **References** — White, K. G. (1985). Characteristics of forgetting functions in delayed matching to sample. *J. Exp. Anal. Behav.*, 44(1), 15-34. <https://doi.org/10.1901/jeab.1985.44-15> — White, K. G. (2001). Forgetting functions. *Anim. Learn. Behav.*, 29(3), 193-207. <https://doi.org/10.3758/BF03192887> — Harper, D. N., & White, K. G. (1997). Retroactive interference and rate of forgetting in delayed matching-to-sample performance. *Anim. Learn. Behav.*, 25(2), 158-164. <https://doi.org/10.3758/BF03199053>

@@ -2,7 +2,7 @@
 
 [日本語版](../ja/modules.md)
 
-Every module in `session_analyzer.analytics` (49 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
+Every module in `session_analyzer.analytics` (50 modules), plus the two cumulative-record plots in `session_analyzer.visualizer`, with the source each one cites. For the equations and example output of the main analyses, see the [analysis catalog](analyses/index.md).
 
 ## Plots (`session_analyzer.visualizer`)
 
@@ -45,6 +45,7 @@ Every module in `session_analyzer.analytics` (49 modules), plus the two cumulati
 | `stimulus_control` | Discrimination ratio and peak shift | Hanson (1959); Annau & Kamin (1961) |
 | `signal_detection` | Signal detection theory (d', c, β, A', B'') and ROC / AUC | Green & Swets (1966); Hautus (1995) |
 | `psychometric` | Psychometric-function fit (logit / probit) | Wichmann & Hill (2001) |
+| `forgetting` | Forgetting function of delayed matching to sample: log d by retention interval and its exponential fit | White (1985, 2001); Harper & White (1997) |
 | `ddm` | EZ-diffusion model parameter recovery | Wagenmakers, van der Maas, & Grasman (2007) |
 | `momentum` | Resistance to change / behavioral momentum | Nevin (1992) |
 | `survival` | Kaplan-Meier survival / extinction curves | Kaplan & Meier (1958) |
@@ -84,6 +85,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Green, D. M., & Swets, J. A. (1966). *Signal detection theory and psychophysics*. Wiley.
 - Guttman, N., & Kalish, H. I. (1956). Discriminability and stimulus generalization. *Journal of Experimental Psychology*, 51(1), 79-88. https://doi.org/10.1037/h0046219
 - Hanson, H. M. (1959). Effects of discrimination training on stimulus generalization. *Journal of Experimental Psychology*, 58(5), 321-334. https://doi.org/10.1037/h0042606
+- Harper, D. N., & White, K. G. (1997). Retroactive interference and rate of forgetting in delayed matching-to-sample performance. *Animal Learning & Behavior*, 25(2), 158-164. https://doi.org/10.3758/BF03199053
 - Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated values of d'. *Behavior Research Methods, Instruments, & Computers*, 27(1), 46-51. https://doi.org/10.3758/BF03203619
 - Herrnstein, R. J. (1970). On the law of effect. *Journal of the Experimental Analysis of Behavior*, 13(2), 243-266. https://doi.org/10.1901/jeab.1970.13-243
 - Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of reinforcement. *Journal of the Experimental Analysis of Behavior*, 1(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
@@ -123,5 +125,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Sutton, R. S. (1988). Learning to predict by the methods of temporal differences. *Machine Learning*, 3(1), 9-44. https://doi.org/10.1007/BF00115009
 - Towse, J. N., & Neil, D. (1998). Analyzing human random generation behavior: A review of methods used and a computer program for describing performance. *Behavior Research Methods, Instruments, & Computers*, 30(4), 583-591. https://doi.org/10.3758/BF03209475
 - Wagenmakers, E.-J., van der Maas, H. L. J., & Grasman, R. P. P. P. (2007). An EZ-diffusion model for response time and accuracy. *Psychonomic Bulletin & Review*, 14(1), 3-22. https://doi.org/10.3758/BF03194023
+- White, K. G. (1985). Characteristics of forgetting functions in delayed matching to sample. *Journal of the Experimental Analysis of Behavior*, 44(1), 15-34. https://doi.org/10.1901/jeab.1985.44-15
+- White, K. G. (2001). Forgetting functions. *Animal Learning & Behavior*, 29(3), 193-207. https://doi.org/10.3758/BF03192887
 - Wichmann, F. A., & Hill, N. J. (2001). The psychometric function: I. Fitting, sampling, and goodness of fit. *Perception & Psychophysics*, 63(8), 1293-1313. https://doi.org/10.3758/BF03194544
 - Wyckoff, L. B. (1952). The role of observing responses in discrimination learning. Part I. *Psychological Review*, 59(6), 431-442. https://doi.org/10.1037/h0053932

@@ -93,6 +93,13 @@ from .discounting import (
     fit_hyperbolic_discounting,
     fit_hyperboloid_discounting,
 )
+from .forgetting import (
+    ForgettingFit,
+    ForgettingFunction,
+    RetentionIntervalPoint,
+    analyze_forgetting,
+    fit_forgetting_function,
+)
 from .generalization import (
     ExponentialGradientParameters,
     GaussianGradientParameters,
@@ -238,6 +245,8 @@ __all__ = [
     "ExclusiveChoiceResult",
     "ExponentialGradientParameters",
     "ExtinctionBurstResult",
+    "ForgettingFit",
+    "ForgettingFunction",
     "GaussianGradientParameters",
     "GaussianHMMFit",
     "HMMSegment",
@@ -276,6 +285,7 @@ __all__ = [
     "CompoundTrialRecord",
     "RescorlaWagnerParameters",
     "ResurgenceMetrics",
+    "RetentionIntervalPoint",
     "RunMetrics",
     "ScalarPropertyTest",
     "ScalarTimingResult",
@@ -314,6 +324,7 @@ __all__ = [
     "analyze_avoidance",
     "analyze_bouts",
     "analyze_clock_drift",
+    "analyze_forgetting",
     "analyze_fr_runs",
     "analyze_lag_variability",
     "analyze_latencies",
@@ -371,6 +382,7 @@ __all__ = [
     "fit_ez_diffusion",
     "fit_exponential_demand",
     "fit_exponential_gradient",
+    "fit_forgetting_function",
     "fit_gaussian_gradient",
     "fit_gaussian_hmm",
     "fit_hierarchical_gml",
