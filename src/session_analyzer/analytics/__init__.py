@@ -1,6 +1,6 @@
 """Analytics modules: bout decomposition, matching-law fitting, choice
 allocation, response latency, progressive-ratio breakpoint detection,
-delay discounting, demand-curve fitting, single-alternative hyperbola,
+delay and probability discounting, demand-curve fitting, single-alternative hyperbola,
 resistance-to-change (behavioral momentum), and aversive control
 (free-operant avoidance and punishment)."""
 
@@ -89,8 +89,12 @@ from .td_learning import TDLearningTrace, simulate_td_zero
 from .demand import DemandParameters, fit_exponential_demand
 from .discounting import (
     HyperbolicDiscountingParameters,
+    HyperbolicProbabilityDiscountingParameters,
     HyperboloidDiscountingParameters,
+    NonsystematicDiscountingCheck,
+    check_nonsystematic_discounting,
     fit_hyperbolic_discounting,
+    fit_hyperbolic_probability_discounting,
     fit_hyperboloid_discounting,
 )
 from .forgetting import (
@@ -281,6 +285,7 @@ __all__ = [
     "HMMSegment",
     "HierarchicalGMLFit",
     "HyperbolicDiscountingParameters",
+    "HyperbolicProbabilityDiscountingParameters",
     "HyperboloidDiscountingParameters",
     "IRTAutocorrelation",
     "IRTBreakpointResult",
@@ -333,6 +338,7 @@ __all__ = [
     "TauURow",
     "TauUTable",
     "NonOverlapResult",
+    "NonsystematicDiscountingCheck",
     "nap",
     "nonoverlap",
     "pnd",
@@ -381,6 +387,7 @@ __all__ = [
     "assess_scalar_property",
     "bin_response_rates",
     "check_cod_compliance",
+    "check_nonsystematic_discounting",
     "compute_block_entropy",
     "compute_conditional_entropy",
     "compute_cross_elasticity_matrix",
@@ -428,6 +435,7 @@ __all__ = [
     "fit_gaussian_hmm",
     "fit_hierarchical_gml",
     "fit_hyperbolic_discounting",
+    "fit_hyperbolic_probability_discounting",
     "fit_hyperboloid_discounting",
     "fit_killeen_law",
     "fit_matching_with_induction",

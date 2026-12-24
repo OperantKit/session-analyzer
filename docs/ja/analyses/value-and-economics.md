@@ -57,6 +57,36 @@
 
 ![双曲割引曲線](../../assets/figures/delay_discounting.png)
 
+### 確率割引 — `HyperbolicProbabilityDiscountingParameters`
+
+- **テーマ** — 強化子を得る確率が下がると、主観的価値がどう低下するか。Rachlin, Raineri, & Cross (1991) は、遅延割引の双曲線で遅延が入る位置に、得られないほうのオッズ (odds against) `Θ` を置く。`h = 1` なら価値は期待値 `p·V` に等しく、`h > 1` なら期待値より低く、`h < 1` なら高い。
+- **式** — `v = V / (1 + h·Θ)`、`Θ = (1 / p) - 1`
+- **入力** — 確率は 0 と 1 の間の割合で渡す。0・1・百分率は `ValueError` になる。`p = 0` では `Θ` が定まらず、`p = 1` の扱いは出典に記載がない。
+- **出力** — `HyperbolicProbabilityDiscountingParameters(h=2.02, r_squared=0.9999, n=3)`
+- **引用** — Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *JEAB*, 55(2), 233-244. <https://doi.org/10.1901/jeab.1991.55-233>
+
+### 割引データの非系統性 — `NonsystematicDiscountingCheck`
+
+- **テーマ** — 無差異点に割引が現れているかを、モデルの当てはまりではなく点そのものから判定する。最長の遅延での価値が、最短の遅延での価値より額の 10% 以上低くなっていなければ、`criterion_2` が `True` になる。データは取り除かない。除外するかどうかは使う側が決める。
+- **判定しないもの** — Johnson & Bickel (2008) は、2 つの基準のどちらかに当たるデータを非系統的とする。基準 1 (次の遅延で価値が額の 20% を超えて上がる) は判定しないので、`criterion_2=False` だけでは系統的なデータとは言えない。
+- **閾値** — 10% は、最長の遅延が 25 年のデータで著者が選んだ値で、ほかの実験では別の値が適切なこともあると著者は述べている。遅延が短い実験では、ほとんど割り引かないデータも妥当でありうる。`criterion_2_threshold` で変えられる。
+- **確率割引** — `delays` に odds against `(1 / p) - 1` を渡す。
+- **出力** — `NonsystematicDiscountingCheck(criterion_2=True)`
+- **引用** — Johnson, M. W., & Bickel, W. K. (2008). An algorithm for identifying nonsystematic delay-discounting data. *Experimental and Clinical Psychopharmacology*, 16(3), 264-274. <https://doi.org/10.1037/1064-1297.16.3.264>
+
+```python
+from session_analyzer.analytics import (
+    check_nonsystematic_discounting,
+    fit_hyperbolic_probability_discounting,
+)
+
+fit_hyperbolic_probability_discounting([0.9, 0.5, 0.1], [82, 33, 5], amount=100)
+# HyperbolicProbabilityDiscountingParameters(h=2.02, r_squared=0.9999, n=3)
+
+check_nonsystematic_discounting([1, 7, 30, 90], [95, 95, 94, 93], amount=100)
+# NonsystematicDiscountingCheck(criterion_2=True)
+```
+
 ### Adjusting 無差異点 — `IndifferencePoint`
 
 - **テーマ** — *adjusting-amount*(または *adjusting-delay*) 手続き (Mazur, 1987) では、titration 対象の次元が被験体の即時 / 遅延選好に応じて増減する。被験体が無差異になる値に収束する。`IndifferencePoint` は trailing 安定窓の平均と安定フラグを返す。

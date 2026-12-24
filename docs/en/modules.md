@@ -38,7 +38,7 @@ Every module in `session_analyzer.analytics` (55 modules), plus the two cumulati
 | `demand` | Exponential demand-curve fit with P_max / O_max | Hursh & Silberberg (2008) |
 | `unit_price` | Unit-price and cross-price elasticity | Hursh (1980); Hursh & Roma (2013) |
 | `cross_elasticity_matrix` | Multi-good cross-elasticity matrix | Hursh & Roma (2013) |
-| `discounting` | Delay-discounting fits | Mazur (1987); Rachlin (2006) |
+| `discounting` | Delay- and probability-discounting fits; Criterion 2 for nonsystematic data | Mazur (1987); Rachlin (2006); Rachlin, Raineri, & Cross (1991); Johnson & Bickel (2008) |
 | `indifference` | Adjusting indifference point | Mazur (1987) |
 | `monetary_choice` | Scoring of the Monetary Choice Questionnaire: k, consistency, and k per reward magnitude | Kaplan et al. (2016); Kirby, Petry, & Bickel (1999) |
 | `peak` | Peak-procedure analysis: peak time and peak rate of a rate function; start and stop of a trial by summed areas, three-state MLE, or the highest bin | Roberts (1981); Balcı & Freestone (2020) |
@@ -109,6 +109,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Hursh, S. R., & Roma, P. G. (2013). Behavioral economics and empirical public policy. *Journal of the Experimental Analysis of Behavior*, 99(1), 98-124. https://doi.org/10.1002/jeab.7
 - Hursh, S. R., & Silberberg, A. (2008). Economic demand and essential value. *Psychological Review*, 115(1), 186-198. https://doi.org/10.1037/0033-295X.115.1.186
 - Kaplan, B. A., Amlung, M., Reed, D. D., Jarmolowicz, D. P., McKerchar, T. L., & Lemley, S. M. (2016). Automating scoring of delay discounting for the 21- and 27-item Monetary Choice Questionnaires. *The Behavior Analyst*, 39(2), 293-304. https://doi.org/10.1007/s40614-016-0070-9
+- Johnson, M. W., & Bickel, W. K. (2008). An algorithm for identifying nonsystematic delay-discounting data. *Experimental and Clinical Psychopharmacology*, 16(3), 264-274. https://doi.org/10.1037/1064-1297.16.3.264
 - Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 53(282), 457-481. https://doi.org/10.1080/01621459.1958.10501452
 - Killeen, P. R. (1994). Mathematical principles of reinforcement. *Behavioral and Brain Sciences*, 17(1), 105-135. https://doi.org/10.1017/S0140525X00033628
 - Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. https://doi.org/10.1037/0096-3445.128.1.78
@@ -128,6 +129,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Rabiner, L. R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. *Proceedings of the IEEE*, 77(2), 257-286. https://doi.org/10.1109/5.18626
 - Rachlin, H. (2006). Notes on discounting. *Journal of the Experimental Analysis of Behavior*, 85(3), 425-435. https://doi.org/10.1901/jeab.2006.85-05
 - Reed, D. D., & Azulay, R. L. (2011). A Microsoft Excel 2010 based tool for calculating interobserver agreement. *Behavior Analysis in Practice*, 4(2), 45-52. https://doi.org/10.1007/BF03391783
+- Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *Journal of the Experimental Analysis of Behavior*, 55(2), 233-244. https://doi.org/10.1901/jeab.1991.55-233
 - Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64-99). Appleton-Century-Crofts.
 - Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: a method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods*, 66(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
 - Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.1065

@@ -30,8 +30,8 @@ experiment.
    law, single-alternative hyperbola, choice allocation, concurrent-
    chains prediction, time-allocation matching, reversal learning.
 3. [Value & economics](value-and-economics.md) — progressive-ratio
-   breakpoint, exponential demand, delay discounting, unit-price /
-   cross-price elasticity, adjusting indifference point, Monetary
+   breakpoint, exponential demand, delay and probability discounting,
+   unit-price / cross-price elasticity, adjusting indifference point, Monetary
    Choice Questionnaire.
 4. [Temporal](temporal.md) — peak procedure (rate function, summed areas,
    binned, MLE),

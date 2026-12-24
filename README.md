@@ -148,7 +148,7 @@ These are aids to visual inspection; deciding whether an effect was demonstrated
 | `schneider_segment` | `not-retrieved` | Schneider (1969) | — | breakpoint table not retrieved; recovers an exact two-line record |
 | `time_matching` | `not-retrieved` | Baum & Rachlin (1969) | `numpy.polyfit` | data table not retrieved; equals least squares and `matching` |
 | `demand` | `properties` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R), P_max only | recovers known parameters; the log10 fit equals SciPy least squares; approximate and exact P_max equal the beezdemand README output (Pmaxd 8.453799, Omaxd 22.63159) |
-| `discounting` | `properties` | Myerson & Green (1995) | — | recovers known k and s; reduces to the hyperbola at s = 1 |
+| `discounting` | `properties` | Myerson & Green (1995) | — | recovers known k, s, and h; reduces to the hyperbola at s = 1 and to the expected value at h = 1 |
 | `visual_analysis` | `properties` | Kratochwill et al. (2010) | — | level, trend, variability, immediacy and overlap by hand |
 | `bout` | `properties` | Shull, Gaynor & Grimes (2001) | — | recovers a known two-component mixture (estimator differs from the original log-survivor method) |
 | `breakpoint` | `properties` | Richardson & Roberts (1996) | — | last completed ratio on the published ratio series, threshold included |

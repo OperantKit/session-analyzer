@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 
 from session_analyzer.analytics.discounting import (
     HyperbolicDiscountingParameters,
+    HyperbolicProbabilityDiscountingParameters,
     HyperboloidDiscountingParameters,
+    NonsystematicDiscountingCheck,
+    check_nonsystematic_discounting,
     fit_hyperbolic_discounting,
+    fit_hyperbolic_probability_discounting,
     fit_hyperboloid_discounting,
 )
 
@@ -157,3 +163,165 @@ def test_accepts_two_distinct_delays() -> None:
     )
     assert hyperboloid.k == pytest.approx(0.05, rel=1e-4)
     assert hyperboloid.s == pytest.approx(0.7, rel=1e-4)
+
+
+# --- Probability discounting -------------------------------------------------
+#
+# Rachlin, Raineri, & Cross (1991), Equation 5:
+#   v = V / (1 + h * theta),  theta = (1 / p) - 1  (odds against).
+
+
+@pytest.mark.unit
+def test_probability_fit_returns_h_of_one_for_expected_values() -> None:
+    """At h = 1 the equation reduces to the expected value p * V."""
+    result = fit_hyperbolic_probability_discounting(
+        [0.95, 0.5, 0.05], [950.0, 500.0, 50.0], amount=1000.0
+    )
+
+    assert isinstance(result, HyperbolicProbabilityDiscountingParameters)
+    assert result.h == pytest.approx(1.0, rel=1e-6)
+    assert result.r_squared == pytest.approx(1.0, abs=1e-9)
+    assert result.n == 3
+
+
+@pytest.mark.unit
+def test_probability_fit_matches_values_worked_out_by_hand() -> None:
+    """h = 2: p = 0.5 has odds against 1, so 1000 / 3; p = 0.1 has odds
+    against 9, so 1000 / 19."""
+    result = fit_hyperbolic_probability_discounting(
+        [0.5, 0.1], [1000.0 / 3.0, 1000.0 / 19.0], amount=1000.0
+    )
+    assert result.h == pytest.approx(2.0, rel=1e-6)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("h_true", [0.01, 0.3, 1.6, 10.0, 100.0])
+@pytest.mark.parametrize("amount", [1.0, 1000.0, 1e6])
+def test_probability_fit_recovers_h(h_true: float, amount: float) -> None:
+    probabilities = [0.95, 0.9, 0.7, 0.5, 0.3, 0.1, 0.05]
+    values = [amount * p / (p + h_true * (1.0 - p)) for p in probabilities]
+    result = fit_hyperbolic_probability_discounting(probabilities, values, amount=amount)
+    assert result.h == pytest.approx(h_true, rel=1e-4)
+
+
+@pytest.mark.unit
+def test_probability_fit_equals_delay_fit_on_odds_against() -> None:
+    probabilities = [0.9, 0.7, 0.5, 0.3, 0.1]
+    values = [90.0, 60.0, 45.0, 20.0, 9.0]
+    odds_against = [(1.0 / p) - 1.0 for p in probabilities]
+
+    by_probability = fit_hyperbolic_probability_discounting(probabilities, values, amount=100.0)
+    by_odds = fit_hyperbolic_discounting(odds_against, values, amount=100.0)
+
+    assert by_probability.h == pytest.approx(by_odds.k, rel=1e-5)
+    assert by_probability.r_squared == pytest.approx(by_odds.r_squared, abs=1e-8)
+
+
+@pytest.mark.unit
+def test_probability_result_fields_follow_the_delay_result() -> None:
+    delay_fields = [f.name for f in dataclasses.fields(HyperbolicDiscountingParameters)]
+    fields = [f.name for f in dataclasses.fields(HyperbolicProbabilityDiscountingParameters)]
+    assert fields == ["h", *delay_fields[1:]]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("bad", [0.0, 1.0, -0.1, 1.5, 50.0, float("nan")])
+def test_probability_outside_the_open_interval_raises(bad: float) -> None:
+    with pytest.raises(ValueError, match="between 0 and 1"):
+        fit_hyperbolic_probability_discounting([0.5, bad], [50.0, 40.0], amount=100.0)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("probabilities", "values", "amount", "message"),
+    [
+        ([0.5, 0.1], [50.0], 100.0, "same length"),
+        ([0.5], [50.0], 100.0, "at least 2"),
+        ([0.5, 0.5], [50.0, 40.0], 100.0, "distinct"),
+        ([0.5, 0.1], [50.0, 10.0], 0.0, "positive"),
+        ([0.5, 0.1], [50.0, 10.0], float("nan"), "positive"),
+        ([0.5, 0.1], [50.0, float("nan")], 100.0, "finite"),
+    ],
+)
+def test_probability_fit_rejects_unusable_input(
+    probabilities: list[float], values: list[float], amount: float, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        fit_hyperbolic_probability_discounting(probabilities, values, amount=amount)
+
+
+# --- Nonsystematic data ------------------------------------------------------
+#
+# Johnson & Bickel (2008), Criterion 2: the last indifference point is not
+# lower than the first by at least 10% of the larger later reward.
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ([95.0, 95.0, 94.0, 93.0], True),  # falls by 2
+        ([95.0, 60.0, 40.0, 10.0], False),  # falls by 85
+        ([95.0, 90.0, 88.0, 85.0], False),  # falls by exactly 10
+        ([95.0, 90.0, 88.0, 85.1], True),  # falls by 9.9
+        ([20.0, 50.0, 80.0, 95.0], True),  # rises
+        ([95.0, 20.0, 20.0, 94.0], True),  # only the first and last count
+    ],
+)
+def test_criterion_2_compares_first_and_last(values: list[float], expected: bool) -> None:
+    result = check_nonsystematic_discounting([1.0, 7.0, 30.0, 90.0], values, amount=100.0)
+    assert isinstance(result, NonsystematicDiscountingCheck)
+    assert result.criterion_2 is expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("amount", [1.0, 100.0, 1000.0])
+def test_a_fall_of_exactly_the_threshold_is_not_flagged(amount: float) -> None:
+    """0.9 - 0.8 is slightly below 0.1 in binary floating point."""
+    result = check_nonsystematic_discounting(
+        [1.0, 7.0], [0.9 * amount, 0.8 * amount], amount=amount
+    )
+    assert result.criterion_2 is False
+
+
+@pytest.mark.unit
+def test_check_orders_the_points_by_delay_and_keeps_the_input() -> None:
+    delays, values = [90.0, 1.0, 30.0], [10.0, 95.0, 40.0]
+    result = check_nonsystematic_discounting(delays, values, amount=100.0)
+    assert result.criterion_2 is False
+    assert (delays, values) == ([90.0, 1.0, 30.0], [10.0, 95.0, 40.0])
+
+
+@pytest.mark.unit
+def test_criterion_2_threshold_is_adjustable() -> None:
+    delays, values = [1.0, 7.0], [95.0, 80.0]  # falls by 15
+    assert not check_nonsystematic_discounting(delays, values, amount=100.0).criterion_2
+    assert check_nonsystematic_discounting(
+        delays, values, amount=100.0, criterion_2_threshold=0.2
+    ).criterion_2
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("delays", "values", "amount", "threshold", "message"),
+    [
+        ([1.0, 7.0], [95.0], 100.0, 0.1, "same length"),
+        ([1.0], [95.0], 100.0, 0.1, "at least 2"),
+        ([1.0, 1.0], [95.0, 80.0], 100.0, 0.1, "distinct"),
+        ([-1.0, 1.0], [95.0, 80.0], 100.0, 0.1, "non-negative"),
+        ([1.0, float("nan")], [95.0, 80.0], 100.0, 0.1, "finite"),
+        ([1.0, 7.0], [95.0, float("nan")], 100.0, 0.1, "finite"),
+        ([1.0, 7.0], [95.0, 80.0], 0.0, 0.1, "positive"),
+        ([1.0, 7.0], [95.0, 80.0], float("nan"), 0.1, "positive"),
+        ([1.0, 7.0], [95.0, 80.0], 100.0, -0.1, "criterion_2_threshold"),
+        ([1.0, 7.0], [95.0, 80.0], 100.0, 10.0, "criterion_2_threshold"),
+        ([1.0, 7.0], [95.0, 80.0], 100.0, float("nan"), "criterion_2_threshold"),
+    ],
+)
+def test_check_rejects_unusable_input(
+    delays: list[float], values: list[float], amount: float, threshold: float, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        check_nonsystematic_discounting(
+            delays, values, amount=amount, criterion_2_threshold=threshold
+        )

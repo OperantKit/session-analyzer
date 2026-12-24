@@ -148,7 +148,7 @@ analytics の 55 本のうち、公表値と一致 9 本、独立な参照実装
 | `schneider_segment` | `not-retrieved` | Schneider (1969) | — | breakpoint の表は本文未取得。正確な 2 直線の記録から回復 |
 | `time_matching` | `not-retrieved` | Baum & Rachlin (1969) | `numpy.polyfit` | データの表は本文未取得。最小二乗・`matching` と一致 |
 | `demand` | `properties` | Hursh & Silberberg (2008); Kaplan et al. (2019) | beezdemand (R)、P_max のみ | 既知のパラメータを回復。log10 の当てはめは SciPy の最小二乗と一致。近似と厳密の P_max は beezdemand README の出力 (Pmaxd 8.453799、Omaxd 22.63159) と一致 |
-| `discounting` | `properties` | Myerson & Green (1995) | — | 既知の k と s を回復。s = 1 で双曲線に一致 |
+| `discounting` | `properties` | Myerson & Green (1995) | — | 既知の k・s・h を回復。s = 1 で双曲線、h = 1 で期待値に一致 |
 | `visual_analysis` | `properties` | Kratochwill et al. (2010) | — | 水準・傾向・変動・即時性・重なりを手計算 |
 | `bout` | `properties` | Shull, Gaynor & Grimes (2001) | — | 既知の 2 成分混合を回復 (原著の対数生存法とは推定法が違う) |
 | `breakpoint` | `properties` | Richardson & Roberts (1996) | — | 公表の比率列の上で最後に完了した比率 (閾値ちょうどを含む) |

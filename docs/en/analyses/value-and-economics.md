@@ -58,6 +58,36 @@ indifference between two options sits.
 
 ![Hyperbolic discount curve](../../assets/figures/delay_discounting.png)
 
+### Probability discounting — `HyperbolicProbabilityDiscountingParameters`
+
+- **Theme** — How a reinforcer's subjective value falls as it becomes less likely. Rachlin, Raineri, and Cross (1991) put the odds against receiving it, `Θ`, where the delay hyperbola has delay. `h = 1` values an outcome at its expected value `p·V`; `h > 1` values it below that, `h < 1` above it.
+- **Equation** — `v = V / (1 + h·Θ)`, `Θ = (1 / p) - 1`
+- **Input** — Probabilities as proportions strictly between 0 and 1; 0, 1, and percentages raise `ValueError`. `Θ` is undefined at `p = 0`, and the source reports no treatment of `p = 1`.
+- **Output** — `HyperbolicProbabilityDiscountingParameters(h=2.02, r_squared=0.9999, n=3)`
+- **Reference** — Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *JEAB*, 55(2), 233-244. <https://doi.org/10.1901/jeab.1991.55-233>
+
+### Nonsystematic discounting data — `NonsystematicDiscountingCheck`
+
+- **Theme** — Whether indifference points show discounting at all, judged from the points and not from the fit of a model. `criterion_2` is `True` when the value at the longest delay is not lower than the value at the shortest delay by at least 10% of the amount. The function removes no data; whether to exclude them is up to you.
+- **Not checked** — Johnson and Bickel (2008) call data nonsystematic when either of two criteria is met. Criterion 1, a rise from one delay to the next by more than 20% of the amount, is not checked, so `criterion_2=False` alone does not mean that the data are systematic.
+- **Threshold** — The authors chose 10% for data whose longest delay was 25 years and note that other values may suit other experiments. With short delays, little discounting can be valid. Change it with `criterion_2_threshold`.
+- **Probability discounting** — Pass the odds against, `(1 / p) - 1`, as `delays`.
+- **Output** — `NonsystematicDiscountingCheck(criterion_2=True)`
+- **Reference** — Johnson, M. W., & Bickel, W. K. (2008). An algorithm for identifying nonsystematic delay-discounting data. *Experimental and Clinical Psychopharmacology*, 16(3), 264-274. <https://doi.org/10.1037/1064-1297.16.3.264>
+
+```python
+from session_analyzer.analytics import (
+    check_nonsystematic_discounting,
+    fit_hyperbolic_probability_discounting,
+)
+
+fit_hyperbolic_probability_discounting([0.9, 0.5, 0.1], [82, 33, 5], amount=100)
+# HyperbolicProbabilityDiscountingParameters(h=2.02, r_squared=0.9999, n=3)
+
+check_nonsystematic_discounting([1, 7, 30, 90], [95, 95, 94, 93], amount=100)
+# NonsystematicDiscountingCheck(criterion_2=True)
+```
+
 ### Adjusting indifference point — `IndifferencePoint`
 
 - **Theme** — In an *adjusting-amount* (or *adjusting-delay*) procedure (Mazur, 1987), the dimension being titrated is incremented or decremented as a function of the subject's choice between an immediate and a delayed reinforcer. The procedure converges on the value at which the subject is indifferent. `IndifferencePoint` returns the mean over a trailing stable window plus a stability flag.

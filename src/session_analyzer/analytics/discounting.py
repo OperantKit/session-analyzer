@@ -1,6 +1,6 @@
-"""Delay-discounting model fitting.
+"""Delay- and probability-discounting fits, and a check for nonsystematic data.
 
-Two standard models are provided:
+Two standard models of delay discounting are provided:
 
 - **Hyperbolic** (Mazur, 1987): ``V = A / (1 + k * D)``
 - **Hyperboloid** (Myerson & Green, 1995; Green & Myerson, 2004):
@@ -21,6 +21,14 @@ is performed on the raw (V, D) pairs via non-linear least squares
 ``A`` need not equal ``V(0)`` exactly in the data (useful when the
 zero-delay value is itself a psychometric estimate).
 
+Probability discounting uses the hyperbola of Rachlin, Raineri, and Cross
+(1991, Equation 5): ``v = V / (1 + h * theta)``, where ``theta`` is the
+odds against receiving the reinforcer, ``(1 / p) - 1``.
+
+:func:`check_nonsystematic_discounting` applies Criterion 2 of Johnson and
+Bickel (2008) to the indifference points themselves, without fitting a
+model.
+
 References
 ----------
 Mazur, J. E. (1987). An adjusting procedure for studying delayed
@@ -40,10 +48,20 @@ Green, L., & Myerson, J. (2004). A discounting framework for choice
 Rachlin, H. (2006). Notes on discounting. *Journal of the Experimental
     Analysis of Behavior*, *85*(3), 425-435.
     https://doi.org/10.1901/jeab.2006.85-05
+
+Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and
+    delay. *Journal of the Experimental Analysis of Behavior*, *55*(2),
+    233-244. https://doi.org/10.1901/jeab.1991.55-233
+
+Johnson, M. W., & Bickel, W. K. (2008). An algorithm for identifying
+    nonsystematic delay-discounting data. *Experimental and Clinical
+    Psychopharmacology*, *16*(3), 264-274.
+    https://doi.org/10.1037/1064-1297.16.3.264
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -94,6 +112,42 @@ class HyperboloidDiscountingParameters:
     n: int
 
 
+@dataclass(frozen=True)
+class HyperbolicProbabilityDiscountingParameters:
+    """Rachlin, Raineri, & Cross (1991) probability-discounting fit result.
+
+    Attributes
+    ----------
+    h : float
+        Discounting rate per unit of odds against. ``h = 1`` values an
+        outcome at its expected value ``p * V``; ``h > 1`` values it below
+        that, ``h < 1`` above it.
+    r_squared : float
+        Coefficient of determination of the non-linear fit.
+    n : int
+        Number of (probability, value) pairs used for the fit.
+    """
+
+    h: float
+    r_squared: float
+    n: int
+
+
+@dataclass(frozen=True)
+class NonsystematicDiscountingCheck:
+    """Result of :func:`check_nonsystematic_discounting`.
+
+    Attributes
+    ----------
+    criterion_2 : bool
+        ``True`` when the data meet Criterion 2 of Johnson & Bickel (2008):
+        the last indifference point is not lower than the first by at least
+        the threshold.
+    """
+
+    criterion_2: bool
+
+
 def _hyperbolic(delay: np.ndarray, k: float, amount: float) -> np.ndarray:
     return amount / (1.0 + k * delay)
 
@@ -138,6 +192,29 @@ def _validate_inputs(
         purpose="to fit a discounting curve",
     )
     return d, v
+
+
+def _validate_points(
+    predictors: Sequence[float],
+    values: Sequence[float],
+    amount: float,
+    *,
+    predictor: str,
+) -> tuple[np.ndarray, np.ndarray]:
+    if len(predictors) != len(values):
+        raise ValueError(
+            f"{predictor} and values must have the same length "
+            f"(got {len(predictors)} and {len(values)})"
+        )
+    if not (math.isfinite(amount) and amount > 0.0):
+        raise ValueError(f"amount must be positive and finite, got {amount}")
+    if len(predictors) < 2:
+        raise ValueError(f"at least 2 data points are required, got {len(predictors)}")
+    x = np.array(predictors, dtype=np.float64)
+    v = np.array(values, dtype=np.float64)
+    if not np.all(np.isfinite(v)):
+        raise ValueError("values must be finite")
+    return x, v
 
 
 def fit_hyperbolic_discounting(
@@ -229,3 +306,123 @@ def fit_hyperboloid_discounting(
         r_squared=_r_squared(v, predicted),
         n=len(d),
     )
+
+
+def fit_hyperbolic_probability_discounting(
+    probabilities: Sequence[float],
+    values: Sequence[float],
+    *,
+    amount: float,
+) -> HyperbolicProbabilityDiscountingParameters:
+    """Fit ``v = V / (1 + h * theta)`` with ``theta = (1 / p) - 1``.
+
+    This is Equation 5 of Rachlin, Raineri, & Cross (1991); ``theta`` is the
+    odds against receiving the reinforcer.
+
+    Parameters
+    ----------
+    probabilities : sequence of float
+        Probability of the reinforcer for each value, as a proportion
+        strictly between 0 and 1. The odds against are undefined at 0. The
+        source reports no treatment of 1, so 1 is rejected too.
+    values : sequence of float
+        Subjective (indifference-point) values for each probability.
+    amount : float
+        Amount ``V`` of the probabilistic reinforcer (strictly positive).
+
+    Returns
+    -------
+    HyperbolicProbabilityDiscountingParameters
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, a non-positive or non-finite amount, a
+        probability outside the open interval (0, 1), a non-finite value, or
+        fewer than 2 data points or 2 distinct probabilities.
+    """
+    p, v = _validate_points(probabilities, values, amount, predictor="probabilities")
+    if not np.all((p > 0.0) & (p < 1.0)):
+        raise ValueError("probabilities must be strictly between 0 and 1")
+    if len(np.unique(p)) < 2:
+        raise ValueError("probabilities must contain at least 2 distinct values")
+
+    odds_against = (1.0 / p) - 1.0
+    popt, _ = curve_fit(
+        lambda theta, h: _hyperbolic(theta, h, amount),
+        odds_against,
+        v,
+        p0=[1.0],
+        maxfev=10_000,
+    )
+    h = float(popt[0])
+    return HyperbolicProbabilityDiscountingParameters(
+        h=h,
+        r_squared=_r_squared(v, _hyperbolic(odds_against, h, amount)),
+        n=len(p),
+    )
+
+
+def check_nonsystematic_discounting(
+    delays: Sequence[float],
+    values: Sequence[float],
+    *,
+    amount: float,
+    criterion_2_threshold: float = 0.1,
+) -> NonsystematicDiscountingCheck:
+    """Apply Criterion 2 of Johnson & Bickel (2008) to indifference points.
+
+    The data meet the criterion when the value at the longest delay is not
+    lower than the value at the shortest delay by at least
+    ``criterion_2_threshold * amount``. A fall of exactly that size does not
+    meet it.
+
+    Johnson & Bickel (2008) call data nonsystematic when either of two
+    criteria is met. Criterion 1, a rise from one delay to the next by more
+    than 20% of the amount, is **not** checked here, so ``False`` does not
+    by itself mean that the data are systematic.
+
+    No point is removed, and nothing is decided about excluding the data.
+    The authors chose 10% by inspecting data whose longest delay was 25
+    years and note that other values, or dropping the criterion, may suit
+    other experiments; with short delays, little discounting can be valid.
+
+    Parameters
+    ----------
+    delays : sequence of float
+        Delays (non-negative, all distinct, in any order). For probability
+        discounting, pass the odds against, ``(1 / p) - 1``.
+    values : sequence of float
+        Subjective (indifference-point) values for each delay.
+    amount : float
+        Undiscounted amount (strictly positive).
+    criterion_2_threshold : float, optional
+        Smallest expected fall, as a proportion of ``amount`` from 0 to 1.
+
+    Returns
+    -------
+    NonsystematicDiscountingCheck
+
+    Raises
+    ------
+    ValueError
+        On length mismatch, a non-positive or non-finite amount, a negative,
+        repeated, or non-finite delay, a non-finite value, fewer than 2 data
+        points, or a threshold outside 0 to 1.
+    """
+    d, v = _validate_points(delays, values, amount, predictor="delays")
+    if not np.all(np.isfinite(d)):
+        raise ValueError("delays must be finite")
+    if np.any(d < 0.0):
+        raise ValueError("delays must be non-negative")
+    if len(np.unique(d)) < len(d):
+        raise ValueError("delays must be distinct")
+    if not 0.0 <= criterion_2_threshold <= 1.0:
+        raise ValueError(f"criterion_2_threshold must be from 0 to 1, got {criterion_2_threshold}")
+
+    fall = float(v[np.argmin(d)] - v[np.argmax(d)])
+    required = criterion_2_threshold * amount
+    # A fall equal to the threshold can come out slightly smaller in binary
+    # floating point (0.9 - 0.8 < 0.1).
+    reaches = fall >= required or math.isclose(fall, required, abs_tol=1e-9 * amount)
+    return NonsystematicDiscountingCheck(criterion_2=not reaches)

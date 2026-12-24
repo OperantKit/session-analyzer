@@ -25,7 +25,7 @@
    単一選択肢双曲線、選択配分、concurrent-chains 予測、
    時間配分マッチング、逆転学習。
 3. [価値・行動経済学](value-and-economics.md) — Progressive-Ratio
-   breakpoint、指数需要曲線、遅延割引、unit-price / cross-price 弾力性、
+   breakpoint、指数需要曲線、遅延割引と確率割引、unit-price / cross-price 弾力性、
    adjusting 無差異点、Monetary Choice Questionnaire。
 4. [時間制御](temporal.md) — peak procedure (率関数・面積の和・binned・MLE)、
    セッション内ダイナミクス。
