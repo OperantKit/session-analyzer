@@ -105,3 +105,23 @@ def test_agrees_with_response_matching_and_polyfit() -> None:
     assert fit.bias == pytest.approx(gml.bias, abs=1e-6)
     assert fit.sensitivity == pytest.approx(slope, abs=1e-6)
     assert fit.bias == pytest.approx(intercept, abs=1e-6)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("times", "reinforcers"),
+    [
+        ([1.0, 2.0, 4.0], [2.0, 2.0, 2.0]),
+        # The only other reinforcement ratio belongs to a dropped pair.
+        ([1.0, 2.0, 0.0], [2.0, 2.0, 4.0]),
+    ],
+)
+def test_time_matching_raises_when_reinforcement_ratio_never_varies(
+    times: list[float], reinforcers: list[float]
+) -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"time-allocation matching fit requires at least 2 distinct reinforcement "
+        r"ratios to identify its 2 parameters; got 1 after filtering",
+    ):
+        estimate_time_matching_parameters(times, reinforcers)

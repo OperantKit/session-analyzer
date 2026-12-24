@@ -230,3 +230,57 @@ def test_single_obs_gml_hand_computation() -> None:
     assert a == pytest.approx(math.log(3.0) / math.log(4.0), rel=1e-12)
     assert a == pytest.approx(0.7924812503605781, rel=1e-12)
     assert b == pytest.approx(1.0, abs=1e-12)
+
+
+# --- Predictors that do not identify the parameters ----------------------
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("responses", "reinforcers"),
+    [
+        ([1.0, 2.0, 4.0], [2.0, 2.0, 2.0]),
+        # The only other reinforcement ratio belongs to a dropped pair.
+        ([1.0, 2.0, 0.0], [2.0, 2.0, 4.0]),
+    ],
+)
+def test_gml_raises_when_reinforcement_ratio_never_varies(
+    responses: list[float], reinforcers: list[float]
+) -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"GML fitting requires at least 2 distinct reinforcement ratios "
+        r"to identify its 2 parameters; got 1 after filtering",
+    ):
+        estimate_matching_parameters(responses, reinforcers)
+
+
+@pytest.mark.unit
+def test_gml_accepts_two_distinct_reinforcement_ratios() -> None:
+    """Replicated conditions: the line passes through the mean log ratios."""
+    fit = estimate_matching_parameters([1.0, 4.0, 4.0, 4.0], [1.0, 1.0, 4.0, 4.0])
+    assert fit.sensitivity == pytest.approx(0.5, abs=1e-6)
+    assert fit.bias == pytest.approx(math.log(2.0), abs=1e-6)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("rate", [10.0, 0.0])
+def test_single_alternative_raises_when_reinforcement_rate_never_varies(rate: float) -> None:
+    from session_analyzer.analytics.matching import fit_single_alternative_matching
+
+    with pytest.raises(
+        ValueError,
+        match=r"single-alternative matching fit requires at least 2 distinct "
+        r"reinforcement rates to identify its 2 parameters; got 1 after filtering",
+    ):
+        fit_single_alternative_matching([rate] * 3, [30.0, 40.0, 50.0])
+
+
+@pytest.mark.unit
+def test_single_alternative_accepts_two_distinct_rates() -> None:
+    from session_analyzer.analytics.matching import fit_single_alternative_matching
+
+    # B = 60 R / (R + 10) at R = 10 and R = 50, each observed twice.
+    fit = fit_single_alternative_matching([10.0, 10.0, 50.0, 50.0], [30.0, 30.0, 50.0, 50.0])
+    assert fit.k == pytest.approx(60.0, rel=1e-4)
+    assert fit.r_e == pytest.approx(10.0, rel=1e-4)

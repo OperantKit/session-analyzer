@@ -84,3 +84,23 @@ def test_wrong_delta_recovers_same_beta_and_gamma() -> None:
         assert fit.a * fit.delta == pytest.approx(a * delta, rel=1e-5)
         assert fit.k / fit.delta == pytest.approx(k / delta, rel=1e-5)
         assert fit.r_squared == pytest.approx(1.0, abs=1e-9)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("rate", [10.0, 0.0])
+def test_raises_when_reinforcement_rate_never_varies(rate: float) -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"Killeen MPR fit requires at least 2 distinct reinforcement rates "
+        r"to identify its 2 parameters; got 1 after filtering",
+    ):
+        fit_killeen_law([rate] * 3, [30.0, 40.0, 50.0], delta=0.3)
+
+
+@pytest.mark.unit
+def test_accepts_two_distinct_rates() -> None:
+    k, a, delta = 2.0, 0.5, 0.02
+    rs = [1.0, 1.0, 100.0, 100.0]
+    fit = fit_killeen_law(rs, [_killeen(r, k, a, delta) for r in rs], delta=delta)
+    assert fit.k == pytest.approx(k, rel=1e-4)
+    assert fit.a == pytest.approx(a, rel=1e-4)

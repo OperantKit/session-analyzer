@@ -145,7 +145,10 @@ def fit_matching_with_induction(
     ValueError
         If the input sequences have inconsistent lengths or fewer than
         three valid (positive, paired) observations remain after
-        filtering.
+        filtering, or if the remaining conditions do not separate the
+        three terms (log ratio, constant, induction term). Two distinct
+        ratios never do; neither do ``1/r``, ``1`` and ``r``, where the
+        induction term is proportional to the log ratio.
     """
     inputs = (
         responses_ratios,
@@ -179,6 +182,15 @@ def fit_matching_with_induction(
     log_r = np.log(np.array([reinforcement_ratios[i] for i in valid], dtype=np.float64))
     r1 = np.array([reinforcement_rates_1[i] for i in valid], dtype=np.float64)
     r2 = np.array([reinforcement_rates_2[i] for i in valid], dtype=np.float64)
+
+    design = np.column_stack((log_r, np.ones_like(log_r), (r1 - r2) / (r1 + r2)))
+    rank = int(np.linalg.matrix_rank(design))
+    if rank < 3:
+        raise ValueError(
+            "matching-with-induction fit requires conditions that vary the reinforcement "
+            "ratio and the induction term independently; the design matrix has rank "
+            f"{rank}, 3 needed"
+        )
 
     def _model(x_dummy: np.ndarray, a: float, log_b: float, w: float) -> np.ndarray:
         del x_dummy  # log_r / r1 / r2 are captured from the enclosing scope.

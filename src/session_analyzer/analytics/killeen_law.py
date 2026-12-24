@@ -35,6 +35,8 @@ from typing import Sequence
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class KilleenLawParameters:
@@ -90,8 +92,8 @@ def fit_killeen_law(
     Raises
     ------
     ValueError
-        On length mismatch, ``delta <= 0``, or fewer than 2 valid
-        pairs.
+        On length mismatch, ``delta <= 0``, fewer than 2 valid pairs, or
+        fewer than 2 distinct reinforcement rates among them.
     """
     if delta <= 0.0:
         raise ValueError(f"delta must be positive, got {delta}")
@@ -113,6 +115,15 @@ def fit_killeen_law(
 
     r_arr = np.array([p[0] for p in pairs], dtype=np.float64)
     b_arr = np.array([p[1] for p in pairs], dtype=np.float64)
+
+    require_distinct(
+        r_arr,
+        2,
+        fit="Killeen MPR fit",
+        predictor="reinforcement rates",
+        purpose="to identify its 2 parameters",
+        after_filtering=True,
+    )
 
     asymptote_estimate = (
         float(b_arr.max()) * 1.2 if b_arr.max() > 0.0 else 1.0

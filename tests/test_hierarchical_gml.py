@@ -122,3 +122,34 @@ def test_interval_half_width_uses_statsmodels_standard_error() -> None:
     half_b = (fit.bias_ci[1] - fit.bias_ci[0]) / 2.0
     assert half_a == pytest.approx(1.96 * 0.026802582760442815, rel=1e-4)
     assert half_b == pytest.approx(1.96 * 0.04110633445735158, rel=1e-4)
+
+
+# ---------------------------------------------------------------------------
+# Inputs that do not identify the parameters
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.unit
+def test_raises_on_fewer_observations_than_parameters() -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"hierarchical GML requires at least 5 observations across subjects "
+        r"to identify its 5 parameters; got 4",
+    ):
+        fit_hierarchical_gml(
+            {"A": [0.1, 0.9], "B": [-0.1, 0.7]},
+            {"A": [0.0, 1.0], "B": [0.0, 1.0]},
+        )
+
+
+@pytest.mark.unit
+def test_raises_when_reinforcement_ratio_never_varies() -> None:
+    with pytest.raises(
+        ValueError,
+        match=r"hierarchical GML requires at least 2 distinct log reinforcement ratios "
+        r"to identify the group sensitivity and bias; got 1",
+    ):
+        fit_hierarchical_gml(
+            {"A": [0.1, 0.5, 0.9], "B": [-0.1, 0.4, 0.7]},
+            {"A": [0.7, 0.7, 0.7], "B": [0.7, 0.7, 0.7]},
+        )

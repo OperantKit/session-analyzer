@@ -50,6 +50,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class MatchingParameters:
@@ -107,7 +109,8 @@ def estimate_matching_parameters(
     ------
     ValueError
         If the two input lists have different lengths, or if fewer than
-        two valid (positive, paired) data points remain after filtering
+        two valid (positive, paired) data points, or fewer than two
+        distinct reinforcement ratios, remain after filtering
         non-positive ratios.
     """
     if len(responses_ratios) != len(reinforcement_ratios):
@@ -130,6 +133,15 @@ def estimate_matching_parameters(
 
     y = np.log(np.array([responses_ratios[i] for i in valid_indices], dtype=np.float64))
     x = np.log(np.array([reinforcement_ratios[i] for i in valid_indices], dtype=np.float64))
+
+    require_distinct(
+        x,
+        2,
+        fit="GML fitting",
+        predictor="reinforcement ratios",
+        purpose="to identify its 2 parameters",
+        after_filtering=True,
+    )
 
     popt, _pcov = curve_fit(generalized_matching_law, x, y, p0=[1.0, 0.0])
     a, log_b = float(popt[0]), float(popt[1])
@@ -196,8 +208,9 @@ def fit_single_alternative_matching(
     Raises
     ------
     ValueError
-        If input lengths differ, or if fewer than 2 pairs remain after
-        filtering out pairs with negative values.
+        If input lengths differ, or if fewer than 2 pairs, or fewer than
+        2 distinct reinforcement rates, remain after filtering out pairs
+        with negative values.
     """
     if len(reinforcement_rates) != len(response_rates):
         raise ValueError(
@@ -218,6 +231,15 @@ def fit_single_alternative_matching(
 
     r_arr = np.array([p[0] for p in pairs], dtype=np.float64)
     b_arr = np.array([p[1] for p in pairs], dtype=np.float64)
+
+    require_distinct(
+        r_arr,
+        2,
+        fit="single-alternative matching fit",
+        predictor="reinforcement rates",
+        purpose="to identify its 2 parameters",
+        after_filtering=True,
+    )
 
     k_init = float(b_arr.max()) * 1.2 if b_arr.max() > 0.0 else 1.0
     r_e_init = float(np.median(r_arr)) if r_arr.size else 1.0

@@ -41,6 +41,8 @@ import numpy as np
 from scipy.linalg import solve_triangular
 from scipy.optimize import minimize
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class HierarchicalGMLFit:
@@ -134,7 +136,9 @@ def fit_hierarchical_gml(
     ValueError
         If the two mappings declare different subject sets, lengths
         differ for any subject, fewer than 2 subjects are supplied,
-        or any subject has fewer than 2 observations.
+        any subject has fewer than 2 observations, there are fewer than
+        5 observations in total (the model has 5 parameters), or the
+        reinforcement ratio is the same in every observation.
     """
     if set(log_response_ratios.keys()) != set(log_reinforcement_ratios.keys()):
         raise ValueError(
@@ -164,6 +168,19 @@ def fit_hierarchical_gml(
         xs.append(x)
         ys.append(y)
         n_obs_total += int(x.size)
+
+    if n_obs_total < 5:
+        raise ValueError(
+            "hierarchical GML requires at least 5 observations across subjects "
+            f"to identify its 5 parameters; got {n_obs_total}"
+        )
+    require_distinct(
+        np.concatenate(xs),
+        2,
+        fit="hierarchical GML",
+        predictor="log reinforcement ratios",
+        purpose="to identify the group sensitivity and bias",
+    )
 
     init = np.array([1.0, 0.0, np.log(0.3), np.log(0.3), np.log(0.2)])
     result = minimize(

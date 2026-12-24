@@ -157,3 +157,44 @@ def test_recovers_known_parameters_over_wide_ratio_range() -> None:
     assert fit.bias == pytest.approx(0.15, abs=1e-6)
     assert fit.induction_weight == pytest.approx(0.5, abs=1e-6)
     assert fit.r_squared == pytest.approx(1.0, abs=1e-9)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("ratios", "rank"),
+    [
+        ([2.0, 2.0, 2.0], 1),
+        ([0.5, 0.5, 4.0, 4.0], 2),
+        # Three distinct ratios, but symmetric about 1: the induction term is
+        # proportional to the log ratio at -x, 0 and x.
+        ([1 / 3, 1.0, 3.0], 2),
+    ],
+)
+def test_raises_when_conditions_do_not_separate_the_three_terms(
+    ratios: list[float], rank: int
+) -> None:
+    with pytest.raises(ValueError, match=rf"design matrix has rank {rank}, 3 needed"):
+        fit_matching_with_induction(
+            responses_ratios=[1.0, 1.5, 3.0, 3.5][: len(ratios)],
+            reinforcement_ratios=ratios,
+            reinforcement_rates_1=[r * 10.0 for r in ratios],
+            reinforcement_rates_2=[10.0] * len(ratios),
+        )
+
+
+@pytest.mark.unit
+def test_accepts_three_asymmetric_conditions() -> None:
+    ratios = [1 / 9, 1.0, 3.0]
+    b = np.exp(
+        predict_log_ratio_with_induction(
+            np.log(ratios), np.array(ratios), np.ones(3), a=0.8, log_b=0.15, w=0.5
+        )
+    )
+    fit = fit_matching_with_induction(
+        responses_ratios=list(b),
+        reinforcement_ratios=ratios,
+        reinforcement_rates_1=ratios,
+        reinforcement_rates_2=[1.0] * 3,
+    )
+    assert fit.sensitivity == pytest.approx(0.8, abs=1e-5)
+    assert fit.induction_weight == pytest.approx(0.5, abs=1e-5)

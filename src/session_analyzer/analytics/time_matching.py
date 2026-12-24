@@ -30,6 +30,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import curve_fit
 
+from session_analyzer._identifiability import require_distinct
+
 
 @dataclass(frozen=True)
 class TimeMatchingParameters:
@@ -76,8 +78,9 @@ def estimate_time_matching_parameters(
     Raises
     ------
     ValueError
-        If lengths differ or fewer than 2 strictly-positive paired
-        ratios remain after filtering.
+        If lengths differ, or if fewer than 2 strictly-positive paired
+        ratios, or fewer than 2 distinct reinforcement ratios, remain
+        after filtering.
     """
     if len(time_ratios) != len(reinforcement_ratios):
         raise ValueError(
@@ -98,6 +101,15 @@ def estimate_time_matching_parameters(
 
     y = np.log(np.asarray([t for t, _ in valid], dtype=np.float64))
     x = np.log(np.asarray([r for _, r in valid], dtype=np.float64))
+
+    require_distinct(
+        x,
+        2,
+        fit="time-allocation matching fit",
+        predictor="reinforcement ratios",
+        purpose="to identify its 2 parameters",
+        after_filtering=True,
+    )
 
     popt, _ = curve_fit(_line, x, y, p0=[1.0, 0.0])
     a, log_b = float(popt[0]), float(popt[1])
