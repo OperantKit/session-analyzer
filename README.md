@@ -86,7 +86,7 @@ session-analyzer single-case cases.csv --plot cases.png
 session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
-The analysis subcommands print JSON, except `clock-drift`, which prints a table and a warning when the drift is beyond `--threshold-ppm`. CSV inputs need the columns `delay,value` (`discounting`), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options.
+The analysis subcommands print JSON, except `clock-drift`, which prints a table and a warning when the drift is beyond `--threshold-ppm`. CSV inputs need the columns `delay,value` (`discounting`), `price,consumption` (`demand`), or `phase,value` with an optional `case` column (`single-case`, rows in session order). `session-analyzer <subcommand> --help` lists the options. A file that cannot be used (a value that is not a number, a file that is not an OKL log, a log without responses given to `plot` or `diff-plot`) is reported on one line on standard error. The exit status is 1 when its content is the problem, and 2 when a file cannot be opened or an option is wrong.
 
 ### Single-case designs
 

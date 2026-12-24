@@ -86,7 +86,7 @@ session-analyzer single-case cases.csv --plot cases.png
 session-analyzer clock-drift session.txt --threshold-ppm 150
 ```
 
-分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。
+分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
 
 ### 単一事例デザイン
 

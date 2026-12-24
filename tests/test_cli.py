@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import errno
 import json
+import os
+import warnings
 from pathlib import Path
 
 import pytest
@@ -170,7 +173,7 @@ def test_unknown_subcommand_rejected() -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize(
     "argv",
-    [["plot"], ["diff-plot", "--irt-threshold", "5"], ["latency"], ["breakpoint"]],
+    [["plot"], ["diff-plot", "--irt-threshold", "5"], ["latency"], ["breakpoint"], ["clock-drift"]],
     ids=lambda argv: argv[0],
 )
 def test_missing_log_is_a_one_line_error(
@@ -183,6 +186,175 @@ def test_missing_log_is_a_one_line_error(
     captured = capsys.readouterr()
     assert captured.err == f"error: {log}: no such file\n"
     assert captured.out == ""
+
+
+def _assert_one_line_error(
+    capsys: pytest.CaptureFixture[str], argv: list[str], expected: str, *, code: int = 1
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(argv)
+    captured = capsys.readouterr()
+    assert exc_info.value.code == code
+    assert captured.err == f"{expected}\n"
+    assert captured.out == ""
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "argv", [["plot"], ["diff-plot", "--irt-threshold", "5"]], ids=lambda argv: argv[0]
+)
+@pytest.mark.parametrize("content", ["empty file", "header only", "no responses"])
+def test_plot_of_a_log_without_responses_says_no_figure_was_written(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str], content: str
+) -> None:
+    log = tmp_path / "s.txt"
+    if content == "empty file":
+        log.write_text("")
+    elif content == "header only":
+        _write_log(log, [])
+    else:
+        _write_log(
+            log,
+            [
+                {"timestamp": 0.0, "type": "session_start"},
+                {"timestamp": 1.0, "type": "reinforcer_start"},
+            ],
+        )
+    missing = "responses" if content == "no responses" else "events"
+    output = tmp_path / "e.png"
+    _assert_one_line_error(
+        capsys,
+        [*argv, str(log), "--output", str(output)],
+        f"error: {log}: no {missing} in the log; {output} was not written",
+    )
+    assert not output.exists()
+
+
+@pytest.mark.integration
+def test_plot_of_an_empty_log_is_an_error_even_when_the_output_exists(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log, output = tmp_path / "s.txt", tmp_path / "e.png"
+    log.write_text("")
+    output.write_text("figure of an earlier session")
+    _assert_one_line_error(
+        capsys,
+        ["plot", str(log), "-o", str(output)],
+        f"error: {log}: no events in the log; {output} was not written",
+    )
+    assert output.read_text() == "figure of an earlier session"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("argv", "body", "message"),
+    [
+        (
+            ["discounting", "--amount", "100"],
+            "delay,value\n1,95\n",
+            "discounting fits require at least 2 data points, got 1",
+        ),
+        (
+            ["demand", "--k", "3.0"],
+            "price,consumption\n1,10\n2,0\n4,0\n",
+            "consumption must be strictly positive",
+        ),
+        (
+            ["discounting", "--amount", "100"],
+            "delay,value\n1,95\n7,abc\n30,50\n",
+            "line 3: value 'abc' is not a number",
+        ),
+        (
+            ["discounting", "--amount", "100"],
+            "delay,value\n1,95\n7\n30,50\n",
+            "line 3: value '' is not a number",
+        ),
+        (
+            ["demand"],
+            "price,consumption\n1,10\ninf,8\n4,3\n",
+            "line 3: price 'inf' is not finite",
+        ),
+    ],
+    ids=["one point", "zero consumption", "text", "missing cell", "infinite"],
+)
+def test_unusable_csv_values_are_a_one_line_error(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    argv: list[str],
+    body: str,
+    message: str,
+) -> None:
+    csv_path = tmp_path / "bad.csv"
+    csv_path.write_text(body)
+    _assert_one_line_error(
+        capsys, [argv[0], str(csv_path), *argv[1:]], f"error: {csv_path}: {message}"
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "argv",
+    [["plot"], ["diff-plot", "--irt-threshold", "5"], ["latency"], ["breakpoint"], ["clock-drift"]],
+    ids=lambda argv: argv[0],
+)
+def test_file_that_is_not_an_okl_log_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    other = tmp_path / "d.csv"
+    other.write_text("delay,value\n1,95\n")
+    _assert_one_line_error(
+        capsys,
+        [*argv, str(other)],
+        f"error: {other}: expected '# OKL v1' as first line, got 'delay,value'",
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "argv",
+    [["discounting", "--amount", "100"], ["demand"], ["single-case"]],
+    ids=lambda argv: argv[0],
+)
+def test_missing_csv_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    csv_path = tmp_path / "absent.csv"
+    _assert_one_line_error(
+        capsys,
+        [argv[0], str(csv_path), *argv[1:]],
+        f"error: {csv_path}: no such file",
+        code=2,
+    )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["discounting", "d.csv", "--amount", "-1"],
+        ["demand", "p.csv", "--k", "0"],
+        ["diff-plot", "s.txt", "--irt-threshold", "nan"],
+        ["breakpoint", "s.txt", "--pause-threshold", "0"],
+    ],
+    ids=lambda argv: argv[0],
+)
+def test_option_that_must_be_positive_is_a_usage_error(
+    capsys: pytest.CaptureFixture[str], argv: list[str]
+) -> None:
+    with pytest.raises(SystemExit) as exc_info:
+        main(argv)
+    assert exc_info.value.code == 2
+    assert f"argument {argv[2]}: {argv[3]!r} is not a number above 0" in capsys.readouterr().err
+
+
+@pytest.mark.unit
+def test_help_states_the_exit_statuses(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    out = " ".join(capsys.readouterr().out.split())
+    assert "one line on standard error" in out
+    assert "exit status is 1 when its content is the problem" in out
+    assert "2 when a file cannot be opened or an option is wrong" in out
 
 
 def _write_single_case_csv(path: Path, rows: list[tuple[str, str, float]]) -> None:
@@ -456,14 +628,36 @@ def test_clock_drift_rejects_an_unusable_threshold(
 
 
 @pytest.mark.unit
-def test_clock_drift_names_a_missing_log(tmp_path: Path) -> None:
-    with pytest.raises(SystemExit, match=r"absent\.okl"):
-        main(["clock-drift", str(tmp_path / "absent.okl")])
+def test_input_path_that_is_a_directory_is_a_one_line_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    for argv in (["latency", str(tmp_path)], ["demand", str(tmp_path)]):
+        _assert_one_line_error(
+            capsys, argv, f"error: {tmp_path}: {os.strerror(errno.EISDIR)}", code=2
+        )
 
 
 @pytest.mark.unit
-def test_clock_drift_names_a_file_that_is_not_an_okl_log(tmp_path: Path) -> None:
-    other = tmp_path / "notes.txt"
-    other.write_text("not a log\n")
-    with pytest.raises(SystemExit, match=r"notes\.txt: .*OKL v1"):
-        main(["clock-drift", str(other)])
+def test_output_in_a_missing_directory_names_the_output(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log, output = tmp_path / "s.txt", tmp_path / "absent" / "e.png"
+    _write_log(log, [{"timestamp": 0.5, "type": "response"}])
+    _assert_one_line_error(
+        capsys,
+        ["plot", str(log), "-o", str(output)],
+        f"error: {output}: {os.strerror(errno.ENOENT)}",
+        code=2,
+    )
+
+
+@pytest.mark.integration
+def test_plot_warns_once_about_an_undeclared_record_type(tmp_path: Path) -> None:
+    log = tmp_path / "s.txt"
+    _write_log(log, [{"timestamp": 0.5, "type": "response"}])
+    with open(log, "a", encoding="utf-8") as f:
+        f.write("1.0\tundeclared\n")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        main(["plot", str(log), "-o", str(tmp_path / "e.png")])
+    assert len([w for w in caught if "undeclared" in str(w.message)]) == 1

@@ -24,11 +24,12 @@ import csv
 import json
 import math
 import sys
+import warnings
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from session_recorder import ParsedRecord, iter_records
+from session_recorder import EVENT_TYPE_RESPONSE, ParsedRecord, iter_records
 
 # Default of ``clock-drift --threshold-ppm``. The value is the one at which
 # ibllib (International Brain Laboratory) logs a warning, for the drift between
@@ -44,11 +45,17 @@ def _to_dict(record: ParsedRecord) -> dict[str, Any]:
     return {"type": record.type, "timestamp": record.timestamp, **record.args}
 
 
-def _require_log(log_path: Path) -> None:
-    """Exit with status 2 and one line on stderr when ``log_path`` does not exist."""
-    if not log_path.exists():
-        print(f"error: {log_path}: no such file", file=sys.stderr)
+def _require_file(path: Path) -> None:
+    """Exit with status 2 and one line on stderr when ``path`` does not exist."""
+    if not path.exists():
+        print(f"error: {path}: no such file", file=sys.stderr)
         raise SystemExit(2)
+
+
+def _content_error(path: Path, message: str) -> SystemExit:
+    """Report unusable content of ``path`` on one line; return the exit to raise."""
+    print(f"error: {path}: {' '.join(message.splitlines())}", file=sys.stderr)
+    return SystemExit(1)
 
 
 def _read_log(log_path: Path) -> list[dict[str, Any]]:
@@ -60,13 +67,41 @@ def _read_log(log_path: Path) -> list[dict[str, Any]]:
     types defined by the experiment, not the core event union) keep
     working unchanged because flat dicts are returned.
     """
-    _require_log(log_path)
+    _require_file(log_path)
     return [_to_dict(r) for r in iter_records(log_path)]
+
+
+def _require_responses(log_path: Path, output: Path) -> None:
+    """Exit with status 1 when the log has no response, so no figure can be drawn.
+
+    The plot functions return without a figure for such a log, and an ``output``
+    left by an earlier run makes its existence useless as a check.
+    """
+    # The plot function reads the log again and gives the reader's warnings.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        events = _read_log(log_path)
+    if any(e["type"] == EVENT_TYPE_RESPONSE for e in events):
+        return
+    missing = "responses" if events else "events"
+    raise _content_error(log_path, f"no {missing} in the log; {output} was not written")
+
+
+def _finite_cell(row: dict[str, Any], column: str, line_num: int) -> float:
+    raw = (row[column] or "").strip()
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"line {line_num}: {column} {raw!r} is not a number") from None
+    if not math.isfinite(value):
+        raise ValueError(f"line {line_num}: {column} {raw!r} is not finite")
+    return value
 
 
 def _read_two_column_csv(
     csv_path: Path, col_a: str, col_b: str
 ) -> tuple[list[float], list[float]]:
+    _require_file(csv_path)
     a: list[float] = []
     b: list[float] = []
     with open(csv_path, newline="") as f:
@@ -77,8 +112,8 @@ def _read_two_column_csv(
                 f"(found: {reader.fieldnames})"
             )
         for row in reader:
-            a.append(float(row[col_a]))
-            b.append(float(row[col_b]))
+            a.append(_finite_cell(row, col_a, reader.line_num))
+            b.append(_finite_cell(row, col_b, reader.line_num))
     return a, b
 
 
@@ -98,10 +133,23 @@ def _threshold_ppm(raw: str) -> float:
     return value
 
 
+def _positive_number(raw: str) -> float:
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not value > 0.0:
+        raise argparse.ArgumentTypeError(f"{raw!r} is not a number above 0")
+    return value
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="session-analyzer",
         description="Visualize and analyze session-recorder OKL v1 logs.",
+        epilog="A file that cannot be used is reported on one line on standard error. "
+        "The exit status is 1 when its content is the problem, and 2 when a "
+        "file cannot be opened or an option is wrong.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -122,7 +170,7 @@ def _build_parser() -> argparse.ArgumentParser:
     diff_p.add_argument("--output", "-o", type=Path, default=Path("irt_coded.png"))
     diff_p.add_argument(
         "--irt-threshold",
-        type=float,
+        type=_positive_number,
         required=True,
         help="IRT threshold in seconds; responses below are flagged as short.",
     )
@@ -156,7 +204,7 @@ def _build_parser() -> argparse.ArgumentParser:
     bp_p.add_argument("log_path", type=Path)
     bp_p.add_argument(
         "--pause-threshold",
-        type=float,
+        type=_positive_number,
         default=300.0,
         help="Pause threshold in seconds (default 300; Richardson & Roberts, 1996).",
     )
@@ -176,7 +224,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Fit a delay-discounting model from a CSV of (delay, value).",
     )
     disc_p.add_argument("csv_path", type=Path)
-    disc_p.add_argument("--amount", type=float, required=True)
+    disc_p.add_argument("--amount", type=_positive_number, required=True)
     disc_p.add_argument(
         "--model",
         choices=["hyperbolic", "hyperboloid"],
@@ -190,7 +238,7 @@ def _build_parser() -> argparse.ArgumentParser:
     dem_p.add_argument("csv_path", type=Path)
     dem_p.add_argument(
         "--k",
-        type=float,
+        type=_positive_number,
         default=None,
         help="Fix the k span parameter; omit to estimate jointly.",
     )
@@ -249,7 +297,7 @@ def _build_parser() -> argparse.ArgumentParser:
 def _cmd_plot(args: argparse.Namespace) -> int:
     from session_analyzer.visualizer.cumulative_record import plot_cumulative_record
 
-    _require_log(args.log_path)
+    _require_responses(args.log_path, args.output)
     plot_cumulative_record(args.log_path, args.output)
     return 0
 
@@ -259,7 +307,7 @@ def _cmd_diff_plot(args: argparse.Namespace) -> int:
         plot_irt_coded_cumulative_record,
     )
 
-    _require_log(args.log_path)
+    _require_responses(args.log_path, args.output)
     plot_irt_coded_cumulative_record(
         args.log_path,
         args.output,
@@ -350,12 +398,8 @@ def _cmd_demand(args: argparse.Namespace) -> int:
 def _cmd_clock_drift(args: argparse.Namespace) -> int:
     from session_analyzer.analytics.clock_drift import clock_drift_from_okl
 
-    try:
-        result = clock_drift_from_okl(args.log_path)
-    except FileNotFoundError:
-        raise SystemExit(f"{args.log_path}: no such log") from None
-    except ValueError as exc:
-        raise SystemExit(f"{args.log_path}: {exc}") from None
+    _require_file(args.log_path)
+    result = clock_drift_from_okl(args.log_path)
 
     def cell(value: float | None, spec: str) -> str:
         return "-" if value is None else format(value, spec)
@@ -384,6 +428,7 @@ def _cmd_clock_drift(args: argparse.Namespace) -> int:
 def _read_single_case_csv(csv_path: Path, improvement: str) -> list[Any]:
     from session_analyzer.analytics.single_case import SingleCaseSeries
 
+    _require_file(csv_path)
     cases: dict[str | None, tuple[list[float], list[str]]] = {}
     # utf-8-sig: spreadsheet exports often start with a byte-order mark.
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
@@ -488,7 +533,17 @@ def main(argv: list[str] | None = None) -> int:
     if handler is None:
         parser.error(f"Unknown command: {args.command}")
         return 2
-    return handler(args)
+    try:
+        return handler(args)
+    except ValueError as exc:
+        # The readers and the analyses raise ValueError for content they cannot use.
+        path: Path = args.csv_path if "csv_path" in args else args.log_path
+        raise _content_error(path, str(exc)) from None
+    except OSError as exc:
+        if exc.filename is None:
+            raise
+        print(f"error: {exc.filename}: {exc.strerror}", file=sys.stderr)
+        raise SystemExit(2) from None
 
 
 if __name__ == "__main__":
