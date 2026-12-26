@@ -33,7 +33,7 @@ Every module in `session_analyzer.analytics` (55 modules), plus the two cumulati
 | `reversal_learning` | Reversal learning with discrete trials: win-stay and lose-shift, perseverative and reacquisition errors, reversals per 100 trials | Bari et al. (2010); Beale (1970); Dalton et al. (2016); Verharen et al. (2020) |
 | `concurrent_chains` | Concurrent-chains hyperbolic-decay prediction | Mazur (2001) |
 | `killeen_law` | Killeen's mathematical principles of reinforcement | Killeen (1994) |
-| `breakpoint` | Progressive-ratio breakpoint detection | Richardson & Roberts (1996) |
+| `breakpoint` | Progressive-ratio breakpoint detection | Hodos & Kalman (1963); Rickard et al. (2009) |
 | `pr_schedule` | Progressive-ratio schedule classification | Hodos (1961); Richardson & Roberts (1996) |
 | `demand` | Exponential demand-curve fit with P_max / O_max | Hursh & Silberberg (2008) |
 | `unit_price` | Unit-price and cross-price elasticity | Hursh (1980); Hursh & Roma (2013) |
@@ -105,6 +105,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Herrnstein, R. J., & Morse, W. H. (1958). A conjunctive schedule of reinforcement. *Journal of the Experimental Analysis of Behavior*, 1(1), 15-24. https://doi.org/10.1901/jeab.1958.1-15
 - Heyvaert, M., & Onghena, P. (2014). Randomization tests for single-case experiments: State of the art, state of the science, and state of the application. *Journal of Contextual Behavioral Science*, 3(1), 51-64. https://doi.org/10.1016/j.jcbs.2013.10.002
 - Hodos, W. (1961). Progressive ratio as a measure of reward strength. *Science*, 134(3483), 943-944. https://doi.org/10.1126/science.134.3483.943
+- Hodos, W., & Kalman, G. (1963). Effects of increment size and reinforcer volume on progressive ratio performance. *Journal of the Experimental Analysis of Behavior*, 6(3), 387-392. https://doi.org/10.1901/jeab.1963.6-387
 - Hursh, S. R. (1980). Economic concepts for the analysis of behavior. *Journal of the Experimental Analysis of Behavior*, 34(2), 219-238. https://doi.org/10.1901/jeab.1980.34-219
 - Hursh, S. R., & Roma, P. G. (2013). Behavioral economics and empirical public policy. *Journal of the Experimental Analysis of Behavior*, 99(1), 98-124. https://doi.org/10.1002/jeab.7
 - Hursh, S. R., & Silberberg, A. (2008). Economic demand and essential value. *Psychological Review*, 115(1), 186-198. https://doi.org/10.1037/0033-295X.115.1.186
@@ -132,6 +133,7 @@ The table gives the main published model behind each analysis. Each module's doc
 - Rachlin, H., Raineri, A., & Cross, D. (1991). Subjective probability and delay. *Journal of the Experimental Analysis of Behavior*, 55(2), 233-244. https://doi.org/10.1901/jeab.1991.55-233
 - Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64-99). Appleton-Century-Crofts.
 - Richardson, N. R., & Roberts, D. C. S. (1996). Progressive ratio schedules in drug self-administration studies in rats: a method to evaluate reinforcing efficacy. *Journal of Neuroscience Methods*, 66(1), 1-11. https://doi.org/10.1016/0165-0270(95)00153-0
+- Rickard, J. F., Body, S., Zhang, Z., Bradshaw, C. M., & Szabadi, E. (2009). Effect of reinforcer magnitude on performance maintained by progressive-ratio schedules. *Journal of the Experimental Analysis of Behavior*, 91(1), 75-87. https://doi.org/10.1901/jeab.2009.91-75
 - Riley, W. J. (2008). *Handbook of frequency stability analysis* (NIST Special Publication 1065). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.1065
 - Roberts, S. (1981). Isolation of an internal clock. *Journal of Experimental Psychology: Animal Behavior Processes*, 7(3), 242-268. https://doi.org/10.1037/0097-7403.7.3.242
 - Schlinger, H. D., Derenne, A., & Baron, A. (2008). What 50 years of research tell us about pausing under ratio schedules of reinforcement. *The Behavior Analyst*, 31(1), 39-60. https://doi.org/10.1007/BF03392160

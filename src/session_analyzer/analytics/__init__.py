@@ -15,7 +15,9 @@ from .breakpoint import (
     BreakpointResult,
     IRTBreakpointResult,
     IRTBreakpointStatus,
+    PauseBreakpointResult,
     detect_breakpoint,
+    detect_pause_breakpoint,
     estimate_irt_breakpoint,
 )
 from .change_point import (
@@ -307,6 +309,7 @@ __all__ = [
     "ObservingMetrics",
     "PRClassification",
     "PRPMetrics",
+    "PauseBreakpointResult",
     "PeakShiftResult",
     "PeakRateFunctionMetrics",
     "PeakTrialBinnedMetrics",
@@ -414,6 +417,7 @@ __all__ = [
     "compute_u_value",
     "compute_unit_prices",
     "detect_breakpoint",
+    "detect_pause_breakpoint",
     "detect_exclusive_choice",
     "detect_extinction_burst",
     "detect_peak_shift",

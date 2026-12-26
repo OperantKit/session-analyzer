@@ -7,7 +7,9 @@ import pytest
 from session_analyzer.analytics.breakpoint import (
     BreakpointResult,
     IRTBreakpointResult,
+    PauseBreakpointResult,
     detect_breakpoint,
+    detect_pause_breakpoint,
     estimate_irt_breakpoint,
 )
 
@@ -176,15 +178,15 @@ def test_irt_breakpoint_raises_on_non_positive_threshold() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Richardson & Roberts (1996) operationalization (property checks)
+# Terminal-pause criterion on the Richardson & Roberts (1996) series
 # ---------------------------------------------------------------------------
 #
 # Breakpoint = last ratio completed before a pause at least as long as the
-# criterion (Richardson & Roberts, 1996; the criterion length is
-# procedure-dependent, 5 min is the module default). No numeric dataset is
-# published for this
-# definition, so the checks build completions on the published exponential
-# series (1, 2, 4, 6, 9, 12, 15, 20, 25, 32, 40, 50, 62, 77, 95, ...).
+# criterion (Hodos & Kalman, 1963, used 15 min; the 300 s module default is
+# the 5-min period of Rickard et al., 2009). No numeric dataset is used
+# here, so the checks build completions on the exponential series of
+# Richardson & Roberts (1996) (1, 2, 4, 6, 9, 12, 15, 20, 25, 32, 40, 50,
+# 62, 77, 95, ...).
 
 _RR_SERIES = [1, 2, 4, 6, 9, 12, 15, 20, 25, 32, 40, 50, 62, 77, 95]
 
@@ -214,3 +216,160 @@ def test_breakpoint_pause_criterion_is_inclusive_at_threshold() -> None:
     assert at.breakpoint_ratio == 9
     assert below.breakpoint_ratio is None
     assert below.method == "session_ended"
+
+
+# ---------------------------------------------------------------------------
+# No-response criterion (Hodos & Kalman, 1963)
+# ---------------------------------------------------------------------------
+#
+# The session ends after a fixed period with no response, and the breakpoint
+# is the last ratio completed before that period. The records below are
+# built on a linear series (start 40, increment 40) with one response per
+# second inside each run.
+
+
+def _linear_record(
+    n_steps: int, *, start: float = 0.0, pause_after_rf: float = 0.0
+) -> tuple[list[float], list[float]]:
+    responses: list[float] = []
+    reinforcers: list[float] = []
+    t = start
+    for i in range(1, n_steps + 1):
+        t += pause_after_rf
+        for _ in range(40 * i):
+            t += 1.0
+            responses.append(t)
+        reinforcers.append(t)
+    return responses, reinforcers
+
+
+@pytest.mark.unit
+def test_terminal_pause_misreads_a_time_limit_inside_a_long_run() -> None:
+    # Responding never stops: the time limit arrives 400 s into ratio 400.
+    responses, reinforcers = _linear_record(9)
+    responses += [reinforcers[-1] + float(k) for k in range(1, 401)]
+    session_end = responses[-1]
+    completions = list(zip(range(40, 400, 40), reinforcers, strict=True))
+
+    terminal = detect_breakpoint(completions, session_end_time=session_end)
+    assert terminal.method == "pause_threshold"  # judged on time since last reinforcer
+
+    result = detect_pause_breakpoint(
+        responses,
+        reinforcers,
+        pause_criterion_sec=300.0,
+        session_end_time=session_end,
+    )
+    assert isinstance(result, PauseBreakpointResult)
+    assert result.method == "no_pause"
+    assert result.breakpoint_ratio is None
+    assert result.n_ratios_completed == 9
+    assert result.last_completed_ratio == 360
+
+
+@pytest.mark.unit
+def test_pause_breakpoint_is_last_ratio_before_first_long_pause() -> None:
+    responses, reinforcers = _linear_record(5)
+    # 1000 s without responding, then a burst that completes nothing more,
+    # then the next ratio completed much later (must be ignored).
+    burst_start = responses[-1] + 1000.0
+    burst = [burst_start + float(k) for k in range(10)]
+    later = [burst[-1] + 1.0 + float(k) for k in range(230)]
+    result = detect_pause_breakpoint(
+        responses + burst + later,
+        reinforcers + [later[-1]],
+        pause_criterion_sec=900.0,
+    )
+    assert result.method == "pause_criterion"
+    assert result.breakpoint_ratio == 200
+    assert result.n_ratios_completed == 5
+    assert result.pause_start_sec == pytest.approx(responses[-1])
+    assert result.pause_sec == pytest.approx(1000.0)
+    assert result.criterion_sec == 900.0
+
+
+@pytest.mark.unit
+def test_pause_breakpoint_ignores_pauses_shorter_than_criterion() -> None:
+    # 600 s post-reinforcement pauses are shorter than a 900 s criterion.
+    responses, reinforcers = _linear_record(4, pause_after_rf=600.0)
+    result = detect_pause_breakpoint(
+        responses, reinforcers, pause_criterion_sec=900.0
+    )
+    assert result.method == "no_pause"
+    assert result.last_completed_ratio == 160
+    short = detect_pause_breakpoint(
+        responses, reinforcers, pause_criterion_sec=600.0
+    )
+    # The first pause (session start to first response) already qualifies.
+    assert short.method == "no_completions"
+    assert short.pause_start_sec == pytest.approx(0.0)
+    assert short.breakpoint_ratio is None
+
+
+@pytest.mark.unit
+def test_pause_breakpoint_criterion_is_inclusive() -> None:
+    responses, reinforcers = _linear_record(3)
+    at = detect_pause_breakpoint(
+        responses,
+        reinforcers,
+        pause_criterion_sec=900.0,
+        session_end_time=responses[-1] + 900.0,
+    )
+    below = detect_pause_breakpoint(
+        responses,
+        reinforcers,
+        pause_criterion_sec=900.0,
+        session_end_time=responses[-1] + 899.999,
+    )
+    assert at.method == "pause_criterion"
+    assert at.breakpoint_ratio == 120
+    assert below.method == "no_pause"
+
+
+@pytest.mark.unit
+def test_pause_breakpoint_counts_reinforcer_delivered_after_last_response() -> None:
+    responses, reinforcers = _linear_record(2)
+    reinforcers[-1] += 0.5  # delivery lags the completing response
+    result = detect_pause_breakpoint(
+        responses,
+        reinforcers,
+        pause_criterion_sec=900.0,
+        session_end_time=responses[-1] + 1000.0,
+    )
+    assert result.breakpoint_ratio == 80
+    assert result.n_ratios_completed == 2
+
+
+@pytest.mark.unit
+def test_pause_breakpoint_no_responses() -> None:
+    result = detect_pause_breakpoint(
+        [], [], pause_criterion_sec=900.0, session_end_time=1200.0
+    )
+    assert result.method == "no_completions"
+    assert result.pause_start_sec == 0.0
+    assert result.pause_sec == pytest.approx(1200.0)
+    no_end = detect_pause_breakpoint([], [], pause_criterion_sec=900.0)
+    assert no_end.method == "no_pause"
+    assert no_end.n_ratios_completed == 0
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("responses", "reinforcers", "criterion", "end"),
+    [
+        ([1.0, 2.0], [2.0], 0.0, None),
+        ([2.0, 1.0], [2.0], 900.0, None),
+        ([1.0, 2.0], [2.0, 1.0], 900.0, None),
+        ([1.0, 2.0], [2.0], 900.0, 1.5),
+    ],
+)
+def test_pause_breakpoint_rejects_invalid_input(
+    responses: list[float],
+    reinforcers: list[float],
+    criterion: float,
+    end: float | None,
+) -> None:
+    with pytest.raises(ValueError):
+        detect_pause_breakpoint(
+            responses, reinforcers, pause_criterion_sec=criterion, session_end_time=end
+        )

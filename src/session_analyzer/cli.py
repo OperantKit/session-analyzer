@@ -219,7 +219,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--pause-threshold",
         type=_positive_number,
         default=300.0,
-        help="Pause threshold in seconds (default 300; Richardson & Roberts, 1996).",
+        help="Pause threshold in seconds (default 300, the 5-min period of Rickard et al., 2009).",
     )
     bp_p.add_argument(
         "--completion-type",
