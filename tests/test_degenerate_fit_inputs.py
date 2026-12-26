@@ -27,6 +27,7 @@ import pytest
 from session_analyzer.analytics.demand import fit_exponential_demand
 from session_analyzer.analytics.discounting import (
     fit_hyperbolic_discounting,
+    fit_hyperbolic_probability_discounting,
     fit_hyperboloid_discounting,
 )
 from session_analyzer.analytics.forgetting import fit_forgetting_function
@@ -124,6 +125,18 @@ FITS: dict[str, Fit] = {
         fit_hyperboloid_discounting,
         {"delays": [1, 7, 30], "values": [95, 80, 50], "amount": 100},
         {"one delay": {"delays": [10, 10, 10], "values": [50, 60, 40], "amount": 100}},
+    ),
+    "discounting.fit_hyperbolic_probability_discounting": Fit(
+        fit_hyperbolic_probability_discounting,
+        {"probabilities": [0.9, 0.5, 0.1], "values": [90, 60, 20], "amount": 100},
+        {
+            "one probability": {
+                "probabilities": [0.5, 0.5, 0.5],
+                "values": [50, 60, 40],
+                "amount": 100,
+            },
+        },
+        message="probabilities must contain at least 2 distinct",
     ),
     "forgetting.fit_forgetting_function": Fit(
         fit_forgetting_function,
