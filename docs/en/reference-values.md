@@ -2,7 +2,7 @@
 
 [日本語版](../ja/reference-values.md)
 
-How each analysis in `session_analyzer.analytics` is checked against its source. 55 analytics modules: 9 match published values, 4 match an independent reference implementation, 5 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
+How each analysis in `session_analyzer.analytics` is checked against its source. 56 analytics modules: 9 match published values, 4 match an independent reference implementation, 6 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
 
 Each row is a test marked `@pytest.mark.reference(module=..., verdict=..., source=...)`. `tests/test_reference_value_coverage.py` fails when an analytics module has no such test, when a `properties` or `not-retrieved` module is missing from its allowlist with a reason, or when this table disagrees with the marks.
 
@@ -34,6 +34,7 @@ Verdicts:
 | `monetary_choice` | `definition` | Kaplan et al. (2016) | — | k of the worked example (Equation 6); scoring steps by hand on made-up items, not compared with a printed score |
 | `reversal_learning` | `definition` | Bari et al. (2010); Dalton et al. (2016) | — | every count equals a hand count on a made-up session of 14 trials with two reversals (no numeric example) |
 | `tracking` | `definition` | Meyer et al. (2012) | — | formulas and ±0.5 cut-offs of Table 1 (no numeric example) |
+| `preference_pulse` | `definition` | Krägeloh, Davison, & Elliffe (2005); Boutros, Elliffe, & Davison (2011) | — | response window, 40-response and 20-response floors, 2-s bins and ±3.5 of the procedures; pulse sizes are printed only in figures; recovers a planted pulse size and length |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | paywalled; equals an independent profiled least-squares fit |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | fitted-parameter table paywalled; β and γ identifiable |
 | `matching` | `not-retrieved` | Baum (1974) | `numpy.polyfit` | Table 1 not retrieved; fit equals ordinary least squares, single-observation case by hand |

@@ -120,7 +120,7 @@ render_single_case_plot(case, "case1.png")
 
 ## 公表値との照合
 
-analytics の 55 本のうち、公表値と一致 9 本、独立な参照実装と一致 4 本、原典の式と一致 5 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
+analytics の 56 本のうち、公表値と一致 9 本、独立な参照実装と一致 4 本、原典の式と一致 6 本、公表値はあるが本文を取れていない 6 本、公表値の無い 31 本です。後ろの 37 本は閉形式・既知のパラメータの回復・手計算で確かめています。[module ごとの照合のしかた](docs/ja/reference-values.md)。出典に照らしたテストを持たない module があると `tests/test_reference_value_coverage.py` が失敗します。テストに写した値の出どころ・版・ライセンスは [`tests/REFERENCE_SOURCES.md`](tests/REFERENCE_SOURCES.md) (英語) にあります。
 
 | module | 判定 | 出典 | 参照実装 | テストが確かめること |
 |---|---|---|---|---|
@@ -142,6 +142,7 @@ analytics の 55 本のうち、公表値と一致 9 本、独立な参照実装
 | `monetary_choice` | `definition` | Kaplan et al. (2016) | — | 計算例 (式 6) の k、作り物の項目での採点の手計算。印刷された採点結果とは比べていない |
 | `reversal_learning` | `definition` | Bari et al. (2010); Dalton et al. (2016) | — | 作り物の 14 試行 (逆転 2 回) で、すべての度数が手で数えた値と一致 (数値例なし) |
 | `tracking` | `definition` | Meyer et al. (2012) | — | Table 1 の式と ±0.5 のしきい値 (数値例なし) |
+| `preference_pulse` | `definition` | Krägeloh, Davison, & Elliffe (2005); Boutros, Elliffe, & Davison (2011) | — | 手続きの反応の窓・40 反応と 20 反応の下限・2 秒の区間・±3.5 に一致。pulse の大きさは図にしか無い。仕込んだ大きさと長さを回復 |
 | `generalization` | `not-retrieved` | Guttman & Kalish (1956) | — | 有料で未取得。独立なプロファイル最小二乗と一致 |
 | `killeen_law` | `not-retrieved` | Killeen (1994) | — | 当てはめ値の表は有料で未取得。β・γ の識別性 |
 | `matching` | `not-retrieved` | Baum (1974) | `numpy.polyfit` | Table 1 の本文未取得。当てはめは最小二乗と一致、単一観測は手計算 |
