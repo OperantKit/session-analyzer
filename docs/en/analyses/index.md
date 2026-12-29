@@ -28,7 +28,8 @@ experiment.
    log-survivor, avoidance, punishment.
 2. [Choice & matching](choice-and-matching.md) — generalized matching
    law, single-alternative hyperbola, choice allocation, concurrent-
-   chains prediction, time-allocation matching, reversal learning.
+   chains prediction, time-allocation matching, reversal learning,
+   preference pulses.
 3. [Value & economics](value-and-economics.md) — progressive-ratio
    breakpoint, exponential demand, delay and probability discounting,
    unit-price / cross-price elasticity, adjusting indifference point, Monetary

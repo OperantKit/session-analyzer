@@ -14,6 +14,8 @@ Subcommands:
   warning when the drift is beyond a threshold
 - ``single-case`` — visual-analysis aids, non-overlap indices and the graph
   of a single-case design from a CSV of (case, phase, value)
+- ``preference-pulse`` — log response ratio by response position or time since
+  the last reinforcer, from an OKL v1 log of a concurrent schedule
 
 Implemented with ``argparse`` to keep install-time dependencies minimal
 (no Typer / Click).
@@ -154,6 +156,19 @@ def _amount(raw: str) -> float:
     if not (math.isfinite(value) and value > 0.0):
         raise argparse.ArgumentTypeError(f"{raw!r} is not a finite number above 0")
     return value
+
+
+def _int_at_least(minimum: int) -> Callable[[str], int]:
+    def parse(raw: str) -> int:
+        try:
+            value = int(raw)
+        except ValueError:
+            value = minimum - 1
+        if value < minimum:
+            raise argparse.ArgumentTypeError(f"{raw!r} is not an integer of at least {minimum}")
+        return value
+
+    return parse
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -316,6 +331,51 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     sc_p.add_argument("--plot", type=Path, default=None, help="Also write the graph here.")
     sc_p.add_argument("--theme", default="readable")
+
+    pp_p = subparsers.add_parser(
+        "preference-pulse",
+        help="Tabulate log10(P/N) by response position or time since a reinforcer "
+        "from the log of a concurrent schedule.",
+        description="Count the responses after each reinforcer, up to the next one, as "
+        "on the just-reinforced alternative (P) or on the other (N), and print "
+        "log10(P/N) for each response position or time bin as JSON. Behavior that "
+        "stays on one alternative for several responses gives a pulse even when "
+        "reinforcers have no local effect.",
+    )
+    pp_p.add_argument("log_path", type=Path)
+    pp_p.add_argument(
+        "--index",
+        choices=["response", "time"],
+        default="response",
+        help="Count by response position (default) or by time since the reinforcer.",
+    )
+    pp_p.add_argument(
+        "--max-index",
+        type=_int_at_least(0),
+        default=None,
+        help="Last response position (from 1) or time bin (from 0) to report "
+        "(default: the last one with a response).",
+    )
+    pp_p.add_argument(
+        "--bin-sec",
+        type=_positive_number,
+        default=2.0,
+        help="Bin width in seconds with --index time (default 2).",
+    )
+    pp_p.add_argument(
+        "--min-count",
+        type=_int_at_least(1),
+        default=None,
+        help="Responses a position or bin needs to get a value; below it the value is "
+        "null (default: 40 by response, 20 by time).",
+    )
+    pp_p.add_argument(
+        "--side",
+        default=None,
+        help="Use only the reinforcers on this operandum (default: both sides pooled).",
+    )
+    pp_p.add_argument("--plot", type=Path, default=None, help="Also write the graph here.")
+    pp_p.add_argument("--theme", default="readable")
 
     return parser
 
@@ -592,6 +652,43 @@ def _cmd_single_case(args: argparse.Namespace) -> int:
     return 0
 
 
+def _operandum_named(events: list[dict[str, Any]], name: str) -> Any:
+    """Return the operandum whose text is ``name`` (OKL operanda are often integers)."""
+    operanda = {
+        str(e["operandum"]): e["operandum"]
+        for e in events
+        if e.get("type") in ("response", "reinforcer_start") and e.get("operandum") is not None
+    }
+    if name not in operanda:
+        raise ValueError(f"no operandum {name!r} (found: {', '.join(sorted(operanda))})")
+    return operanda[name]
+
+
+def _cmd_preference_pulse(args: argparse.Namespace) -> int:
+    from session_analyzer.analytics.preference_pulse import preference_pulse_from_records
+
+    try:
+        events = _read_log(args.log_path)
+        side = None if args.side is None else _operandum_named(events, args.side)
+        pulse = preference_pulse_from_records(
+            events,
+            index=args.index,
+            max_index=args.max_index,
+            bin_sec=args.bin_sec,
+            min_count=args.min_count,
+            reinforcer_side=side,
+        )
+        if args.plot is not None:
+            from session_analyzer.visualizer.preference_pulse import render_preference_pulse_plot
+
+            render_preference_pulse_plot(pulse, args.plot, theme=args.theme)
+    except ValueError as exc:
+        print(f"error: {args.log_path}: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
+    print(_emit_json(pulse))
+    return 0
+
+
 _DISPATCH = {
     "plot": _cmd_plot,
     "diff-plot": _cmd_diff_plot,
@@ -602,6 +699,7 @@ _DISPATCH = {
     "demand": _cmd_demand,
     "clock-drift": _cmd_clock_drift,
     "single-case": _cmd_single_case,
+    "preference-pulse": _cmd_preference_pulse,
 }
 
 

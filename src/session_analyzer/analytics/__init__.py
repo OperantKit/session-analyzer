@@ -185,6 +185,12 @@ from .pr_schedule import (
     classify_pr_schedule,
     extract_step_ratios,
 )
+from .preference_pulse import (
+    PreferencePulse,
+    PulsePoint,
+    compute_preference_pulse,
+    preference_pulse_from_records,
+)
 from .prp import PRPMetrics, analyze_prps, compute_prps, compute_quarter_life
 from .randomization_test import (
     RandomizationTest,
@@ -321,6 +327,8 @@ __all__ = [
     "PeakTrialBinnedMetrics",
     "PeakTrialLHLMetrics",
     "PeakTrialMLEMetrics",
+    "PreferencePulse",
+    "PulsePoint",
     "PhaseSummary",
     "PsychometricFit",
     "PunishmentMetrics",
@@ -420,6 +428,7 @@ __all__ = [
     "compute_roc",
     "compute_sdt",
     "compute_tracking_index",
+    "compute_preference_pulse",
     "compute_u_value",
     "compute_unit_prices",
     "detect_breakpoint",
@@ -465,6 +474,7 @@ __all__ = [
     "phase_randomization_test",
     "predict_concurrent_chains_choice",
     "predict_delay_reduction_choice",
+    "preference_pulse_from_records",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",
     "record_intervals",

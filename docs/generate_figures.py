@@ -45,6 +45,7 @@ from session_analyzer.analytics import (  # noqa: E402
     compute_irt_autocorrelation,
     compute_irt_spectrum,
     compute_log_survivor,
+    compute_preference_pulse,
     compute_roc,
     compute_sdt,
     compute_tracking_index,
@@ -1102,6 +1103,46 @@ def fig_stay_switch() -> None:
     _save(fig, "stay_switch")
 
 
+def fig_preference_pulse() -> None:
+    """Pulse of an organism without local reinforcer effects, and its residual."""
+    rng = np.random.default_rng(3)
+    side = 0
+    sides: list[int] = []
+    times: list[float] = []
+    reinforced: list[bool] = []
+    # Long enough that sampling error at the late positions stays small.
+    for i in range(200_000):
+        # Switches with probability .1 per response, whatever was reinforced.
+        if rng.random() < 0.1:
+            side = 1 - side
+        sides.append(side)
+        times.append(i * 0.5)
+        reinforced.append(bool(rng.random() < 0.05))
+
+    def origins(flag: bool) -> tuple[list[int], list[float]]:
+        rows = [(s, t) for s, t, r in zip(sides, times, reinforced, strict=True) if r is flag]
+        return [s for s, _ in rows], [t for _, t in rows]
+
+    rf_sides, rf_times = origins(True)
+    pulse = compute_preference_pulse(sides, times, rf_sides, rf_times, max_index=30)
+    control = compute_preference_pulse(
+        sides, times, *origins(False), max_index=30, stop_times=rf_times
+    )
+    xs = [p.index for p in pulse.points]
+    observed = np.array([p.log_ratio for p in pulse.points], dtype=float)
+    residual = observed - np.array([p.log_ratio for p in control.points], dtype=float)
+    fig, ax = _new_fig()
+    ax.axhline(0.0, color="black", linewidth=0.4, linestyle=":")
+    ax.plot(xs, observed, color="black", linewidth=0.8, marker="o", markersize=2.5,
+            label="After reinforcers")
+    ax.plot(xs, residual, color="black", linewidth=0.8, linestyle="--", marker="s",
+            markersize=2.5, markerfacecolor="white", label="Residual (minus control)")
+    ax.set_xlabel("Response position after reinforcer")
+    ax.set_ylabel("log10(P / N)")
+    ax.legend(loc="upper right", fontsize=6)
+    _save(fig, "preference_pulse")
+
+
 # ---------------------------------------------------------------------------
 # 37. Extinction burst
 # ---------------------------------------------------------------------------
@@ -1503,6 +1544,7 @@ FIGURES = {
     "scalar_timing": fig_scalar_timing,
     "killeen_law": fig_killeen_law,
     "stay_switch": fig_stay_switch,
+    "preference_pulse": fig_preference_pulse,
     "extinction_burst": fig_extinction_burst,
     "schneider_segment": fig_schneider,
     "psychometric": fig_psychometric,

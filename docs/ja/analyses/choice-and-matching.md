@@ -82,6 +82,27 @@
 - **出力** — `ReversalMetrics(n_trials=14, n_omissions=2, n_reversals=2, reversals_per_100_trials=16.67, phases=(..., ReversalPhase(richer_side="R", first_trial=4, completed=True, n_correct=3, n_errors=3, n_omissions=1, perseverative_errors=2, reacquisition_errors=1), ...))` と `WinStayLoseShift(win_stay=0.714, lose_shift=0.4, n_win=7, n_win_stay=5, n_lose=5, n_lose_shift=2)`
 - **引用** — Bari, A., Theobald, D. E., Caprioli, D., Mar, A. C., Aidoo-Micah, A., Dalley, J. W., & Robbins, T. W. (2010). Serotonin modulates sensitivity to reward and negative feedback in a probabilistic reversal learning task in rats. *Neuropsychopharmacology*, 35(6), 1290-1301. <https://doi.org/10.1038/npp.2009.233> / Beale, I. L. (1970). The effects of amount of training per reversal on successive reversals of a color discrimination. *Journal of the Experimental Analysis of Behavior*, 14(3), 345-352. <https://doi.org/10.1901/jeab.1970.14-345> / Dalton, G. L., Wang, N. Y., Phillips, A. G., & Floresco, S. B. (2016). Multifaceted contributions by different regions of the orbitofrontal and medial prefrontal cortex to probabilistic reversal learning. *Journal of Neuroscience*, 36(6), 1996-2006. <https://doi.org/10.1523/JNEUROSCI.3366-15.2016> / Verharen, J. P. H., den Ouden, H. E. M., Adan, R. A. H., & Vanderschuren, L. J. M. J. (2020). Modulation of value-based decision making behavior by subregions of the rat prefrontal cortex. *Psychopharmacology*, 237(5), 1267-1280. <https://doi.org/10.1007/s00213-020-05454-7>
 
+### 選好パルス (preference pulse) — `PreferencePulse`
+
+- **テーマ** — 並立スケジュールでは、強化子の直後に、それを生んだ選択肢への選好がしばらく高まる。Davison と Baum (2006) は 20〜30 反応の期間と述べ、Krägeloh ら (2005) は先行研究を引いて、約 20〜25 秒かけて無差別に近づくと述べている。どちらもハトを使った研究。`compute_preference_pulse` はこの局所的な選好を表にし、`preference_pulse_from_records` は OKL v1 の記録から同じ表を作る。
+- **式** — `log10(P_k / N_k)`。`P_k` は直前に強化された選択肢への反応数、`N_k` は他方への反応数で、強化子について合計する
+- **算出法** — 各強化子の後の反応を、次の強化子を生んだ反応まで (その反応を含めて) 数える。`index="response"` (既定) では `k` は強化子の後の反応の順位 (1, 2, ...) で、反応が 40 未満の順位には値を付けない (Krägeloh et al., 2005)。`index="time"` では `k` は 2 秒の区間 (0, 1, ...) で、反応が 20 未満の区間には値を付けず、片側だけの選好は ±3.5 とする (Boutros et al., 2011)。このモジュールは順位の集計にも ±3.5 を使う。出典は底を書かずに "log" としており、底を 10 とするのはこのモジュールの読み方。`reinforcer_side` を渡すと片側の強化子だけを数えるので、合算すると隠れる側の偏りが見える。
+- **順位と時間の選び方** — 比べる出来事の間で最初の反応までの潜時が違うと、2 つの数え方で結論が変わることがある。Boutros ら (2010) は時間を勧めており、とくにその場合に勧めている。発表された選好パルスには両方の数え方がある。Davison と Baum (2002) は 5 秒ごとの時間で数えており、`index="time", bin_sec=5` (`--index time --bin-sec 5`) が同じ幅になる。
+- **注意: 強化子の効果が無くても出るパルス** — 同じ選択肢に続けて反応する傾向のある個体では、強化子が何も変えなくてもパルスが出る。強化された反応そのものが P の側にあったため。McLean ら (2014) は、強化の局所的な効果を持たない滞在の模擬からパルスを得た。図は同じことを、何が強化されても反応ごとに確率 .1 で側を切り替える生成データで示す。最初の反応での `log10(P/N)` は log10(.9/.1) = 0.95 に近い。したがって、パルスが出ただけでは強化子の局所的な効果の証拠にならない。
+- **対照** — 強化されなかった反応を起点に同じパルスを計算し、差を取る (*残差* のパルス)。その反応を `event_sides` / `event_times` に、強化子の時刻を `stop_times` に渡す。図の対照は、強化されなかった反応のすべてを起点にしている。どの反応を起点に選ぶかは、ここで引いた抄録には書かれていない。Gomes-Ng ら (2017) は、残差のパルスも強化子の効果を正しく表さないことがあると報告し、滞在の分析も行うよう勧めている (`analyze_stay_switch` は平均の滞在を返す)。
+- **出力** — `PreferencePulse(index_kind='response', bin_sec=None, min_count=40, n_events=1055, points=(PulsePoint(index=1, n_p=949, n_n=106, log_ratio=0.95), ...))`
+- **コマンドライン** — `session-analyzer preference-pulse session.okl --max-index 40 --plot pulse.png` は、表を JSON で出力し (下限の反応数に届かない `log_ratio` は `null`)、図を書き出す。`--index time --bin-sec 2` は時間で数え、`--min-count` は下限を変え、`--side 0` は operandum 0 の強化子だけを使う。対照は Python からだけ計算できる。
+- **引用**
+  - Boutros, N., Elliffe, D., & Davison, M. (2010). Time versus response indices affect conclusions about preference pulses. *Behavioural Processes*, 84(1), 450-454. <https://doi.org/10.1016/j.beproc.2009.11.007> (抄録のみ参照)
+  - Boutros, N., Elliffe, D., & Davison, M. (2011). Examining the discriminative and strengthening effects of reinforcers in concurrent schedules. *JEAB*, 96(2), 227-241. <https://doi.org/10.1901/jeab.2011.96-227>
+  - Davison, M., & Baum, W. M. (2002). Choice in a variable environment: Effects of blackout duration and extinction between components. *JEAB*, 77(1), 65-89. <https://doi.org/10.1901/jeab.2002.77-65>
+  - Davison, M., & Baum, W. M. (2006). Do conditional reinforcers count? *JEAB*, 86(3), 269-283. <https://doi.org/10.1901/jeab.2006.56-05>
+  - Gomes-Ng, S., Elliffe, D., & Cowie, S. (2017). How do reinforcers affect choice? Preference pulses after responses and reinforcers. *JEAB*, 108(1), 17-38. <https://doi.org/10.1002/jeab.260> (抄録のみ参照)
+  - Krägeloh, C. U., Davison, M., & Elliffe, D. M. (2005). Local preference in concurrent schedules: The effects of reinforcer sequences. *JEAB*, 84(1), 37-64. <https://doi.org/10.1901/jeab.2005.114-04>
+  - McLean, A. P., Grace, R. C., Pitts, R. C., & Hughes, C. E. (2014). Preference pulses without reinforcers. *JEAB*, 101(3), 317-336. <https://doi.org/10.1002/jeab.84> (抄録のみ参照)
+
+![強化子の効果を持たない生成データのパルスと、対照を引いた残差](../../assets/figures/preference_pulse.png)
+
 ### 階層 GML — `HierarchicalGMLFit`
 
 - **テーマ** — 複数被験体の GML を経験ベイズ random-effects で同時推定。各被験体の `(a_i, b_i)` を `N(μ_a, τ_a²) × N(μ_b, τ_b²)` から引く階層モデルを仮定し、被験体内 Gaussian を解析的に積分消去して得た周辺尤度を Nelder-Mead で最大化 (最尤法。REML ではない)。グループ平均の Wald 95% CI は推定値での GLS の標準誤差から出す。推定値・対数尤度・標準誤差は statsmodels の `MixedLM` (ランダム切片と独立なランダム傾き、`reml=False`) と一致する。

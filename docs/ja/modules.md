@@ -31,6 +31,7 @@
 | `choice` | 並立スケジュールでの選択の配分 | |
 | `stay_switch` | 並立スケジュールでの滞在と切替の分解、切り替え遅延 (COD) の遵守 | Stubbs & Pliskoff (1969) |
 | `reversal_learning` | 離散試行の逆転学習 (win-stay と lose-shift、保続の誤りと再獲得の誤り、100 試行あたりの逆転の数) | Bari et al. (2010); Beale (1970); Dalton et al. (2016); Verharen et al. (2020) |
+| `preference_pulse` | 選好パルス: 強化子の後の反応の順位または経過時間ごとの対数反応比 | Krägeloh, Davison, & Elliffe (2005); Boutros, Elliffe, & Davison (2011) |
 | `concurrent_chains` | 並立連鎖スケジュールの双曲割引による予測 | Mazur (2001) |
 | `delay_reduction` | 並立連鎖スケジュールの遅延低減仮説による予測 | Fantino (1969); Squires & Fantino (1971) |
 | `killeen_law` | Killeen の強化の数理原理 | Killeen (1994) |
@@ -82,6 +83,7 @@
 - Baum, W. M., & Rachlin, H. C. (1969). Choice as time allocation. *Journal of the Experimental Analysis of Behavior*, 12(6), 861-874. https://doi.org/10.1901/jeab.1969.12-861
 - Beale, I. L. (1970). The effects of amount of training per reversal on successive reversals of a color discrimination. *Journal of the Experimental Analysis of Behavior*, 14(3), 345-352. https://doi.org/10.1901/jeab.1970.14-345
 - Bouton, M. E. (2004). Context and behavioral processes in extinction. *Learning & Memory*, 11(5), 485-494. https://doi.org/10.1101/lm.78804
+- Boutros, N., Elliffe, D., & Davison, M. (2011). Examining the discriminative and strengthening effects of reinforcers in concurrent schedules. *Journal of the Experimental Analysis of Behavior*, 96(2), 227-241. https://doi.org/10.1901/jeab.2011.96-227
 - Brereton, J. E., Tuke, J., & Fernandez, E. J. (2022). A simulated comparison of behavioural observation sampling methods. *Scientific Reports*, 12(1), Article 3096. https://doi.org/10.1038/s41598-022-07169-5
 - Bulté, I., & Onghena, P. (2008). An R package for single-case randomization tests. *Behavior Research Methods*, 40(2), 467-478. https://doi.org/10.3758/BRM.40.2.467
 - Bulté, I., & Onghena, P. (2009). Randomization tests for multiple-baseline designs: An extension of the SCRT-R package. *Behavior Research Methods*, 41(2), 477-485. https://doi.org/10.3758/BRM.41.2.477
@@ -116,6 +118,7 @@
 - Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from incomplete observations. *Journal of the American Statistical Association*, 53(282), 457-481. https://doi.org/10.1080/01621459.1958.10501452
 - Killeen, P. R. (1994). Mathematical principles of reinforcement. *Behavioral and Brain Sciences*, 17(1), 105-135. https://doi.org/10.1017/S0140525X00033628
 - Kirby, K. N., Petry, N. M., & Bickel, W. K. (1999). Heroin addicts have higher discount rates for delayed rewards than non-drug-using controls. *Journal of Experimental Psychology: General*, 128(1), 78-87. https://doi.org/10.1037/0096-3445.128.1.78
+- Krägeloh, C. U., Davison, M., & Elliffe, D. M. (2005). Local preference in concurrent schedules: The effects of reinforcer sequences. *Journal of the Experimental Analysis of Behavior*, 84(1), 37-64. https://doi.org/10.1901/jeab.2005.114-04
 - Kratochwill, T. R., Hitchcock, J. H., Horner, R. H., Levin, J. R., Odom, S. L., Rindskopf, D. M., & Shadish, W. R. (2010). *Single-case designs technical documentation*. What Works Clearinghouse. https://ies.ed.gov/ncee/wwc/Docs/ReferenceResources/wwc_scd.pdf
 - Lerman, D. C., & Iwata, B. A. (1995). Prevalence of the extinction burst and its attenuation during treatment. *Journal of Applied Behavior Analysis*, 28(1), 93-94. https://doi.org/10.1901/jaba.1995.28-93
 - Mazur, J. E. (1987). An adjusting procedure for studying delayed reinforcement. In M. L. Commons, J. E. Mazur, J. A. Nevin, & H. Rachlin (Eds.), *Quantitative analyses of behavior, Vol. 5: The effect of delay and of intervening events on reinforcement value* (pp. 55-73). Lawrence Erlbaum Associates.
