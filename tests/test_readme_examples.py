@@ -15,11 +15,28 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 READMES = ("README.md", "README.ja.md")
+# Each README is run together with the docs pages of its language, in this order.
+PAGES = {
+    "README.md": (
+        "README.md",
+        "docs/en/usage.md",
+        "docs/en/analyses/single-case.md",
+    ),
+    "README.ja.md": (
+        "README.ja.md",
+        "docs/ja/usage.md",
+        "docs/ja/analyses/single-case.md",
+    ),
+}
 _BLOCK = re.compile(r"```python\n(.*?)```", re.DOTALL)
 
 
+def _text(name: str) -> str:
+    return "\n".join((ROOT / page).read_text(encoding="utf-8") for page in PAGES[name])
+
+
 def _blocks(name: str) -> list[str]:
-    return _BLOCK.findall((ROOT / name).read_text(encoding="utf-8"))
+    return _BLOCK.findall(_text(name))
 
 
 def _documented_output(code: str) -> list[str]:

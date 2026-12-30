@@ -2,9 +2,38 @@
 
 [← カタログ目次](index.md) · [English](../../en/analyses/single-case.md)
 
-1 人の参加者を条件ごとに観察するデザインのための検定。水準・傾向・重なりと
-非重複の効果量 (`visual_analysis`、`nonoverlap`) は
-[README](../../../README.ja.md#単一事例デザイン) にある。
+1 人の参加者を条件ごとに観察するデザインのための、指標と検定。
+
+## 水準・傾向・重なり
+
+反転デザイン・多層ベースラインデザイン・条件交替デザインでは、セッションごとに 1 つの値を、そのフェイズのラベルとともに与えます。`visual_analysis` は視覚的な判断のよりどころとなる量を返します。フェイズごとに水準 (平均、中央値)・傾向 (最小二乗の傾き。セッション番号は各フェイズで 0 から数えます)・変動を、隣り合うフェイズの組ごとに水準と傾向の変化・即時性 (後のフェイズの最初の 3 点から前のフェイズの最後の 3 点を引いたもの)・重なりを返します。定義は What Works Clearinghouse の単一事例デザインの基準 (Kratochwill et al., 2010) に従います。`nonoverlap` は NAP、PND、Tau、Tau-U を加えます。
+
+```python
+from session_analyzer.analytics import SingleCaseSeries, nonoverlap, visual_analysis
+from session_analyzer.visualizer import render_single_case_plot
+
+case = SingleCaseSeries(
+    values=(10, 12, 11, 13, 14, 20, 22, 21, 25, 24, 26),
+    phases=("A",) * 5 + ("B",) * 6,
+    name="Case 1",
+)
+va = visual_analysis(case)
+print([(p.label, round(p.mean, 1), round(p.slope, 2)) for p in va.phases])
+# [('A', 12.0, 0.9), ('B', 23.0, 1.14)]
+print(round(va.contrasts[0].immediacy, 2), va.contrasts[0].overlap)  # 8.33 0.0
+print(round(nonoverlap(case).nap, 3))  # 1.0
+render_single_case_plot(case, "case1.png")
+```
+
+フェイズは連続した並びとして数えるため、`A, A, B, B, A, A, B, B` とラベルを付けた反転デザインは 4 つのフェイズと 3 つの比較になります。条件交替デザインでは `by="label"` を渡してください。複数の系列は、セッションの軸を共有する積み重ねたパネルとして描かれます (多層ベースライン)。次の図は [`single_case_multiple_baseline.csv`](../../examples/single_case_multiple_baseline.csv) の合成データから描いたものです。
+
+![フェイズ変更線、水準 (点線)、傾向 (破線) を引いた多層ベースラインのグラフ](../../assets/figures/single_case.png)
+
+条件を切り替えたセッションを無作為に選んだ場合は、`phase_randomization_test` が AB・ABA・ABAB デザインの無作為化検定の p 値を返します。条件の並びを無作為に選んだ交替デザインには `alternating_randomization_test`、開始点を無作為に選んだ多層ベースラインには `multiple_baseline_randomization_test` を使います。無作為に選んでいない場合は `randomized=False` を渡してください。p 値の代わりに、記述のための割合だけを返します ([詳細](#フェイズデザインの無作為化検定--randomizationtest))。
+
+これらは視覚的な判断の補助です。効果が示されたかどうかの判断は分析者に委ねます。
+
+- Kratochwill, T. R., Hitchcock, J. H., Horner, R. H., Levin, J. R., Odom, S. L., Rindskopf, D. M., & Shadish, W. R. (2010). *Single-case designs technical documentation*. What Works Clearinghouse. https://ies.ed.gov/ncee/wwc/Docs/ReferenceResources/wwc_scd.pdf
 
 ---
 

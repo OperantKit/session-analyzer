@@ -18,7 +18,7 @@ Verdicts:
 
 ``properties`` and ``not-retrieved`` modules are listed in ``PROPERTIES_ONLY``
 with the reason, so that a new module cannot silently join them. The coverage
-table in README.md, README.ja.md and docs/{en,ja}/reference-values.md must
+tables in docs/{en,ja}/reference-values.md must
 list every module with the same verdict.
 """
 
@@ -78,8 +78,6 @@ PROPERTIES_ONLY: dict[str, str] = {
 }
 
 TABLES = [
-    ROOT / "README.md",
-    ROOT / "README.ja.md",
     ROOT / "docs" / "en" / "reference-values.md",
     ROOT / "docs" / "ja" / "reference-values.md",
 ]
@@ -178,7 +176,7 @@ def _verdict_counts() -> dict[str, int]:
 @pytest.mark.parametrize("table", TABLES, ids=lambda p: str(p.relative_to(ROOT)))
 def test_summary_sentence_counts_equal_the_marks(table: Path) -> None:
     text = table.read_text(encoding="utf-8")
-    pattern = _SUMMARY_JA if table.name.endswith(".ja.md") or "/ja/" in table.as_posix() else _SUMMARY_EN
+    pattern = _SUMMARY_JA if "/ja/" in table.as_posix() else _SUMMARY_EN
     found = pattern.search(text)
     assert found, f"{table.name}: no summary sentence matching {pattern.pattern!r}"
     counts = _verdict_counts()
@@ -191,10 +189,10 @@ def test_summary_sentence_counts_equal_the_marks(table: Path) -> None:
     assert stated == expected, f"{table.name}: summary says {stated}, marks give {expected}"
 
 
-# The Limitations section of the README must not narrow or widen what the
+# The "Before you report" section of the README must not narrow or widen what the
 # coverage table says: it names the weak verdicts (the modules not compared
 # with printed numbers) and refers to the table, instead of naming modules.
-READMES = {ROOT / "README.md": "Limitations", ROOT / "README.ja.md": "制限"}
+READMES = {ROOT / "README.md": "Before you report", ROOT / "README.ja.md": "報告する前に"}
 
 
 def _section(text: str, heading: str) -> str:

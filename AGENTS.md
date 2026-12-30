@@ -32,8 +32,8 @@ Use behavior-analytic terms: *reinforcer* (not "reward"), *discriminative stimul
 ## Working on this repository
 
 - Python 3.11+. Create the environment with `python -m venv .venv` and `.venv/bin/python -m pip install -e ".[dev]"`; run `.venv/bin/pytest`.
-- `README.md` (English) is canonical; keep `README.ja.md` in sync in the same commit.
-- Every `python` code block in the READMEs is executed in order by `tests/test_readme_examples.py`.
+- `README.md` (English) is canonical; keep `README.ja.md` in sync in the same commit. Details go in `docs/`, not in the README.
+- Every `python` code block in the READMEs, `docs/*/usage.md`, and `docs/*/analyses/single-case.md` is executed in order by `tests/test_readme_examples.py`.
 
 ## Why not a 50-line hand-written analysis script?
 

@@ -2,10 +2,38 @@
 
 [← Catalog index](index.md) · [日本語版](../../ja/analyses/single-case.md)
 
-Tests for designs in which one participant is observed under each
-condition. Level, trend, overlap and the non-overlap effect sizes
-(`visual_analysis`, `nonoverlap`) are shown in the
-[README](../../../README.md#single-case-designs).
+Measures and tests for designs in which one participant is observed under each condition.
+
+## Level, trend, and overlap
+
+For reversal, multiple-baseline, and alternating-treatments designs, give one value per session labelled with its phase. `visual_analysis` returns what visual inspection rests on: for each phase the level (mean, median), trend (least-squares slope; session numbers start at 0 in each phase), and variability; for each pair of adjacent phases the change in level and trend, immediacy (first three points of the later phase minus the last three of the earlier one), and overlap. The definitions follow the What Works Clearinghouse single-case design standards (Kratochwill et al., 2010). `nonoverlap` adds NAP, PND, Tau, and Tau-U.
+
+```python
+from session_analyzer.analytics import SingleCaseSeries, nonoverlap, visual_analysis
+from session_analyzer.visualizer import render_single_case_plot
+
+case = SingleCaseSeries(
+    values=(10, 12, 11, 13, 14, 20, 22, 21, 25, 24, 26),
+    phases=("A",) * 5 + ("B",) * 6,
+    name="Case 1",
+)
+va = visual_analysis(case)
+print([(p.label, round(p.mean, 1), round(p.slope, 2)) for p in va.phases])
+# [('A', 12.0, 0.9), ('B', 23.0, 1.14)]
+print(round(va.contrasts[0].immediacy, 2), va.contrasts[0].overlap)  # 8.33 0.0
+print(round(nonoverlap(case).nap, 3))  # 1.0
+render_single_case_plot(case, "case1.png")
+```
+
+Phases are contiguous runs, so a reversal labelled `A, A, B, B, A, A, B, B` gives four phases and three contrasts. For alternating treatments pass `by="label"`. Several series are drawn as stacked panels sharing the session axis (multiple baseline), as in this figure drawn from synthetic data in [`single_case_multiple_baseline.csv`](../../examples/single_case_multiple_baseline.csv):
+
+![Multiple-baseline graph with phase-change lines, level (dotted) and trend (dashed) lines](../../assets/figures/single_case.png)
+
+When the sessions at which the condition changed were drawn at random, `phase_randomization_test` gives the p value of a randomization test for AB, ABA and ABAB designs. `alternating_randomization_test` and `multiple_baseline_randomization_test` do the same for a randomly drawn sequence of conditions and for randomly drawn start points of several series. If nothing was drawn at random, pass `randomized=False`: it then returns a descriptive proportion and no p value ([details](#randomization-test-for-phase-designs--randomizationtest)).
+
+These are aids to visual inspection; deciding whether an effect was demonstrated is left to the analyst.
+
+- Kratochwill, T. R., Hitchcock, J. H., Horner, R. H., Levin, J. R., Odom, S. L., Rindskopf, D. M., & Shadish, W. R. (2010). *Single-case designs technical documentation*. What Works Clearinghouse. https://ies.ed.gov/ncee/wwc/Docs/ReferenceResources/wwc_scd.pdf
 
 ---
 
