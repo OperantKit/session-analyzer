@@ -25,8 +25,8 @@ Probability discounting uses the hyperbola of Rachlin, Raineri, and Cross
 (1991, Equation 5): ``v = V / (1 + h * theta)``, where ``theta`` is the
 odds against receiving the reinforcer, ``(1 / p) - 1``.
 
-:func:`check_nonsystematic_discounting` applies Criterion 2 of Johnson and
-Bickel (2008) to the indifference points themselves, without fitting a
+:func:`check_nonsystematic_discounting` applies the two criteria of Johnson
+and Bickel (2008) to the indifference points themselves, without fitting a
 model.
 
 References
@@ -139,12 +139,19 @@ class NonsystematicDiscountingCheck:
 
     Attributes
     ----------
+    criterion_1 : bool
+        ``True`` when the data meet Criterion 1 of Johnson & Bickel (2008):
+        some indifference point is higher than the one at the next shorter
+        delay by more than the threshold.
     criterion_2 : bool
-        ``True`` when the data meet Criterion 2 of Johnson & Bickel (2008):
+        ``True`` when the data meet Criterion 2:
         the last indifference point is not lower than the first by at least
         the threshold.
+
+    Johnson & Bickel (2008) call data nonsystematic when either is met.
     """
 
+    criterion_1: bool
     criterion_2: bool
 
 
@@ -171,15 +178,12 @@ def _validate_inputs(
 ) -> tuple[np.ndarray, np.ndarray]:
     if len(delays) != len(values):
         raise ValueError(
-            "delays and values must have the same length "
-            f"(got {len(delays)} and {len(values)})"
+            f"delays and values must have the same length (got {len(delays)} and {len(values)})"
         )
     if amount <= 0.0:
         raise ValueError(f"amount must be positive, got {amount}")
     if len(delays) < 2:
-        raise ValueError(
-            f"discounting fits require at least 2 data points, got {len(delays)}"
-        )
+        raise ValueError(f"discounting fits require at least 2 data points, got {len(delays)}")
     d = np.array(delays, dtype=np.float64)
     v = np.array(values, dtype=np.float64)
     if np.any(d < 0.0):
@@ -368,24 +372,25 @@ def check_nonsystematic_discounting(
     values: Sequence[float],
     *,
     amount: float,
+    criterion_1_threshold: float = 0.2,
     criterion_2_threshold: float = 0.1,
 ) -> NonsystematicDiscountingCheck:
-    """Apply Criterion 2 of Johnson & Bickel (2008) to indifference points.
+    """Apply the criteria of Johnson & Bickel (2008) to indifference points.
 
-    The data meet the criterion when the value at the longest delay is not
-    lower than the value at the shortest delay by at least
-    ``criterion_2_threshold * amount``. A fall of exactly that size does not
-    meet it.
+    The authors call data nonsystematic when either of two criteria is met:
 
-    Johnson & Bickel (2008) call data nonsystematic when either of two
-    criteria is met. Criterion 1, a rise from one delay to the next by more
-    than 20% of the amount, is **not** checked here, so ``False`` does not
-    by itself mean that the data are systematic.
+    1. From one delay to the next longer one, the value rises by more than
+       ``criterion_1_threshold * amount``. A rise of exactly that size does
+       not meet the criterion.
+    2. The value at the longest delay is not lower than the value at the
+       shortest delay by at least ``criterion_2_threshold * amount``. A fall
+       of exactly that size does not meet the criterion.
 
     No point is removed, and nothing is decided about excluding the data.
-    The authors chose 10% by inspecting data whose longest delay was 25
-    years and note that other values, or dropping the criterion, may suit
-    other experiments; with short delays, little discounting can be valid.
+    The authors chose 20% and 10% by inspecting data whose longest delay was
+    25 years and note that other values, or only one of the criteria, may
+    suit other experiments; with short delays, little discounting can be
+    valid.
 
     Parameters
     ----------
@@ -396,6 +401,9 @@ def check_nonsystematic_discounting(
         Subjective (indifference-point) values for each delay.
     amount : float
         Undiscounted amount (strictly positive).
+    criterion_1_threshold : float, optional
+        Largest accepted rise between neighboring delays, as a proportion of
+        ``amount`` from 0 to 1.
     criterion_2_threshold : float, optional
         Smallest expected fall, as a proportion of ``amount`` from 0 to 1.
 
@@ -417,12 +425,19 @@ def check_nonsystematic_discounting(
         raise ValueError("delays must be non-negative")
     if len(np.unique(d)) < len(d):
         raise ValueError("delays must be distinct")
+    if not 0.0 <= criterion_1_threshold <= 1.0:
+        raise ValueError(f"criterion_1_threshold must be from 0 to 1, got {criterion_1_threshold}")
     if not 0.0 <= criterion_2_threshold <= 1.0:
         raise ValueError(f"criterion_2_threshold must be from 0 to 1, got {criterion_2_threshold}")
 
+    # A change equal to a threshold can come out slightly off in binary
+    # floating point (0.9 - 0.7 > 0.2, 0.9 - 0.8 < 0.1).
+    tolerance = 1e-9 * amount
+    rise = float(np.max(np.diff(v[np.argsort(d)])))
+    accepted = criterion_1_threshold * amount
+    rises = rise > accepted and not math.isclose(rise, accepted, abs_tol=tolerance)
+
     fall = float(v[np.argmin(d)] - v[np.argmax(d)])
     required = criterion_2_threshold * amount
-    # A fall equal to the threshold can come out slightly smaller in binary
-    # floating point (0.9 - 0.8 < 0.1).
-    reaches = fall >= required or math.isclose(fall, required, abs_tol=1e-9 * amount)
-    return NonsystematicDiscountingCheck(criterion_2=not reaches)
+    reaches = fall >= required or math.isclose(fall, required, abs_tol=tolerance)
+    return NonsystematicDiscountingCheck(criterion_1=rises, criterion_2=not reaches)

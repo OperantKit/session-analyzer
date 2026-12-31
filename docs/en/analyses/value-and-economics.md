@@ -68,11 +68,10 @@ indifference between two options sits.
 
 ### Nonsystematic discounting data — `NonsystematicDiscountingCheck`
 
-- **Theme** — Whether indifference points show discounting at all, judged from the points and not from the fit of a model. `criterion_2` is `True` when the value at the longest delay is not lower than the value at the shortest delay by at least 10% of the amount. The function removes no data; whether to exclude them is up to you.
-- **Not checked** — Johnson and Bickel (2008) call data nonsystematic when either of two criteria is met. Criterion 1, a rise from one delay to the next by more than 20% of the amount, is not checked, so `criterion_2=False` alone does not mean that the data are systematic.
-- **Threshold** — The authors chose 10% for data whose longest delay was 25 years and note that other values may suit other experiments. With short delays, little discounting can be valid. Change it with `criterion_2_threshold`.
+- **Theme** — Whether indifference points show discounting at all, judged from the points and not from the fit of a model. Johnson and Bickel (2008) call data nonsystematic when either of two criteria is met. `criterion_1` is `True` when the value rises from one delay to the next by more than 20% of the amount. `criterion_2` is `True` when the value at the longest delay is not lower than the value at the shortest delay by at least 10% of the amount. The function removes no data; whether to exclude them is up to you.
+- **Thresholds** — The authors chose 20% and 10% for data whose longest delay was 25 years and note that other values, or only one of the criteria, may suit other experiments. With short delays, little discounting can be valid. Change them with `criterion_1_threshold` and `criterion_2_threshold`.
 - **Probability discounting** — Pass the odds against, `(1 / p) - 1`, as `delays`.
-- **Output** — `NonsystematicDiscountingCheck(criterion_2=True)`
+- **Output** — `NonsystematicDiscountingCheck(criterion_1=False, criterion_2=True)`
 - **Reference** — Johnson, M. W., & Bickel, W. K. (2008). An algorithm for identifying nonsystematic delay-discounting data. *Experimental and Clinical Psychopharmacology*, 16(3), 264-274. <https://doi.org/10.1037/1064-1297.16.3.264>
 
 ```python
@@ -85,7 +84,7 @@ fit_hyperbolic_probability_discounting([0.9, 0.5, 0.1], [82, 33, 5], amount=100)
 # HyperbolicProbabilityDiscountingParameters(h=2.02, r_squared=0.9999, n=3)
 
 check_nonsystematic_discounting([1, 7, 30, 90], [95, 95, 94, 93], amount=100)
-# NonsystematicDiscountingCheck(criterion_2=True)
+# NonsystematicDiscountingCheck(criterion_1=False, criterion_2=True)
 ```
 
 ### Adjusting indifference point — `IndifferencePoint`

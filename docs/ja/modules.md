@@ -38,7 +38,7 @@
 | `demand` | P_max / O_max を含む指数型需要曲線の当てはめ | Hursh & Silberberg (2008) |
 | `unit_price` | 単価弾力性と交差価格弾力性 | Hursh (1980); Hursh & Roma (2013) |
 | `cross_elasticity_matrix` | 複数の財の交差弾力性の行列 | Hursh & Roma (2013) |
-| `discounting` | 遅延割引と確率割引の当てはめ、非系統的なデータの基準 2 の判定 | Mazur (1987); Rachlin (2006); Rachlin, Raineri, & Cross (1991); Johnson & Bickel (2008) |
+| `discounting` | 遅延割引と確率割引の当てはめ、非系統的なデータの 2 つの基準の判定 | Mazur (1987); Rachlin (2006); Rachlin, Raineri, & Cross (1991); Johnson & Bickel (2008) |
 | `indifference` | 調整手続きによる無差別点 | Mazur (1987) |
 | `monetary_choice` | Monetary Choice Questionnaire の採点：k・一貫性・報酬の大きさ別の k | Kaplan et al. (2016); Kirby, Petry, & Bickel (1999) |
 | `peak` | ピーク手続きの分析 (率関数の頂点時刻と頂点の率、試行ごとの start・stop を面積の和・3 状態の最尤推定・最大のビンで求める) | Roberts (1981); Balcı & Freestone (2020) |

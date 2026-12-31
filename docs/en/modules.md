@@ -38,7 +38,7 @@ Every module in `session_analyzer.analytics` (55 modules), plus the two cumulati
 | `demand` | Exponential demand-curve fit with P_max / O_max | Hursh & Silberberg (2008) |
 | `unit_price` | Unit-price and cross-price elasticity | Hursh (1980); Hursh & Roma (2013) |
 | `cross_elasticity_matrix` | Multi-good cross-elasticity matrix | Hursh & Roma (2013) |
-| `discounting` | Delay- and probability-discounting fits; Criterion 2 for nonsystematic data | Mazur (1987); Rachlin (2006); Rachlin, Raineri, & Cross (1991); Johnson & Bickel (2008) |
+| `discounting` | Delay- and probability-discounting fits; the two criteria for nonsystematic data | Mazur (1987); Rachlin (2006); Rachlin, Raineri, & Cross (1991); Johnson & Bickel (2008) |
 | `indifference` | Adjusting indifference point | Mazur (1987) |
 | `monetary_choice` | Scoring of the Monetary Choice Questionnaire: k, consistency, and k per reward magnitude | Kaplan et al. (2016); Kirby, Petry, & Bickel (1999) |
 | `peak` | Peak-procedure analysis: peak time and peak rate of a rate function; start and stop of a trial by summed areas, three-state MLE, or the highest bin | Roberts (1981); Balcı & Freestone (2020) |

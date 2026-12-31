@@ -252,8 +252,74 @@ def test_probability_fit_rejects_unusable_input(
 
 # --- Nonsystematic data ------------------------------------------------------
 #
-# Johnson & Bickel (2008), Criterion 2: the last indifference point is not
-# lower than the first by at least 10% of the larger later reward.
+# Johnson & Bickel (2008). Criterion 1: an indifference point is higher than
+# the one before it by more than 20% of the larger later reward. Criterion 2:
+# the last indifference point is not lower than the first by at least 10% of it.
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ([95.0, 60.0, 40.0, 10.0], False),  # falls all the way
+        ([95.0, 40.0, 60.0, 10.0], False),  # rises by exactly 20
+        ([95.0, 40.0, 60.1, 10.0], True),  # rises by 20.1
+        ([60.0, 81.0, 40.0, 10.0], True),  # at the second delay
+        ([95.0, 40.0, 10.0, 31.0], True),  # at the last delay
+        ([50.0, 65.0, 80.0, 95.0], False),  # 45 in all, 15 at a time
+    ],
+)
+def test_criterion_1_compares_each_point_with_the_one_before(
+    values: list[float], expected: bool
+) -> None:
+    result = check_nonsystematic_discounting([1.0, 7.0, 30.0, 90.0], values, amount=100.0)
+    assert result.criterion_1 is expected
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("amount", [1.0, 100.0, 1000.0])
+def test_a_rise_of_exactly_the_threshold_is_not_flagged(amount: float) -> None:
+    """0.9 - 0.7 is slightly above 0.2 in binary floating point."""
+    result = check_nonsystematic_discounting(
+        [1.0, 7.0], [0.7 * amount, 0.9 * amount], amount=amount
+    )
+    assert result.criterion_1 is False
+
+
+@pytest.mark.unit
+def test_criterion_1_takes_the_delays_in_order() -> None:
+    # In order of delay: 95, 70, 40, 10. As given: 40, 95, 10, 70.
+    result = check_nonsystematic_discounting(
+        [30.0, 1.0, 90.0, 7.0], [40.0, 95.0, 10.0, 70.0], amount=100.0
+    )
+    assert result.criterion_1 is False
+
+
+@pytest.mark.unit
+def test_criterion_1_threshold_is_adjustable() -> None:
+    delays, values = [1.0, 7.0, 30.0], [80.0, 95.0, 10.0]  # rises by 15
+    assert not check_nonsystematic_discounting(delays, values, amount=100.0).criterion_1
+    assert check_nonsystematic_discounting(
+        delays, values, amount=100.0, criterion_1_threshold=0.1
+    ).criterion_1
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("threshold", [-0.1, 20.0, float("nan")])
+def test_criterion_1_threshold_is_a_proportion(threshold: float) -> None:
+    with pytest.raises(ValueError, match="criterion_1_threshold"):
+        check_nonsystematic_discounting(
+            [1.0, 7.0], [95.0, 80.0], amount=100.0, criterion_1_threshold=threshold
+        )
+
+
+@pytest.mark.unit
+def test_the_criteria_are_independent() -> None:
+    """A rise in the middle does not keep the last point from being lower."""
+    result = check_nonsystematic_discounting(
+        [1.0, 7.0, 30.0, 90.0], [95.0, 180.0, 50.0, 20.0], amount=200.0
+    )
+    assert (result.criterion_1, result.criterion_2) == (True, False)
 
 
 @pytest.mark.unit
