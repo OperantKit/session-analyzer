@@ -303,7 +303,7 @@ def plot_cumulative_record(
     last record (for example the end of the final reinforcer), not only
     the span between the first and last responses.
     """
-    records = list(iter_records(log_path))
+    records = list(iter_records(log_path, on_unknown="warn"))
     if not records:
         logger.info("No events found in log: %s", log_path)
         return

@@ -156,7 +156,7 @@ def clock_drift_from_okl(path: str | Path) -> ClockDriftResult:
     """
     if not Path(path).exists():
         raise FileNotFoundError(path)
-    log = read_log(path)
+    log = read_log(path, on_unknown="warn")
     responses = [r for r in log.raw_records if r.type == EVENT_TYPE_RESPONSE]
     stamped = [r for r in responses if r.args.get("device_time") is not None]
     result = analyze_clock_drift(

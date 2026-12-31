@@ -275,7 +275,7 @@ def plot_irt_coded_cumulative_record(
 
     output_format = _infer_format(output_path)
 
-    records = list(iter_records(log_path))
+    records = list(iter_records(log_path, on_unknown="warn"))
     if not records:
         logger.info("No events found in log: %s", log_path)
         return

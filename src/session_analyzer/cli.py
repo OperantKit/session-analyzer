@@ -71,7 +71,7 @@ def _read_log(log_path: Path) -> list[dict[str, Any]]:
     working unchanged because flat dicts are returned.
     """
     _require_file(log_path)
-    return [_to_dict(r) for r in iter_records(log_path)]
+    return [_to_dict(r) for r in iter_records(log_path, on_unknown="warn")]
 
 
 def _require_responses(log_path: Path, output: Path) -> None:
