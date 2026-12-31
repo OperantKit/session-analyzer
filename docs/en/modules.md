@@ -68,7 +68,7 @@ Every module in `session_analyzer.analytics` (55 modules), plus the two cumulati
 | `single_case` | Non-overlap effect sizes for single-case designs: NAP, PND, Tau, Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | Visual-analysis aids for single-case designs: level, trend, variability, immediacy, overlap | Kratochwill et al. (2010) |
 | `randomization_test` | Randomization tests for AB, ABA, ABAB, alternating and multiple-baseline designs whose assignment was drawn at random | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
-| `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm) | Riley (2008) |
+| `clock_drift` | Difference between apparatus time and session time of the responses in an OKL v1 log, and its linear drift (ppm), fitted separately after each restart of the apparatus clock | Riley (2008) |
 
 The table gives the main published model behind each analysis. Each module's docstring has its full reference list, including works not listed here (for example in `irt_spectrum`, `choice`, and the cumulative-record plots).
 

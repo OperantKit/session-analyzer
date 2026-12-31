@@ -68,7 +68,7 @@
 | `single_case` | 単一事例デザインの非重複の効果量：NAP、PND、Tau、Tau-U | Parker & Vannest (2009); Scruggs, Mastropieri, & Casto (1987); Parker, Vannest, Davis, & Sauber (2011) |
 | `visual_analysis` | 単一事例デザインの視覚的分析の補助：水準・傾向・変動・即時性・重なり | Kratochwill et al. (2010) |
 | `randomization_test` | 割り当てを無作為に選んだ AB・ABA・ABAB デザイン、交替デザイン、多層ベースラインデザインの無作為化検定 | Bulté & Onghena (2008, 2009); Heyvaert & Onghena (2014); Michiels & Onghena (2019) |
-| `clock_drift` | OKL v1 の反応の装置時刻とセッション時刻の差と、その直線のずれの率 (ppm) | Riley (2008) |
+| `clock_drift` | OKL v1 の反応の装置時刻とセッション時刻の差と、その直線のずれの率 (ppm)。装置の時計が途中で戻った記録では、戻るごとに分けて当てはめる | Riley (2008) |
 
 この表には、各分析のもとになった主な公刊モデルを挙げています。各モジュールの docstring には、ここに挙げていない文献も含む完全な文献リストがあります (たとえば `irt_spectrum`、`choice`、累積記録の図)。
 

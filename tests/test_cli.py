@@ -614,6 +614,40 @@ def test_clock_drift_subcommand_without_device_time(
     assert "WARNING" not in out
 
 
+@pytest.mark.integration
+def test_clock_drift_subcommand_reports_each_run_of_a_restarted_clock(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    log = tmp_path / "s.okl"
+    # The clock restarts at 100 s; it runs 40 ppm slow before and 200 ppm fast after.
+    device_times = [i * (1.0 - 40e-6) for i in range(100)]
+    device_times += [i * (1.0 + 200e-6) for i in range(100)]
+    _write_log(
+        log,
+        [
+            {"type": "response", "timestamp": float(i), "id": i, "device_time": d}
+            for i, d in enumerate(device_times)
+        ],
+    )
+
+    assert main(["clock-drift", str(log)]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split() for line in lines[:2]] == [
+        ["responses", "with", "device_time", "200"],
+        ["responses", "without", "device_time", "0"],
+    ]
+    assert lines[2] == "The apparatus clock went back 1 time; each run is fitted on its own."
+    assert lines[3].split()[:2] == ["run", "responses"]
+    first, second = (line.split() for line in lines[4:6])
+    assert (first[0], first[1], first[5]) == ("1", "100", "-40.00")
+    assert (second[0], second[1], second[5]) == ("2", "100", "200.00")
+    # Only the run beyond the threshold is warned about.
+    assert lines[6:] == [
+        "WARNING: run 2: drift 200.00 ppm is beyond the threshold of 150 ppm"
+    ]
+
+
 @pytest.mark.unit
 @pytest.mark.parametrize("value", ["nan", "inf", "-1", "fast"])
 def test_clock_drift_rejects_an_unusable_threshold(

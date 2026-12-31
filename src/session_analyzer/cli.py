@@ -272,7 +272,8 @@ def _build_parser() -> argparse.ArgumentParser:
         "clock-drift",
         help="Tabulate the apparatus clock against session time from a session log.",
         description="Summarize device_time - timestamp over the responses of an OKL v1 "
-        "log and fit its linear drift. The difference contains every delay between the "
+        "log and fit its linear drift, separately for each run of the apparatus clock when "
+        "it went back during the session. The difference contains every delay between the "
         "apparatus and the host, so in a short session the drift can be beyond the "
         "threshold without the clocks being so far apart.",
     )
@@ -449,7 +450,7 @@ def _cmd_demand(args: argparse.Namespace) -> int:
 
 
 def _cmd_clock_drift(args: argparse.Namespace) -> int:
-    from session_analyzer.analytics.clock_drift import clock_drift_from_okl
+    from session_analyzer.analytics.clock_drift import ClockDriftResult, clock_drift_from_okl
 
     _require_file(args.log_path)
     result = clock_drift_from_okl(args.log_path)
@@ -457,24 +458,48 @@ def _cmd_clock_drift(args: argparse.Namespace) -> int:
     def cell(value: float | None, spec: str) -> str:
         return "-" if value is None else format(value, spec)
 
+    def measures(part: ClockDriftResult) -> list[tuple[str, str]]:
+        return [
+            ("min difference (s)", cell(part.min_difference, ".6f")),
+            ("max difference (s)", cell(part.max_difference, ".6f")),
+            ("median difference (s)", cell(part.median_difference, ".6f")),
+            ("drift (ppm)", cell(part.drift_ppm, ".2f")),
+            ("intercept (s)", cell(part.intercept, ".6f")),
+        ]
+
+    def warn(part: ClockDriftResult, where: str = "") -> None:
+        if part.drift_ppm is not None and abs(part.drift_ppm) > args.threshold_ppm:
+            print(
+                f"WARNING: {where}drift {part.drift_ppm:.2f} ppm is beyond the threshold of "
+                f"{args.threshold_ppm:g} ppm"
+            )
+
     rows = [
         ("responses with device_time", str(result.n)),
         ("responses without device_time", str(result.n_missing)),
-        ("min difference (s)", cell(result.min_difference, ".6f")),
-        ("max difference (s)", cell(result.max_difference, ".6f")),
-        ("median difference (s)", cell(result.median_difference, ".6f")),
-        ("drift (ppm)", cell(result.drift_ppm, ".2f")),
-        ("intercept (s)", cell(result.intercept, ".6f")),
+        *([] if result.segments else measures(result)),
     ]
     label_width = max(len(label) for label, _ in rows)
     value_width = max(len(value) for _, value in rows)
     for label, value in rows:
         print(f"{label:<{label_width}}  {value:>{value_width}}")
-    if result.drift_ppm is not None and abs(result.drift_ppm) > args.threshold_ppm:
-        print(
-            f"WARNING: drift {result.drift_ppm:.2f} ppm is beyond the threshold of "
-            f"{args.threshold_ppm:g} ppm"
-        )
+    if not result.segments:
+        warn(result)
+        return 0
+
+    times = len(result.segments) - 1
+    print(
+        f"The apparatus clock went back {times} time{'' if times == 1 else 's'}; "
+        "each run is fitted on its own."
+    )
+    table = [["run", "responses", *(label for label, _ in measures(result))]]
+    for number, part in enumerate(result.segments, start=1):
+        table.append([str(number), str(part.n), *(value for _, value in measures(part))])
+    widths = [max(map(len, column)) for column in zip(*table, strict=True)]
+    for line in table:
+        print("  ".join(f"{value:>{width}}" for value, width in zip(line, widths, strict=True)))
+    for number, part in enumerate(result.segments, start=1):
+        warn(part, f"run {number}: ")
     return 0
 
 
