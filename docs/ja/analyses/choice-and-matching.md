@@ -51,6 +51,19 @@
 
 ![観測値と Mazur 予測の initial-link 配分比較](../../assets/figures/concurrent_chains.png)
 
+### 遅延低減 — `DelayReductionPrediction`
+
+- **テーマ** — 同じ選択を、スケジュールの値だけから予測する。終環の選好は、その開始によって強化までの期待時間がどれだけ縮むかに比例する。初環を長くすると予測は無差別に近づく。終環だけを比べる式では、この変化は出ない。
+- **式** — 予測値 `P(left) = (T - t_L) / ((T - t_L) + (T - t_R))`。左の項だけが正なら 1、右の項だけが正なら 0。`t_L` と `t_R` は各終環の開始から強化子までの期待時間、`T` は初環の開始からの期待時間で、設定した間隔から計算する。
+- **入力** — 4 つの環の平均間隔と、初環の間だけの反応数。
+- **出力** — 初環 VI 120 秒、終環 VI 30 秒と VI 90 秒、反応 70 と 30 のとき `DelayReductionPrediction(time_to_reinforcement=120.0, reduction_left=90.0, reduction_right=30.0, predicted_proportion_left=0.75, observed_proportion_left=0.7, deviation=-0.05)`
+- **限界** — 終環が等しければ、初環の値によらず 0.5 を予測する。キーごとの強化率でこれを補う Squires and Fantino (1971) の式 3 は実装していない。
+- **引用**
+  - Fantino, E. (1969). Choice and rate of reinforcement. *JEAB*, 12(5), 723-730. <https://doi.org/10.1901/jeab.1969.12-723>
+  - Squires, N., & Fantino, E. (1971). A model for choice in simple concurrent and concurrent-chains schedules. *JEAB*, 15(1), 27-38. <https://doi.org/10.1901/jeab.1971.15-27>
+
+![等しい初環を長くしたときの、VI 30 秒の終環の選択の予測値](../../assets/figures/delay_reduction.png)
+
 ### Stay-switch & COD — `StaySwitchMetrics` / `CODComplianceResult`
 
 - **テーマ** — 並立スケジュールにおける changeover 行動。`analyze_stay_switch` は side ラベル付きの応答列を stay bout に分解し、changeover 数・平均 stay 長・分あたり changeover 率を返す。`check_cod_compliance` は事前指定 COD 窓を尊重した強化子の比率を返す。

@@ -2,7 +2,7 @@
 
 [English](../en/modules.md)
 
-`session_analyzer.analytics` のすべてのモジュール (55 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
+`session_analyzer.analytics` のすべてのモジュール (57 個) と、`session_analyzer.visualizer` の 2 つの累積記録の図を、それぞれが引く出典とともに挙げます。主な分析の式と出力例は [分析カタログ](analyses/index.md) を参照してください。
 
 ## 図 (`session_analyzer.visualizer`)
 
@@ -32,6 +32,7 @@
 | `stay_switch` | 並立スケジュールでの滞在と切替の分解、切り替え遅延 (COD) の遵守 | Stubbs & Pliskoff (1969) |
 | `reversal_learning` | 離散試行の逆転学習 (win-stay と lose-shift、保続の誤りと再獲得の誤り、100 試行あたりの逆転の数) | Bari et al. (2010); Beale (1970); Dalton et al. (2016); Verharen et al. (2020) |
 | `concurrent_chains` | 並立連鎖スケジュールの双曲割引による予測 | Mazur (2001) |
+| `delay_reduction` | 並立連鎖スケジュールの遅延低減仮説による予測 | Fantino (1969); Squires & Fantino (1971) |
 | `killeen_law` | Killeen の強化の数理原理 | Killeen (1994) |
 | `breakpoint` | 累進比率 (PR) の breakpoint の検出 | Hodos & Kalman (1963); Rickard et al. (2009) |
 | `pr_schedule` | 累進比率スケジュールの分類 | Hodos (1961); Richardson & Roberts (1996) |
@@ -89,6 +90,7 @@
 - Dalton, G. L., Wang, N. Y., Phillips, A. G., & Floresco, S. B. (2016). Multifaceted contributions by different regions of the orbitofrontal and medial prefrontal cortex to probabilistic reversal learning. *Journal of Neuroscience*, 36(6), 1996-2006. https://doi.org/10.1523/JNEUROSCI.3366-15.2016
 - Dinsmoor, J. A. (1983). Observing and conditioned reinforcement. *Behavioral and Brain Sciences*, 6(4), 693-704. https://doi.org/10.1017/S0140525X00017969
 - Epstein, R. (1985). Extinction-induced resurgence: Preliminary investigations and possible applications. *The Psychological Record*, 35(2), 143-153. https://doi.org/10.1007/BF03394918
+- Fantino, E. (1969). Choice and rate of reinforcement. *Journal of the Experimental Analysis of Behavior*, 12(5), 723-730. https://doi.org/10.1901/jeab.1969.12-723
 - Felton, M., & Lyon, D. O. (1966). The post-reinforcement pause. *Journal of the Experimental Analysis of Behavior*, 9(2), 131-134. https://doi.org/10.1901/jeab.1966.9-131
 - Flagel, S. B., Watson, S. J., Robinson, T. E., & Akil, H. (2007). Individual differences in the propensity to approach signals vs goals promote different adaptations in the dopamine system of rats. *Psychopharmacology*, 191(3), 599-607. https://doi.org/10.1007/s00213-006-0535-8
 - Gallistel, C. R., Fairhurst, S., & Balsam, P. (2004). The learning curve: Implications of a quantitative analysis. *Proceedings of the National Academy of Sciences*, 101(36), 13124-13131. https://doi.org/10.1073/pnas.0404965101
@@ -144,6 +146,7 @@
 - Shepard, R. N. (1987). Toward a universal law of generalization for psychological science. *Science*, 237(4820), 1317-1323. https://doi.org/10.1126/science.3629243
 - Shull, R. L. (1991). Mathematical description of operant behavior: An introduction. In I. H. Iversen & K. A. Lattal (Eds.), *Experimental analysis of behavior* (Vol. 2, pp. 243-282). Elsevier.
 - Shull, R. L., Gaynor, S. T., & Grimes, J. A. (2001). Response rate viewed as engagement bouts: effects of relative reinforcement and schedule type. *Journal of the Experimental Analysis of Behavior*, 75(3), 247-274. https://doi.org/10.1901/jeab.2001.75-247
+- Squires, N., & Fantino, E. (1971). A model for choice in simple concurrent and concurrent-chains schedules. *Journal of the Experimental Analysis of Behavior*, 15(1), 27-38. https://doi.org/10.1901/jeab.1971.15-27
 - Stubbs, D. A., & Pliskoff, S. S. (1969). Concurrent responding with fixed relative rate of reinforcement. *Journal of the Experimental Analysis of Behavior*, 12(6), 887-895. https://doi.org/10.1901/jeab.1969.12-887
 - Sutton, R. S. (1988). Learning to predict by the methods of temporal differences. *Machine Learning*, 3(1), 9-44. https://doi.org/10.1007/BF00115009
 - Towse, J. N., & Neil, D. (1998). Analyzing human random generation behavior: A review of methods used and a computer program for describing performance. *Behavior Research Methods, Instruments, & Computers*, 30(4), 583-591. https://doi.org/10.3758/BF03209475

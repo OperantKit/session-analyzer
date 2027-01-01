@@ -51,6 +51,19 @@ simultaneously-available alternatives.
 
 ![Observed vs Mazur-predicted initial-link allocation](../../assets/figures/concurrent_chains.png)
 
+### Delay reduction — `DelayReductionPrediction`
+
+- **Theme** — The same choice, predicted from the schedules alone. A terminal link is preferred in proportion to how much its onset shortens the expected time to reinforcement. Lengthening the initial links brings the prediction toward indifference, which a comparison of the terminal links alone does not predict.
+- **Equation** — predicted `P(left) = (T - t_L) / ((T - t_L) + (T - t_R))`, 1 when only the left term is positive and 0 when only the right one is. `t_L` and `t_R` are the expected times to the reinforcer from the onset of each terminal link; `T` is the one from the onset of the initial links, computed from the programmed intervals.
+- **Input** — The mean intervals of the four links and the responses of the initial links only.
+- **Output** — `DelayReductionPrediction(time_to_reinforcement=120.0, reduction_left=90.0, reduction_right=30.0, predicted_proportion_left=0.75, observed_proportion_left=0.7, deviation=-0.05)` for initial links VI 120 s and terminal links VI 30 s and VI 90 s, with 70 and 30 responses
+- **Limitations** — Equal terminal links predict 0.5 whatever the initial links are. Equation 3 of Squires and Fantino (1971), which corrects this with the rate of reinforcement on each key, is not implemented.
+- **References**
+  - Fantino, E. (1969). Choice and rate of reinforcement. *JEAB*, 12(5), 723-730. <https://doi.org/10.1901/jeab.1969.12-723>
+  - Squires, N., & Fantino, E. (1971). A model for choice in simple concurrent and concurrent-chains schedules. *JEAB*, 15(1), 27-38. <https://doi.org/10.1901/jeab.1971.15-27>
+
+![Predicted choice of the VI 30-s terminal link as equal initial links get longer](../../assets/figures/delay_reduction.png)
+
 ### Stay-switch & COD — `StaySwitchMetrics` / `CODComplianceResult`
 
 - **Theme** — Concurrent-schedule changeover behavior. `analyze_stay_switch` decomposes a side-tagged response sequence into stay bouts and reports changeover counts, mean stay length, and changeover rate per minute. `check_cod_compliance` reports the fraction of reinforcers preceded by a respect of the programmed COD window.

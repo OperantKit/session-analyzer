@@ -70,6 +70,7 @@ from session_analyzer.analytics import (  # noqa: E402
     fit_single_alternative_matching,
     kaplan_meier,
     predict_concurrent_chains_choice,
+    predict_delay_reduction_choice,
     schneider_two_state,
     simulate_rescorla_wagner,
     simulate_td_zero,
@@ -598,6 +599,24 @@ def fig_concurrent_chains() -> None:
     ax.set_ylabel("Proportion")
     ax.legend(loc="upper right", frameon=False, fontsize=7)
     _save(fig, "concurrent_chains")
+
+
+def fig_delay_reduction() -> None:
+    initial = np.linspace(5.0, 600.0, 400)
+    predicted = [
+        predict_delay_reduction_choice(
+            left_initial=i, right_initial=i, left_terminal=30.0, right_terminal=90.0,
+            left_responses=0, right_responses=0,
+        ).predicted_proportion_left
+        for i in initial
+    ]
+    fig, ax = _new_fig(height_ratio=0.9)
+    ax.plot(initial, predicted, color="black")
+    ax.axhline(0.5, color="#888888", linestyle=":", linewidth=0.8)
+    ax.set_ylim(0, 1.05)
+    ax.set_xlabel("Both initial links, VI (s)")
+    ax.set_ylabel("Predicted P(VI 30-s terminal link)")
+    _save(fig, "delay_reduction")
 
 
 # ---------------------------------------------------------------------------
@@ -1465,6 +1484,7 @@ FIGURES = {
     # Newly added (this update)
     "time_matching": fig_time_matching,
     "concurrent_chains": fig_concurrent_chains,
+    "delay_reduction": fig_delay_reduction,
     "tracking_index": fig_tracking_index,
     "resurgence": fig_resurgence,
     "renewal": fig_renewal,

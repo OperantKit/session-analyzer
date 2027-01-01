@@ -88,6 +88,11 @@ from .stay_switch import (
     check_cod_compliance,
 )
 from .td_learning import TDLearningTrace, simulate_td_zero
+from .delay_reduction import (
+    DelayReductionPrediction,
+    expected_time_to_reinforcement,
+    predict_delay_reduction_choice,
+)
 from .demand import DemandParameters, fit_exponential_demand
 from .discounting import (
     HyperbolicDiscountingParameters,
@@ -274,6 +279,7 @@ __all__ = [
     "ConditionedReinforcementStrength",
     "CrossElasticityMatrix",
     "CrossPriceElasticity",
+    "DelayReductionPrediction",
     "DemandParameters",
     "DiscriminationRatio",
     "EZDiffusionParameters",
@@ -430,6 +436,7 @@ __all__ = [
     "estimate_time_matching_parameters",
     "exact_count_agreement",
     "extract_step_ratios",
+    "expected_time_to_reinforcement",
     "fit_bilinear_log_survivor",
     "fit_ez_diffusion",
     "fit_exponential_demand",
@@ -457,6 +464,7 @@ __all__ = [
     "multiple_baseline_randomization_test",
     "phase_randomization_test",
     "predict_concurrent_chains_choice",
+    "predict_delay_reduction_choice",
     "predict_log_ratio_with_induction",
     "predict_resurgence_laws_of_covariance",
     "record_intervals",

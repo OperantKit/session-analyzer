@@ -2,7 +2,7 @@
 
 [日本語版](../ja/reference-values.md)
 
-How each analysis in `session_analyzer.analytics` is checked against its source. 56 analytics modules: 9 match published values, 4 match an independent reference implementation, 6 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
+How each analysis in `session_analyzer.analytics` is checked against its source. 57 analytics modules: 10 match published values, 4 match an independent reference implementation, 6 match the source's formulas, 6 have published values whose text was not retrieved and 31 have no published values; those 37 are checked by closed forms, recovery of known parameters and hand computation.
 
 Each row is a test marked `@pytest.mark.reference(module=..., verdict=..., source=...)`. `tests/test_reference_value_coverage.py` fails when an analytics module has no such test, when a `properties` or `not-retrieved` module is missing from its allowlist with a reason, or when this table disagrees with the marks.
 
@@ -19,6 +19,7 @@ Verdicts:
 | `aversive` | `published` | Azrin (1960) | — | suppression ratio equals the printed daily counts 900 / 2800; first-session rate 40 → below 15 per minute |
 | `ddm` | `published` | Wagenmakers, van der Maas & Grasman (2007) | EZ-diffusion (R, appendix) | appendix output v 0.09993853, a 0.1399702, Ter 0.30003 |
 | `forgetting` | `published` | White (1985) | — | log d0, b, VAC and mean square of Table 2 from the counts of Table 1, 10 fits within 0.0015; the bird with no errors at 0.5 s agrees when that delay is left out |
+| `delay_reduction` | `published` | Fantino (1969) | — | the four predictions of Table II: .90, .55, .75 and 1.00 |
 | `discontinuous_recording` | `published` | Brereton, Tuke & Fernandez (2022) | — | Table 1: mean errors of one-zero sampling at 5-s and 50-s intervals (6 cells) |
 | `interobserver_agreement` | `published` | Reed & Azulay (2011); Hartmann (1977) | — | Reed & Azulay's examples: total count 100%, exact count 66.7%, interval 71.4%, occurrence 50%, nonoccurrence 60%; Hartmann's Tables 2 and 3: percentage and occurrence agreement and κ of 5 tables, nonoccurrence agreement of 1 |
 | `pr_schedule` | `published` | Richardson & Roberts (1996) | — | ratio series steps 1-20 equal the printed series |
