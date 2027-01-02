@@ -229,7 +229,7 @@ def _add_section_options(parser: argparse.ArgumentParser) -> None:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="session-analyzer",
+        prog="operantkit-analyze",
         description="Visualize and analyze session-recorder OKL v1 logs.",
         epilog="A file that cannot be used is reported on one line on standard error. "
         "The exit status is 1 when its content is the problem, and 2 when a "

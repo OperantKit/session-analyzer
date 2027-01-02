@@ -48,7 +48,7 @@ dev = [
 ]
 
 [project.scripts]
-session-analyzer = "session_analyzer.cli:main"
+operantkit-analyze = "session_analyzer.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/OperantKit"

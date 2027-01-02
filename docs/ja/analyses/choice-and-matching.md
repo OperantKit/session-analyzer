@@ -91,7 +91,7 @@
 - **注意: 強化子の効果が無くても出るパルス** — 同じ選択肢に続けて反応する傾向のある個体では、強化子が何も変えなくてもパルスが出る。強化された反応そのものが P の側にあったため。McLean ら (2014) は、強化の局所的な効果を持たない滞在の模擬からパルスを得た。図は同じことを、何が強化されても反応ごとに確率 .1 で側を切り替える生成データで示す。最初の反応での `log10(P/N)` は log10(.9/.1) = 0.95 に近い。したがって、パルスが出ただけでは強化子の局所的な効果の証拠にならない。
 - **対照** — 強化されなかった反応を起点に同じパルスを計算し、差を取る (*残差* のパルス)。その反応を `event_sides` / `event_times` に、強化子の時刻を `stop_times` に渡す。図の対照は、強化されなかった反応のすべてを起点にしている。どの反応を起点に選ぶかは、ここで引いた抄録には書かれていない。Gomes-Ng ら (2017) は、残差のパルスも強化子の効果を正しく表さないことがあると報告し、滞在の分析も行うよう勧めている (`analyze_stay_switch` は平均の滞在を返す)。
 - **出力** — `PreferencePulse(index_kind='response', bin_sec=None, min_count=40, n_events=1055, points=(PulsePoint(index=1, n_p=949, n_n=106, log_ratio=0.95), ...))`
-- **コマンドライン** — `session-analyzer preference-pulse session.okl --max-index 40 --plot pulse.png` は、表を JSON で出力し (下限の反応数に届かない `log_ratio` は `null`)、図を書き出す。`--index time --bin-sec 2` は時間で数え、`--min-count` は下限を変え、`--side 0` は operandum 0 の強化子だけを使う。対照は Python からだけ計算できる。
+- **コマンドライン** — `operantkit-analyze preference-pulse session.okl --max-index 40 --plot pulse.png` は、表を JSON で出力し (下限の反応数に届かない `log_ratio` は `null`)、図を書き出す。`--index time --bin-sec 2` は時間で数え、`--min-count` は下限を変え、`--side 0` は operandum 0 の強化子だけを使う。対照は Python からだけ計算できる。
 - **引用**
   - Boutros, N., Elliffe, D., & Davison, M. (2010). Time versus response indices affect conclusions about preference pulses. *Behavioural Processes*, 84(1), 450-454. <https://doi.org/10.1016/j.beproc.2009.11.007> (抄録のみ参照)
   - Boutros, N., Elliffe, D., & Davison, M. (2011). Examining the discriminative and strengthening effects of reinforcers in concurrent schedules. *JEAB*, 96(2), 227-241. <https://doi.org/10.1901/jeab.2011.96-227>

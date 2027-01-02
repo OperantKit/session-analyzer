@@ -26,7 +26,7 @@
 
 ```bash
 pip install operantkit-session-analyzer
-session-analyzer plot session.txt -o record.png    # 累積記録
+operantkit-analyze plot session.txt -o record.png    # 累積記録
 ```
 
 Python 3.11 以上で使えます。import 名は `session_analyzer` です。

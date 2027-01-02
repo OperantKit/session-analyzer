@@ -26,7 +26,7 @@
 
 ```bash
 pip install operantkit-session-analyzer
-session-analyzer plot session.txt -o record.png    # cumulative record
+operantkit-analyze plot session.txt -o record.png    # cumulative record
 ```
 
 Python 3.11 or newer. Import it as `session_analyzer`.

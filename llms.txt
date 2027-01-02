@@ -24,7 +24,7 @@ fit = estimate_matching_parameters(b_ratios, r_ratios)
 print(round(fit.sensitivity, 3), round(fit.bias, 3))  # 0.8 0.1
 ```
 
-From an OKL v1 log: `session-analyzer plot session.okl --output cumulative_record.png` (only the time a schedule was in effect; `--phase LABEL` or `--whole-log` for another part), or read events with `session_recorder.read_log`, select the session with `session_recorder.schedule_sections`, and pass response and reinforcer times to the analytics functions.
+From an OKL v1 log: `operantkit-analyze plot session.okl --output cumulative_record.png` (only the time a schedule was in effect; `--phase LABEL` or `--whole-log` for another part), or read events with `session_recorder.read_log`, select the session with `session_recorder.schedule_sections`, and pass response and reinforcer times to the analytics functions.
 
 ## Docs
 

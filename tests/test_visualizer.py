@@ -91,7 +91,7 @@ def test_skips_blank_lines(tmp_path: Path) -> None:
 def test_x_axis_spans_the_logged_session(tmp_path: Path) -> None:
     """The time axis covers the log from its first to its last record.
 
-    Shape of an ``operant run --schedule FI30s --exit-reinforcers 5`` log:
+    Shape of an ``operantkit-py run --schedule FI30s --exit-reinforcers 5`` log:
     the session starts at 0 s, the first response comes later, and the
     session ends 0.5 s after the last response (reinforcer access).
     """

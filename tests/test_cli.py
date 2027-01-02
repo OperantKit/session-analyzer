@@ -20,7 +20,7 @@ def test_help_exits_zero(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--help"])
     assert exc_info.value.code == 0
     captured = capsys.readouterr()
-    assert "session-analyzer" in captured.out
+    assert "operantkit-analyze" in captured.out
     assert "plot" in captured.out
 
 

@@ -51,24 +51,24 @@ print(round(fit.sensitivity, 3), round(fit.bias, 3), round(fit.r_squared, 3))  #
 ## コマンドライン
 
 ```
-session-analyzer plot session.txt --output cumulative_record.png
-session-analyzer diff-plot session.txt --irt-threshold 5.0 -o drl.png
-session-analyzer latency session.txt --reference-type reinforcer_start
-session-analyzer breakpoint session.txt --pause-threshold 300
-session-analyzer discounting delays_values.csv --amount 100 --model hyperbolic
-session-analyzer probability-discounting probabilities_values.csv --amount 100
-session-analyzer demand prices_consumption.csv --k 3.0
-session-analyzer single-case cases.csv --plot cases.png
-session-analyzer clock-drift session.txt --threshold-ppm 150
+operantkit-analyze plot session.txt --output cumulative_record.png
+operantkit-analyze diff-plot session.txt --irt-threshold 5.0 -o drl.png
+operantkit-analyze latency session.txt --reference-type reinforcer_start
+operantkit-analyze breakpoint session.txt --pause-threshold 300
+operantkit-analyze discounting delays_values.csv --amount 100 --model hyperbolic
+operantkit-analyze probability-discounting probabilities_values.csv --amount 100
+operantkit-analyze demand prices_consumption.csv --k 3.0
+operantkit-analyze single-case cases.csv --plot cases.png
+operantkit-analyze clock-drift session.txt --threshold-ppm 150
 ```
 
-分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`probability,value` (`probability-discounting`、確率は 0 と 1 の間の割合)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `session-analyzer <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
+分析のサブコマンドは JSON を出力します。ただし `clock-drift` は表を出力し、ずれが `--threshold-ppm` を超えたときは警告の行も出力します。CSV の入力には、`delay,value` (`discounting`)、`probability,value` (`probability-discounting`、確率は 0 と 1 の間の割合)、`price,consumption` (`demand`)、または `phase,value` と省略可能な `case` (`single-case`、行はセッションの順) の列が必要です。オプションは `operantkit-analyze <サブコマンド> --help` で確認できます。使えないファイル (数でない値を含む CSV、OKL でないファイル、`plot`・`diff-plot` に渡した反応の無いログ) は、標準エラーに 1 行で示します。終了コードは、ファイルの内容の誤りなら 1、ファイルを開けないときとオプションの誤りなら 2 です。
 
 `plot`・`diff-plot`・`latency`・`breakpoint` は、スケジュールが効いている時間だけを使います。`RUNNING` への `state_change` から、`FINISHED` か `IDLE` への `state_change` までです。馴化やセッション後の期間の反応は除き、その数を標準エラー出力に 1 行で知らせます。図の時間の 0 はこの区間の始まりで、`breakpoint` の最後の休止は区間の終わりまでで測ります。ログの別の部分は、次の 2 つのオプションで選びます。
 
 ```
-session-analyzer latency session.txt --phase habituation
-session-analyzer plot session.txt --whole-log
+operantkit-analyze latency session.txt --phase habituation
+operantkit-analyze plot session.txt --whole-log
 ```
 
 `--phase LABEL` は、スケジュールが効いているかどうかによらず、そのラベルのフェイズを使います。`--whole-log` は最初のレコードから最後のレコードまでの全部を使います。上の `fr5.txt` のように `state_change` の行が無いログは、スケジュールがいつ効いていたかを示さないので、全体を使います。1 つのログでスケジュールが複数回動いたとき、または同じラベルが複数回あるときは、図は区間の端と端をつないで描き、`latency` は区間ごとに測った潜時をまとめ、`breakpoint` は区間ごとの結果を `sections` のリストで返します。潜時や反応間時間を、ある区間から次の区間にまたがって測ることはありません。Python では、`plot_cumulative_record` と `plot_irt_coded_cumulative_record` の既定も同じで、`phase=` と `whole_log=` を渡せます。`session_analyzer.analytics` の関数は時刻のリストを受け取るので、先に `session_recorder.schedule_sections` で時刻を選んでください。
